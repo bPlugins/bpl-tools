@@ -9,6 +9,7 @@
  */
 
 export { default as Activation } from './Activation';
+export { default as BFCMBanner } from './BFCMBanner';
 export { default as Blocks } from './Blocks';
 export { default as BlocksCard } from './Blocks/Card';
 export { default as Demos } from './Demos';
