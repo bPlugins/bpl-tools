@@ -25,7 +25,7 @@ import Overview from 'bpl-tools/Admin/Welcome/Overview';
 | `startButton` | object | — | `{label, url}` — primary action button |
 | `keywords` | string[] | — | Chip labels (e.g. `['Grid', 'Masonry', 'Slider']`) |
 | `keywordsLabel` | string | — | Label before keyword chips (e.g. `'Layouts'`) |
-| `currentUser` | object | — | Injected by `withSelect` — `{name}` from WP core store. Do not pass manually. |
+| `currentUser` | object | — | Current user details e.g. `{name}`. Injected by `withSelect` from WP core store if omitted. |
 
 ## Notes
 

@@ -33,7 +33,7 @@ import { welcomeInfo } from '../utils/data';
 | `isPremium` | boolean | yes | Controls ProAds vs Info panel and Upgrade button visibility |
 | `slug` | string | yes | WordPress.org slug — used for review link and changelog "read more" |
 | `media` | object | yes | `{logo, banner, thumbnail, proThumbnail?, video?, isYoutube?}` |
-| `pages` | object | yes | `{org?, docs?, pricing?, landing?}` |
+| `pages` | object | yes | `{org?, docs?, pricing?, landing?, featureRequest?}` |
 | `startButton` | object | — | `{label, url}` — primary CTA in the hero card |
 | `keywords` | string[] | — | Chip labels shown below the tagline (e.g. `['Grid', 'Masonry']`) |
 | `keywordsLabel` | string | — | Label before the chips (e.g. `'Layouts'`) |

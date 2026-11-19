@@ -16,7 +16,7 @@ import Info from 'bpl-tools/Admin/Welcome/Info';
 
 ```js
 // Default cards (support, community, feature request, review):
-<Info slug='my-plugin' pages={{ docs: 'https://...' }} />
+<Info slug='my-plugin' pages={{ featureRequest: 'https://...' }} />
 
 // Custom cards:
 <Info helpItems={[
@@ -34,7 +34,7 @@ import Info from 'bpl-tools/Admin/Welcome/Info';
 | Prop | Type | Required | Description |
 |---|---|---|---|
 | `slug` | string | yes (default cards) | WordPress.org slug — builds the "Leave a Review" URL |
-| `pages` | object | — | `{docs?}` — reserved for future default card links |
+| `pages` | object | — | `{featureRequest?}` — URL for the "Request a Feature" card; falls back to `https://bplugins.com/support/` when empty or missing |
 | `helpItems` | HelpItem[] | — | Overrides all four default cards with your own |
 
 ### HelpItem object
@@ -54,5 +54,5 @@ When `helpItems` is not provided, four cards are rendered:
 
 1. **Need any Assistance?** → `https://bplugins.com/support`
 2. **Join Our Community** → Facebook group
-3. **Request a Feature** → `https://bplugins.com/support/`
+3. **Request a Feature** → `pages.featureRequest`, or `https://bplugins.com/support/` if not set
 4. **Loving This Plugin? ⭐** → `https://wordpress.org/support/plugin/{slug}/reviews/#new-post`

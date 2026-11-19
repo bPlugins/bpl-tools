@@ -37,6 +37,12 @@
 			margin-bottom: 15px;
 		}
 
+		&.security {
+			&::before {
+				background: #0F766E;
+			}
+		}
+
 		&.update,
 		&.improve,
 		&.improvement {
@@ -72,11 +78,29 @@
 				color: #fff;
 				vertical-align: middle;
 
-				&.new { background: var(--bpl-dashboard-primary-color, $primaryColor); }
-				&.update { background: #FF8D28; }
-				&.fix { background: #FF383C; }
-				&.improvement { background: #8b5cf6; }
-				&.default { background: #9ca3af; }
+				&.new {
+					background: var(--bpl-dashboard-primary-color, $primaryColor);
+				}
+
+				&.update {
+					background: #FF8D28;
+				}
+
+				&.fix {
+					background: #FF383C;
+				}
+
+				&.improvement {
+					background: #8b5cf6;
+				}
+
+				&.security {
+					background: #0F766E;
+				}
+
+				&.default {
+					background: #9ca3af;
+				}
 			}
 		}
 

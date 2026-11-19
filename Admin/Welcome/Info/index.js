@@ -2,7 +2,7 @@
 	* Info Component
 	*
 	* @props slug (required): plugin slug - builds the review link (String)
-	* @props pages (required): pages config (Object)
+	* @props pages (required): pages config; pages.featureRequest sets the "Request a Feature" link, falls back to the support page (Object)
 	* @props helpItems (optional): override default help cards; each {image?, titleIcon?, title, description, link, linkText} (Array)
 	*/
 
@@ -29,13 +29,13 @@ const defaultHelpItems = (slug, pages) => [
 	},
 	{
 		title: __('Request a Feature'),
-		description: __('Have an idea that would make this plugin even better? Let us know — we love hearing from you.'),
-		link: 'https://bplugins.com/support/',
+		description: __('Have an idea that would make this plugin even better? Let us know, we love hearing from you.'),
+		link: pages?.featureRequest || 'https://bplugins.com/support/',
 		linkText: __('Submit Request →')
 	},
 	{
 		title: __('Loving This Plugin? ⭐'),
-		description: __("We're a small team pouring our heart into this plugin — your honest review keeps us going and helps others discover it. It only takes 30 seconds."),
+		description: __("We're a small team pouring our heart into this plugin, your honest review keeps us going and helps others discover it. It only takes 30 seconds."),
 		link: slug ? `https://wordpress.org/support/plugin/${slug}/reviews/#new-post` : '',
 		linkText: __('Leave a Review')
 	}

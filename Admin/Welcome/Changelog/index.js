@@ -17,6 +17,7 @@ const BADGE_MAP = {
 	update: 'update',
 	improve: 'improvement', improvement: 'improvement',
 	fix: 'fix', fixing: 'fix', fixed: 'fix', remove: 'fix',
+	security: 'security', secure: 'security'
 };
 
 const processItem = (html) => html.replace(

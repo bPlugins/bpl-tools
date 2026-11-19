@@ -140,6 +140,11 @@ const Overview = (props) => {
 		</div>}
 	</div>;
 };
-export default withSelect(select => ({
-	currentUser: select('core').getCurrentUser?.()
-}))(Overview);
+export default withSelect((select, ownProps) => {
+	if (ownProps?.currentUser) {
+		return { currentUser: ownProps.currentUser };
+	}
+	return {
+		currentUser: select('core')?.getCurrentUser?.()
+	};
+})(Overview);

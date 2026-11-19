@@ -19,7 +19,7 @@ import Info from './Info';
  * @param {boolean}		props.isPremium
  * @param {string}		props.slug						- WordPress.org slug (for review link)
  * @param {object}		props.media						- {logo, thumbnail, proThumbnail?, video?, isYoutube?}
- * @param {object}		props.pages						- {org?, docs?, pricing?, landing?}
+ * @param {object}		props.pages						- {org?, docs?, pricing?, landing?, featureRequest?}
  * @param {object}		[props.startButton]				- {label, url}
  * @param {string[]}	[props.keywords]				- Chip labels in the hero card (e.g. ['Grid', 'Masonry'])
  * @param {string}		[props.keywordsLabel]			- Label before keyword chips (e.g. 'Layouts')
