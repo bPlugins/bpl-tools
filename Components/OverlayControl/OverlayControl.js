@@ -44,7 +44,7 @@ const OverlayControl = (props) => {
 		onChange(newBG);
 	};
 
-	return <PanelBody title={__('Overlay')} className='bPlPanelBody bPlOverlay mt20'>
+	return <PanelBody className='bPlPanelBody bPlOverlay mt20' title={__('Overlay')}>
 		<ToggleControl label={__('Enable')} checked={isEnabled} value={isEnabled} onChange={(val) => updateOverlay('isEnabled', val)} __nextHasNoMarginBottom />
 
 		{isEnabled && <>
