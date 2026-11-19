@@ -74,6 +74,22 @@ export const sanitizeURL = (inputUrl, allowedProtocols = ['http:', 'https:', 'ma
 	}
 }
 
+/**
+ * Returns a CSS value that can't end its declaration block or the <style> element it is printed in.
+ * Control characters become spaces and { } < > are dropped; numbers are kept, anything else becomes ''.
+ */
+export const sanitizeCSSValue = value => {
+	if ('number' === typeof value) {
+		return Number.isFinite(value) ? String(value) : '';
+	}
+	if ('string' !== typeof value) {
+		return '';
+	}
+
+	// eslint-disable-next-line no-control-regex
+	return value.replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/[{}<>]/g, '').trim();
+}
+
 export const sanitizeHTML = input => {
 	const parser = new DOMParser();
 	const doc = parser.parseFromString(input, 'text/html');

@@ -5,7 +5,7 @@ import hexagon from '../Components/Mask/assets/shapes/hexagon.svg';
 import sketch from '../Components/Mask/assets/shapes/sketch.svg';
 import triangle from '../Components/Mask/assets/shapes/triangle.svg';
 
-import { isExist, sanitizeURL } from './common';
+import { isExist, sanitizeCSSValue, sanitizeURL } from './common';
 
 const safeCSSUrl = (url) => {
 	const sanitized = sanitizeURL(url);
@@ -17,7 +17,7 @@ const safeCSSUrl = (url) => {
 };
 import { gradient as defaultGradient, mobileBreakpoint, primaryColor300, tabBreakpoint } from './data';
 
-export const isValidCSS = (p, v) => isExist(v) ? `${p}: ${v};` : '';
+export const isValidCSS = (p, v) => isExist(v) ? `${p}: ${sanitizeCSSValue(v)};` : '';
 
 export const getBackgroundCSS = (bg, isSolid = true, isGradient = true, isImage = true) => {
 	const { type = 'solid', color = '', gradient = defaultGradient, image = {}, position = 'center center', attachment = '', repeat = 'no-repeat', size = '', overlayColor = '' } = bg || {};
@@ -44,7 +44,7 @@ export const getBorderCSS = (border) => {
 		const bSide = side?.toLowerCase();
 		return bSide?.includes('all') || bSide?.includes(s);
 	}
-	const borderCSS = `${width} ${style} ${color}`;
+	const borderCSS = `${sanitizeCSSValue(width)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)}`;
 
 	const styles = `
 		${!width || parseInt(width) === 0 ? '' : ['top', 'right', 'bottom', 'left'].map(side => borderSideCheck(side) ? `border-${side}: ${borderCSS};` : '').join('')}
@@ -142,7 +142,7 @@ export const getShadowCSS = (shadow, type = 'box') => {
 export const getSpaceCSS = (space) => {
 	const { side = 2, vertical = '0px', horizontal = '0px', top = '0px', right = '0px', bottom = '0px', left = '0px' } = space || {};
 
-	const styles = 2 === side ? `${vertical} ${horizontal}` : `${top} ${right} ${bottom} ${left}`;
+	const styles = (2 === side ? [vertical, horizontal] : [top, right, bottom, left]).map(sanitizeCSSValue).join(' ');
 
 	return styles;
 }
@@ -170,7 +170,7 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 	}
 
 	const styles = `
-		${isEmptyFamily ? '' : `font-family: '${fontFamily}', ${fontCategory};`}
+		${isEmptyFamily ? '' : `font-family: '${sanitizeCSSValue(fontFamily).replace(/['"]/g, '')}', ${sanitizeCSSValue(fontCategory)};`}
 		${isValidCSS('font-weight', fontWeight)}
 		${isValidCSS('font-size', checkUnit(desktopFontSize))}
 		${isValidCSS('font-style', fontStyle)}
@@ -186,7 +186,8 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 	const link = isEmptyFamily ? '' : `https://fonts.googleapis.com/css2?family=${fontFamily?.split(' ').join('+')}${linkQuery.replace(/ /g, '')}&display=swap`;
 
 	return {
-		googleFontLink: !isUploadFont || isEmptyFamily ? '' : `@import url(${link});`,
+		// The link sits in an unquoted url(), so it must not contain quotes, parentheses, backslashes or whitespace
+		googleFontLink: !isUploadFont || isEmptyFamily ? '' : `@import url(${sanitizeCSSValue(link).replace(/[()'"\\\s]/g, '')});`,
 		styles: `${selector}{
 			${styles}
 		}
