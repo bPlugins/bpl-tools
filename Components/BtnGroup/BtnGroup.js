@@ -19,14 +19,14 @@
  * @returns {JSX.Element} Button Group component
  */
 
-import { Button, ButtonGroup, PanelRow } from '@wordpress/components';
+import { Button, PanelRow } from '@wordpress/components';
 
 import Label from '../Label/Label';
 
 const BtnGroup = props => {
 	const { className, label = '', labelPosition = 'left', value, defaultValue = '', onChange, options, isIcon = false, isTextIcon = false, size = 'compact' } = props;
 
-	const Buttons = ({ className = '' }) => <ButtonGroup className={`bPlBtnGroup ${className || null}`}>
+	const Buttons = ({ className = '' }) => <div role='group' className={`components-button-group bPlBtnGroup ${className || ''}`}>
 		{Object.values(options).map(obj => {
 			const { value: val, icon = '', label = '', def = '' } = obj;
 			const isActive = value === val;
@@ -39,7 +39,7 @@ const BtnGroup = props => {
 				onClick={() => onChange(isActive ? defaultValue : val, def && def)}
 			>{isTextIcon ? icon : isIcon ? '' : label}</Button>
 		})}
-	</ButtonGroup>
+	</div>
 
 	return label ?
 		('left' === labelPosition ? <PanelRow className={className}>
