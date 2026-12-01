@@ -20,6 +20,7 @@ import './style.scss';
  * @param {Array<string>} [props.features] - Feature checkmarks array
  * @param {string} [props.ctaText] - Button text (defaults to "Unlock PRO Features →")
  * @param {string} props.ctaUrl - Target URL with UTM parameters
+ * @param {boolean} [props.ctaNewTab] - Open the button link in a new tab (defaults to true); set false for a page inside the admin
  * @param {string} [props.endDate] - ISO string or date string (defaults to "2026-12-05T23:59:59")
  * @param {boolean} [props.isPremium] - Premium flag (if true, banner will not render)
  * @param {boolean} [props.isDismissed] - Server-side dismissed flag
@@ -38,6 +39,7 @@ const BFCMBanner = ({
 	features = [],
 	ctaText = __('Unlock PRO Features →', 'bpl-tools'),
 	ctaUrl = '',
+	ctaNewTab = true,
 	endDate = '2026-12-05T23:59:59',
 	isPremium = false,
 	isDismissed = false,
@@ -160,8 +162,7 @@ const BFCMBanner = ({
 			<div className='bPlBFCMActions'>
 				<a
 					href={ctaUrl}
-					target='_blank'
-					rel='noopener noreferrer'
+					{...(ctaNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 					className='bPlBFCMCtaButton'
 					style={{
 						background: colors.buttonBg || undefined,

@@ -1,0 +1,204 @@
+// Global Colors panel (editor sidebar)
+.bPlGlobalColors {
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+
+	h3 {
+		margin: 0 0 10px;
+		font-size: 11px;
+		font-weight: 500;
+		text-transform: uppercase;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.components-notice {
+		margin: 0;
+	}
+
+	.bPlGCHelp {
+		margin: 0;
+		color: #757575;
+		font-size: 12px;
+	}
+
+	.bPlGCRoles {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.bPlGCRole,
+	.bPlGCCustom {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.bPlGCRoleText {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.3;
+		min-width: 0;
+
+		span {
+			color: #757575;
+			font-size: 11px;
+		}
+	}
+
+	.bPlGCCustom {
+		margin-bottom: 8px;
+
+		.bPlGCCustomName {
+			flex: 1;
+			min-width: 0;
+		}
+	}
+
+	.bPlGCSwatchWrap {
+		flex: none;
+		display: flex;
+	}
+
+	.bPlGCSwatch {
+		width: 30px;
+		height: 30px;
+		padding: 0;
+		border: 1px solid rgba(0, 0, 0, 0.2);
+		border-radius: 50%;
+		cursor: pointer;
+
+		&:disabled {
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+			outline-offset: 2px;
+		}
+	}
+
+	.bPlGCPresets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.bPlGCPreset {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 10px 4px 5px;
+		background: #fff;
+		border: 1px solid #ddd;
+		border-radius: 999px;
+		font-size: 12px;
+		cursor: pointer;
+
+		&:hover:not(:disabled) {
+			border-color: var(--wp-admin-theme-color, #3858e9);
+		}
+
+		&:disabled {
+			cursor: default;
+			opacity: 0.6;
+		}
+
+		// The palette whose colors are in use
+		&[aria-pressed="true"] {
+			border-color: var(--wp-admin-theme-color, #3858e9);
+			box-shadow: inset 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+		}
+	}
+
+	// A saved palette: the palette button with a delete button inside its pill
+	.bPlGCSavedPalette {
+		position: relative;
+		display: inline-flex;
+
+		.bPlGCPreset {
+			padding-right: 28px;
+		}
+
+		.bPlGCSavedPaletteDelete {
+			position: absolute;
+			top: 50%;
+			right: 3px;
+			transform: translateY(-50%);
+			min-width: 22px;
+			width: 22px;
+			height: 22px;
+			padding: 0;
+			border-radius: 50%;
+			color: #757575;
+
+			&:hover {
+				color: #cc1818;
+			}
+
+			svg {
+				width: 16px;
+				height: 16px;
+			}
+		}
+	}
+
+	.bPlGCAddPalette {
+		margin-top: 10px;
+	}
+
+	.bPlGCNewPalette {
+		margin-top: 10px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.bPlGCPresetDots {
+		display: inline-flex;
+
+		i {
+			width: 14px;
+			height: 14px;
+			margin-left: -4px;
+			border: 1px solid rgba(0, 0, 0, 0.15);
+			border-radius: 50%;
+
+			&:first-child {
+				margin-left: 0;
+			}
+		}
+	}
+
+	.bPlGCPro {
+		padding: 1px 6px;
+		background: #fff3cd;
+		border-radius: 3px;
+		color: #7a5200;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-decoration: none;
+	}
+
+	.bPlGCFooter {
+		position: sticky;
+		bottom: 0;
+		margin: 0 -16px -16px;
+		padding: 12px 16px;
+		background: #fff;
+		border-top: 1px solid #e0e0e0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.bPlGCActions {
+		display: flex;
+		gap: 8px;
+	}
+}
