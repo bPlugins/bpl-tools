@@ -5,7 +5,7 @@
  * @return Value (String)
  */
 
-import { PanelRow, Button, ButtonGroup } from '@wordpress/components';
+import { PanelRow, Button } from '@wordpress/components';
 
 import './BtnGroupPro.scss';
 import Label from '../../Components/Label/Label';
@@ -14,7 +14,7 @@ const BtnGroupPro = props => {
 	const { className, label, value, onChange, options, isIcon = false, isTextIcon = false, size = 'compact', isPremium = false, setIsProModalOpen = () => { }, proValues } = props;
 	const newOptions = options.map(o => ({ ...o, className: (proValues?.includes(o.value) && !isPremium) ? 'bplProGroupBtn' : '' }));
 
-	const Buttons = ({ className = '' }) => <ButtonGroup className={`bPlBtnGroup ${className || null}`}>
+	const Buttons = ({ className = '' }) => <div role='group' className={`components-button-group bPlBtnGroup ${className || ''}`}>
 		{newOptions?.map(obj => {
 			const { className = '', value: val, icon = '', label = '', def = '' } = obj;
 			const isActive = value === val;
@@ -32,7 +32,7 @@ const BtnGroupPro = props => {
 				onClick={() => isPremium ? onChange(val, def && def) : (proValues?.includes(val) ? setIsProModalOpen(true) : onChange(val, def && def))}
 			>{isTextIcon ? icon : isIcon ? '' : label}</Button>
 		})}
-	</ButtonGroup>
+	</div>
 
 	return label ?
 		<PanelRow className={className}>

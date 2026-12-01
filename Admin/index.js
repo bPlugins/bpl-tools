@@ -12,6 +12,7 @@ export { default as Activation } from './Activation';
 export { default as BFCMBanner } from './BFCMBanner';
 export { default as Blocks } from './Blocks';
 export { default as BlocksCard } from './Blocks/Card';
+export { default as DealPage } from './DealPage';
 export { default as Demos } from './Demos';
 export { default as FeatureCompare } from './FeatureCompare';
 export { default as FSCheckoutButton } from './FSCheckoutButton';

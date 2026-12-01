@@ -4,6 +4,7 @@
  * @props border: { width, style, color, side, radius } (Object)
  * @props onChange: (Function)
  * @props defaults (optional): { width, style, color, side, radius } (Object)
+ * @props colorFallback (optional): the colour an empty colour renders, e.g. var(--apb-color-border, #0c0d3c1a). Reset then empties it.
  * @return Border Properties (Object)
  */
 
@@ -16,7 +17,7 @@ import { ColorControl } from '../../ColorControl/ColorControl';
 import { borderStyles, pxUnit, perUnit, emUnit, remUnit, sides } from '../../../utils/options';
 
 const BorderControl = props => {
-	const { className = '', label = __('Border:'), value, onChange, defaults = {} } = props;
+	const { className = '', label = __('Border:'), value, onChange, defaults = {}, colorFallback = '' } = props;
 	const [radiusLinked, setRadiusLinked] = useState(true);
 
 	const defaultVal = { width: '0px', style: 'solid', color: '', side: 'all', radius: '0px 0px 0px 0px' };
@@ -80,7 +81,7 @@ const BorderControl = props => {
 					{value?.style && value?.style !== getDefault('style') && resetValue('style')}
 				</PanelRow>
 
-				<ColorControl label={__('Color:')} value={getValue('color')} onChange={val => setValue('color', val)} defaultColor={getDefault('color')} />
+				<ColorControl label={__('Color:')} value={colorFallback ? (value?.color || '') : getValue('color')} onChange={val => setValue('color', val)} defaultColor={getDefault('color')} fallback={colorFallback} />
 
 				<PanelRow>
 					<Label className=''>{__('Sides:')}</Label>

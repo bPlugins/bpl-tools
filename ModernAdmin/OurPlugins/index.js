@@ -113,7 +113,7 @@ const OurPlugins = ({ slug, slugs: allSlugs = ['3d-viewer', 'html5-video-player'
 		const fetchPlugins = async () => {
 			try {
 				setIsLoading(true);
-				const response = await fetch(`https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[author]=bplugins&request[per_page]=100&request[fields]=title,name,slug,icons,short_description,version,active_installs,rating,ratings,downloaded`, {
+				const response = await fetch(`https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[author]=bplugins&request[per_page]=150&request[fields]=title,name,slug,icons,short_description,version,active_installs,rating,ratings,downloaded`, {
 					credentials: 'omit',
 					mode: 'cors'
 				});
