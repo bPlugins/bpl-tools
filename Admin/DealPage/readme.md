@@ -76,6 +76,7 @@ The component brings its own wrapper (`.bPlDashboard.bPlDealPage`), so mount it 
 | `spotlight` | object | no | The best-value block, see below |
 | `boldWords` | string[] | no | A comparison row whose feature name contains one of these words is set in bold. Default `['template']` |
 | `artImage` | string | no | Image URL shown in the hero. Default: the bundled artwork for the headline percentage (`assets/save-45.png` for 45, `assets/save-60.png` for "up to 60"); for any other percentage the hero draws the number in CSS |
+| `secondaryBtn` | object \| false | no | The hero's second button, `{ label, link }`. Default "Compare Plans", which scrolls to the comparison table. A `link` starting with `#` scrolls to that id on the page. A link on the same site (another admin page, or a relative address) opens in the same tab; a link to another site (a live demo, say) opens in a new tab. Either key can be left out to keep its default; `false` hides the button |
 | `pricingUrl` | string | no | Fallback link when prices cannot be loaded, and on the ended state |
 | `supportUrl` | string | no | "Get Support" in the top bar and "Ask our support team" in the footer |
 | `dashboardUrl` | string | no | "Help & Demos" link in the top bar |
@@ -343,6 +344,8 @@ export const dealPageInfo = (info) => {
 					// Six items reads best. Take them from the plugin's pricing page on bplugins.com.
 				]
 			},
+			// Optional: swap the hero's "Compare Plans" button for a demo link. Leave it out to keep "Compare Plans".
+			// secondaryBtn: { label: __('View Live Demo', '{text-domain}'), link: `https://bplugins.com/products/{slug}/#demos` },
 			pricingUrl: `https://bplugins.com/products/{slug}/pricing/?${utm}`,
 			supportUrl: 'https://bplugins.com/support/',
 			dashboardUrl,
@@ -467,7 +470,7 @@ Every Black Friday promotion the plugin already shows should read the sale facts
 	- the submenu shows with its "45% OFF" pill, and the page loads with no console errors
 	- the prices match the plugin's pricing page less the discount, for yearly, monthly and lifetime
 	- a Buy button opens the Freemius checkout with the coupon (the checkout request contains `coupon=BFCM2026`)
-	- "Claim My Deal" and "Compare Plans" scroll to their sections
+	- "Claim My Deal" and "Compare Plans" scroll to their sections (or, with `secondaryBtn` set to an address, the second button opens it: in the same tab on this site, in a new tab on another site)
 	- the plugins-page link, the notices and the dashboard banner all open the page
 5. Check the end date: set `END` a minute ahead, wait, reload, and confirm the submenu and every promotion are gone; opening the page's address directly shows WordPress's "not allowed" screen. Put `END` back afterwards. PHP may serve the old file for a few seconds after an edit, so wait before reloading.
 

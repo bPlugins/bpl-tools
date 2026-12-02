@@ -42,6 +42,15 @@ const scrollTo = (id) => (e) => {
 	document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
+// Relative links count as same-origin; a link that cannot be parsed is treated as external
+const isSameOrigin = (link) => {
+	try {
+		return new URL(link, window.location.href).origin === window.location.origin;
+	} catch (e) {
+		return false;
+	}
+};
+
 const getPlanLabel = (licenses) => !licenses
 	? __('Unlimited Sites')
 	: sprintf(
@@ -72,6 +81,9 @@ const getPlanNote = (licenses) => {
  *		boldWords?: words that set a comparison row in bold, default ['template'],
  *		upTo?: a bigger discount for lifetime plans (e.g. 60); the page then reads "Up to 60%" and the other cycles keep `discount`,
  *		artImage?: image URL shown in the hero; default: the bundled artwork for the headline percentage, else the CSS-drawn number,
+ *		secondaryBtn?: {label?, link?} the hero's second button, default "Compare Plans" → #bPlDealCompare;
+ *			a link starting with # scrolls to that id on the page, a link on this site opens in the same tab,
+ *			a link to another site opens in a new tab; false hides the button,
  *		pricingUrl?, supportUrl?, dashboardUrl?, terms?}
  */
 const DealPage = ({ name, version, media, freemius, deal }) => {
@@ -80,9 +92,13 @@ const DealPage = ({ name, version, media, freemius, deal }) => {
 		endTime, discount = 0, coupon = '', label = __('Black Friday · Cyber Monday'),
 		licenses = [], featured, cycles: enabledCycles = ['monthly', 'annual', 'lifetime'],
 		hero: heroProp, highlights: highlightsProp, spotlight: spotlightProp, boldWords = ['template'], artImage: artImageProp = '',
-		upTo: upToProp = 0,
+		upTo: upToProp = 0, secondaryBtn = {},
 		pricingUrl, supportUrl, dashboardUrl, terms
 	} = deal || {};
+	const { label: secondaryLabel = __('Compare Plans'), link: secondaryLink = '#bPlDealCompare' } = secondaryBtn || {};
+	const secondaryProps = secondaryLink.startsWith('#')
+		? { onClick: scrollTo(secondaryLink.slice(1)) }
+		: isSameOrigin(secondaryLink) ? {} : { target: '_blank', rel: 'noopener noreferrer' };
 	const { logo } = media || {};
 
 	const [product, setProduct] = useState({});
@@ -267,7 +283,7 @@ const DealPage = ({ name, version, media, freemius, deal }) => {
 								{__('Claim My Deal')}
 								{arrowRightIcon}
 							</a>
-							<a className='dealBtn dealBtnGhost' href='#bPlDealCompare' onClick={scrollTo('bPlDealCompare')}>{__('Compare Plans')}</a>
+							{false !== secondaryBtn && secondaryLabel && secondaryLink && <a className='dealBtn dealBtnGhost' href={secondaryLink} {...secondaryProps}>{secondaryLabel}</a>}
 						</div>
 					</div>
 
