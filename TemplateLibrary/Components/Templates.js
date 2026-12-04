@@ -1,7 +1,7 @@
 /**
 	* Templates Component
 	*
-	* @props isPremium (optional): Whether pro access is active (Boolean)
+	* @props canImport (optional): (template) => boolean. Default: its content was sent (Function)
 	* @props type (optional): Active template type ('patterns' or 'pages') (String)
 	* @props setShow (required): Modal visibility setter (Function)
 	* @props mainLoading (optional): Whether category data is loading (Boolean)
@@ -24,8 +24,12 @@ import { externalIcon, plusIcon, heartIcon, heartFillIcon, crownIcon } from '../
 
 const isProItem = (item) => Array.isArray(item.category) && item.category.includes('pro');
 
+// A template can be imported when the plugin's PHP sent its content. One without content is
+// listed only: its button links to where the template is available.
+const hasContent = (item) => !!item.original_content;
+
 const Templates = ({
-	isPremium,
+	canImport = hasContent,
 	type,
 	setShow,
 	mainLoading,
@@ -60,14 +64,13 @@ const Templates = ({
 			visible.length ? <>
 				<div className='bPlTemplatesGallery'>
 					{visible.map((item) => {
-						const { ID, category, original_content, thumbnail, preview_url, title } = item;
-						const isPro = category?.includes('pro');
+						const { ID, original_content, thumbnail, preview_url, title } = item;
 
 						// On the Favorites tab items carry their own type via __type
 						const itemType = item.__type || type;
 						const isFav = (favorites?.[itemType] || []).includes(ID);
 
-						const hasAccess = isPremium || !isPro;
+						const hasAccess = !!canImport(item);
 
 						const linkProps = hasAccess ? {
 							onClick: () => {
@@ -132,7 +135,7 @@ const Templates = ({
 								<div className='templateMedia'>
 									{thumbnail ?
 										<img src={thumbnail} alt={title} className='templateThumbnail' /> :
-										<BlockPreview blocks={parse(original_content)} viewportWidth={1600} />}
+										original_content ? <BlockPreview blocks={parse(original_content)} viewportWidth={1600} /> : null}
 								</div>
 							</div>
 

@@ -12,10 +12,12 @@
 	* @props accessCounts (optional): Precomputed counts by access and category (Object)
 	* @props setPageNumber (required): Page number setter (Function)
 	* @props setSearch (required): Search query setter (Function)
+	* @props consent (optional): Consent settings; adds the service line and Disconnect (Object)
+	* @props onConsent (optional): Connects (true) or disconnects (false) (Function)
 	*/
 
 import { useMemo } from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { Spinner } from '@wordpress/components';
 
 import { debounce } from '../../utils/functions';
@@ -34,6 +36,9 @@ const Sidebar = ({
 	setPageNumber,
 	setSearch,
 	sidebarOpen,
+	consent,
+	onConsent,
+	consentBusy
 }) => {
 	const handleSearch = useMemo(() => debounce((sq) => {
 		setSearch(sq);
@@ -134,6 +139,16 @@ const Sidebar = ({
 					</button>
 				})}
 		</div>
+
+		{consent && <div className='sidebarService'>
+			{sprintf(
+				/* translators: %s: The template server's host name. */
+				__('Templates load from %s.'),
+				consent.host || 'templates.bplugins.com'
+			)}
+
+			{consent.canGrant && <button disabled={consentBusy} onClick={() => onConsent(false)}>{__('Disconnect')}</button>}
+		</div>}
 	</aside>
 };
 export default Sidebar;

@@ -22,7 +22,8 @@ import useFavoriteTemplates from './hooks/useFavoriteTemplates';
  * @param {string}		props.buttonLabel			- Button text label
  * @param {string}		props.modalTitle			- Modal header title (e.g. "Templates Library")
  * @param {string}		props.nonce					- WordPress nonce for AJAX
- * @param {boolean}		props.isPremium				- Whether user has pro access
+ * @param {Function}		props.canImport				- (template) => boolean: whether the template can be imported. Default: the plugin's PHP sent its content (original_content). Otherwise its button links to pricingUrl
+ * @param {object}		props.consent				- Makes the library wait for consent before it contacts the template server: { granted, canGrant, ajaxAction, host, termsUrl, privacyUrl }. `ajaxAction` receives { _wpnonce, allow: '1'|'0' } and answers { granted }. Omit to load without asking
  * @param {object}		props.textDomain			- i18n text domain
  * @param {string}		props.ajaxActionMain		- AJAX action for categories (default: 'prefix_templates_main')
  * @param {string}		props.ajaxActionTemplates	- AJAX action for templates (default: 'prefix_templates')
@@ -38,7 +39,8 @@ const TemplateLibrary = ({
 	buttonLabel,
 	modalTitle = __('Templates Library'),
 	nonce,
-	isPremium = false,
+	canImport,
+	consent = null,
 	ajaxActionMain = 'prefix_templates_main',
 	ajaxActionTemplates = 'prefix_templates',
 	ajaxActionImport = 'prefix_template_import',
@@ -55,17 +57,49 @@ const TemplateLibrary = ({
 	const [search, setSearch] = useState('');
 	const [templates, setTemplates] = useState([]);
 
+	// Without `consent` the library loads as soon as it opens. With it, nothing is fetched until
+	// the site is connected to the template server.
+	const [granted, setGranted] = useState(!consent || !!consent.granted);
+	const [consentBusy, setConsentBusy] = useState(false);
+	const [consentError, setConsentError] = useState('');
+
+	const active = show && granted;
+
 	const isFavorites = 'favorites' === type;
 
 	const effectiveCategory = 'all' !== category ? category : ('pro' === access ? 'pro' : 'all');
 
-	const { main, isLoading: mainLoading } = useTemplatesMain(nonce, type, ajaxActionMain);
-	const { templates: fTemplates, totalCount, refetchTemplates, isLoading: templatesLoading } = useTemplates(nonce, type, effectiveCategory, pageNumber, search, ajaxActionTemplates, perPage, show && !isFavorites);
+	const { main, isLoading: mainLoading } = useTemplatesMain(nonce, type, ajaxActionMain, active);
+	const { templates: fTemplates, totalCount, refetchTemplates, isLoading: templatesLoading } = useTemplates(nonce, type, effectiveCategory, pageNumber, search, ajaxActionTemplates, perPage, active && !isFavorites);
 
-	const accessCounts = useAccessCounts(nonce, type, show && !isFavorites, ajaxActionCounts);
+	const accessCounts = useAccessCounts(nonce, type, active && !isFavorites, ajaxActionCounts);
 
-	const { favorites, toggleFavorite } = useFavorites(nonce, prefix, show);
-	const { favTemplates, isLoading: favLoading } = useFavoriteTemplates(nonce, ajaxActionTemplates, favorites, show && isFavorites);
+	const { favorites, toggleFavorite } = useFavorites(nonce, prefix, active);
+	const { favTemplates, isLoading: favLoading } = useFavoriteTemplates(nonce, ajaxActionTemplates, favorites, active && isFavorites);
+
+	// Connects or disconnects the library. The plugin's PHP stores the choice and answers { granted }.
+	const onConsent = (allow) => {
+		if (!consent?.ajaxAction || consentBusy) return;
+
+		setConsentBusy(true);
+		setConsentError('');
+
+		wp.ajax
+			.post(consent.ajaxAction, { _wpnonce: nonce, allow: allow ? '1' : '0' })
+			.done((res) => {
+				setConsentBusy(false);
+				setGranted(!!res?.granted);
+
+				if (!res?.granted) {
+					setTemplates([]);
+					setPageNumber(1);
+				}
+			})
+			.fail((err) => {
+				setConsentBusy(false);
+				setConsentError('string' === typeof err && err ? err : __('Could not save your choice. Please try again.'));
+			});
+	};
 
 	// Favorites tab is filtered client-side (category & search); the access
 	// filter is applied in the Templates component like everywhere else.
@@ -152,7 +186,12 @@ const TemplateLibrary = ({
 
 		<Portal show={show}>
 			<Modal {...{
-				isPremium,
+				canImport,
+				consent,
+				granted,
+				onConsent,
+				consentBusy,
+				consentError,
 				logo,
 				show,
 				setShow,

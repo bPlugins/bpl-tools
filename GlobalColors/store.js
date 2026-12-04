@@ -11,14 +11,12 @@ import apiFetch from '@wordpress/api-fetch';
 import { DEFAULT_PALETTE, serverData, getStore, getConfig } from './config';
 import { paletteCSS } from './utils';
 
-const initialState = { palette: null, saved: null, isSaving: false, error: '', isPremium: false };
+const initialState = { palette: null, saved: null, isSaving: false, error: '' };
 
 const reducer = (state = initialState, action) => {
 	switch (action.type) {
 		case 'SET_PALETTE':
 			return { ...state, palette: action.palette, error: '' };
-		case 'SET_PREMIUM':
-			return { ...state, isPremium: true };
 		case 'SAVE_START':
 			return { ...state, isSaving: true, error: '' };
 		case 'SAVE_DONE':
@@ -46,25 +44,20 @@ const selectors = {
 	isActive,
 	isSaving: state => state.isSaving,
 	getError: state => state.error,
-	canEdit: () => !!serverData()?.canEdit,
-	isPremium: state => state.isPremium || !!serverData()?.isPremium
+	canEdit: () => !!serverData()?.canEdit
 };
 
 const actions = {
 	setPalette: palette => ({ type: 'SET_PALETTE', palette }),
-	setPremium: () => ({ type: 'SET_PREMIUM' }),
 	discard: () => ({ select: storeSelect, dispatch }) => dispatch({ type: 'SET_PALETTE', palette: storeSelect.getSavedPalette() }),
 	save: () => async ({ select: storeSelect, dispatch }) => {
 		// The palette is either an option of its own or one key (optionKey) of the plugin's options.
 		const option = serverData()?.option || `${getConfig().prefix}_color_palette`;
 		const optionKey = serverData()?.optionKey || '';
-		const { colors, custom = [], palettes = [] } = storeSelect.getPalette();
-		// Only the fields the REST schema knows; anything else would be refused.
-		const palette = {
-			colors,
-			custom: custom.map(({ slug, name, color }) => ({ slug, name, color })),
-			palettes: palettes.map(({ slug, name, colors: paletteColors }) => ({ slug, name, colors: paletteColors }))
-		};
+		const current = storeSelect.getPalette();
+		// Only the fields the REST schema knows; anything else would be refused. The role colours,
+		// plus whatever the plugin's extension saves with them.
+		const palette = { colors: current.colors, ...(getConfig().extension?.toSaved?.(current) || {}) };
 
 		dispatch({ type: 'SAVE_START' });
 		try {

@@ -13,7 +13,6 @@ import { pluginIcon } from '../utils/icons';
 
 const TemplateLibrary = () => {
 	const nonce = window.yourPluginConfig?.nonce;
-	const isPremium = Boolean(window.yourPremiumCheck ?? false);
 
 	return <BPLTemplateLibrary
 		// Branding
@@ -36,7 +35,6 @@ const TemplateLibrary = () => {
 
 		// Auth
 		nonce={nonce}
-		isPremium={isPremium}
 	/>;
 };
 
@@ -96,7 +94,32 @@ domReady(mountTemplateLibrary);
 
 ### Authentication (Required)
 - **nonce** (string): WordPress AJAX nonce for security
-- **isPremium** (boolean): Whether user has pro access (default: false)
+
+### Which templates can be imported
+- **canImport** (function): `(template) => boolean`. Default: the template can be imported when the
+  plugin's PHP sent its content (`original_content`). A template without access shows **Get Pro**
+  and links to `pricingUrl`.
+
+There is no premium flag in this component. A plugin hosted on WordPress.org must not hold a
+template's content and wait for a licence to release it (Plugin Directory guideline 5), so the free
+plugin's PHP removes `original_content` from templates tagged `pro` before answering, and the
+default rule does the rest. A Pro plugin, where the licence decides, passes its own rule:
+
+```jsx
+canImport={(item) => isPremium || !item.category?.includes('pro')}
+```
+
+### Consent (required for a WordPress.org plugin)
+- **consent** (object): `{ granted, canGrant, ajaxAction, host, termsUrl, privacyUrl }`. When set,
+  the modal shows a "Connect" screen and **no request is made** until the site is connected:
+  every hook waits for it. `ajaxAction` receives `{ _wpnonce, allow: '1' | '0' }` and must answer
+  `{ granted }`; the sidebar gets a "Disconnect" link for users with `canGrant`. Omit the prop and
+  the library loads as soon as it opens.
+
+The plugin's PHP must enforce the same thing: every handler that contacts the template server
+refuses until consent is stored, and the requests set their own `user-agent` so the site URL is
+not sent (WordPress adds it to the default one). See Advanced Post Block's
+`includes/Templates/Templates.php`.
 
 ## Analytics
 

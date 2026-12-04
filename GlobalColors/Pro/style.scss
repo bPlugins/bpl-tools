@@ -1,0 +1,118 @@
+// Global Colors panel: the Pro sections (saved palettes, ready-made palettes, custom colours).
+// Pro only: imported through Pro/Sections.js.
+.bPlGlobalColors {
+	.bPlGCCustom {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 8px;
+
+		.bPlGCCustomName {
+			flex: 1;
+			min-width: 0;
+		}
+	}
+
+	.bPlGCPresets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.bPlGCPreset {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 10px 4px 5px;
+		background: #fff;
+		border: 1px solid #ddd;
+		border-radius: 999px;
+		font-size: 12px;
+		cursor: pointer;
+
+		&:hover:not(:disabled) {
+			border-color: var(--wp-admin-theme-color, #3858e9);
+		}
+
+		&:disabled {
+			cursor: default;
+			opacity: 0.6;
+		}
+
+		// The palette whose colors are in use
+		&[aria-pressed="true"] {
+			border-color: var(--wp-admin-theme-color, #3858e9);
+			box-shadow: inset 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+		}
+	}
+
+	// A saved palette: the palette button with a delete button inside its pill
+	.bPlGCSavedPalette {
+		position: relative;
+		display: inline-flex;
+
+		.bPlGCPreset {
+			padding-right: 28px;
+		}
+
+		.bPlGCSavedPaletteDelete {
+			position: absolute;
+			top: 50%;
+			right: 3px;
+			transform: translateY(-50%);
+			min-width: 22px;
+			width: 22px;
+			height: 22px;
+			padding: 0;
+			border-radius: 50%;
+			color: #757575;
+
+			&:hover {
+				color: #cc1818;
+			}
+
+			svg {
+				width: 16px;
+				height: 16px;
+			}
+		}
+	}
+
+	.bPlGCAddPalette {
+		margin-top: 10px;
+	}
+
+	.bPlGCNewPalette {
+		margin-top: 10px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.bPlGCPresetDots {
+		display: inline-flex;
+
+		i {
+			width: 14px;
+			height: 14px;
+			margin-left: -4px;
+			border: 1px solid rgba(0, 0, 0, 0.15);
+			border-radius: 50%;
+
+			&:first-child {
+				margin-left: 0;
+			}
+		}
+	}
+
+	.bPlGCPro {
+		padding: 1px 6px;
+		background: #fff3cd;
+		border-radius: 3px;
+		color: #7a5200;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-decoration: none;
+	}
+}

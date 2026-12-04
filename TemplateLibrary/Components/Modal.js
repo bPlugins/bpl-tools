@@ -1,7 +1,9 @@
 /**
 	* Modal Component
 	*
-	* @props isPremium (optional): Whether pro access is active (Boolean)
+	* @props consent (optional): Consent settings; the library waits for the connection when set (Object)
+	* @props granted (optional): Whether the library is connected (Boolean)
+	* @props onConsent (optional): Connects (true) or disconnects (false) (Function)
 	* @props show (required): Controls modal visibility (Boolean)
 	* @props setShow (required): Modal visibility setter (Function)
 	* @props setTemplates (required): Templates list setter (Function)
@@ -19,13 +21,15 @@ import { useEffect, useRef, useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Spinner, TabPanel } from '@wordpress/components';
 
+import Consent from './Consent';
 import Sidebar from './Sidebar';
 import Templates from './Templates';
 import { closeIcon, filterIcon } from '../../utils/icons';
 
 const Modal = (props) => {
 	const {
-		isPremium,
+		consent,
+		granted = true,
 		logo,
 		show,
 		setShow,
@@ -108,7 +112,7 @@ const Modal = (props) => {
 					{logo} {modalTitle}
 				</div>
 
-				{tabs.length > 1 && <div className='modalHeaderTypes'>
+				{granted && tabs.length > 1 && <div className='modalHeaderTypes'>
 					<TabPanel
 						className='tabPanel autoTab'
 						activeClass='activeTab'
@@ -129,7 +133,11 @@ const Modal = (props) => {
 				</div>
 			</header>
 
-			{show && <div className='modalBody'>
+			{show && !granted && <div className='modalBody'>
+				<Consent {...props} />
+			</div>}
+
+			{show && granted && <div className='modalBody'>
 				<button
 					className='sidebarToggle'
 					onClick={() => setSidebarOpen(prev => !prev)}
@@ -143,7 +151,7 @@ const Modal = (props) => {
 
 				{sidebarOpen && <div className='sidebarBackdrop' onClick={closeSidebar} />}
 
-				<Templates {...props} {...{ setShow, isPremium, perPage }}>
+				<Templates {...props} {...{ setShow, perPage }}>
 					{'favorites' !== type && (templatesLoading || (perPage * pageNumber) < getFilteredTotal()) ?
 						<div className='modalBodyBottom'>
 							{templatesLoading ?

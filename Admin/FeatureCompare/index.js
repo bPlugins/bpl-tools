@@ -31,7 +31,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 		if (!product_id) return;
 		let mounted = true;
 		setIsLoading(true);
-		fetch(`https://api.bplugins.com/wp-json/bpl/v1/products/${product_id}`)
+		fetch(`https://api.bplugins.com/wp-json/bpl/v1/products/${product_id}`, { credentials: 'omit', referrerPolicy: 'no-referrer' })
 			.then(r => r.ok ? r.json() : Promise.reject(`${r.status} ${r.statusText}`))
 			.then(data => { if (mounted) setProduct(data); })
 			.catch(() => { if (mounted) setProduct({}); })

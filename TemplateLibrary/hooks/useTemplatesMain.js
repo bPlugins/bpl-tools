@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useWPAjax } from '../../hooks';
 
-const useTemplatesMain = (nonce, type, ajaxAction) => {
-	const { data = null, saveData, refetch, isLoading } = useWPAjax(ajaxAction, { _wpnonce: nonce }, false);
+/**
+ * The library's categories for the current tab.
+ *
+ * Nothing is fetched until `enabled` is true (the modal is open and, where the plugin asks for
+ * consent, the library is connected): every fetch is a request to the pattern library.
+ */
+const useTemplatesMain = (nonce, type, ajaxAction, enabled = true) => {
+	const { data = null, saveData, isLoading } = useWPAjax(ajaxAction, { _wpnonce: nonce }, false);
 
 	useEffect(() => {
-		refetch()
-	}, [nonce]);
-
-	useEffect(() => {
-		if ('favorites' !== type) {
+		if (enabled && nonce && 'favorites' !== type) {
 			saveData({ type })
 		}
-	}, [type]);
+	}, [enabled, nonce, type]);
 
 	const [main, setMain] = useState([]);
 

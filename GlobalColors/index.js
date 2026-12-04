@@ -6,12 +6,16 @@
  *   import { enableGlobalColors } from '../../bpl-tools/GlobalColors';
  *   enableGlobalColors({ prefix: 'apb', title: __('Advanced Post Block Colors'), icon: pluginIcon, upgradeUrl });
  *
+ * A Pro edition also passes its extension, the only place the Pro colour features live:
+ *
+ *   import globalColorsPro from '../../bpl-tools/GlobalColors/Pro';
+ *   enableGlobalColors({ prefix: 'apb', ..., extension: globalColorsPro });
+ *
  * The prefix names everything: CSS variables --apb-color-*, the store apb/global-colors and the data
  * PHP prints as window.apbGlobalColors. The plugin's PHP must use the same names and says where the
  * palette is stored (Advanced Post Block: includes/GlobalColors.php, APB\GlobalColors, the
  * color_palette key of apb_options).
  */
-import { dispatch } from '@wordpress/data';
 import domReady from '@wordpress/dom-ready';
 import { __ } from '@wordpress/i18n';
 import { cloneElement, isValidElement } from 'react';
@@ -20,7 +24,7 @@ import { setConfig, getConfig, serverData, getStore, getPluginName } from './con
 import { registerGlobalColorsStore } from './store';
 import GlobalColorsPanel from './Panel';
 
-export { ROLES, PRESETS, getStore, isGlobalColorsEnabled, openGlobalColors } from './config';
+export { ROLES, getStore, isGlobalColorsEnabled, openGlobalColors } from './config';
 export { toVar, toThemeVar, parseRef, resolveColor, paletteColors } from './utils';
 export { GlobalColorsPanel };
 
@@ -57,14 +61,14 @@ const registerSidebar = () => {
  * @param {string}         options.prefix              The plugin's short prefix, e.g. 'apb'. Names the CSS variables, option and store.
  * @param {string}         [options.title]             Sidebar title and the heading of the swatches in every colour picker.
  * @param {string|Element} [options.icon='art']        Sidebar icon: a dashicon name or the plugin's SVG icon.
- * @param {boolean}        [options.isPremium=false]   Unlocks ready-made palettes and custom colours.
- * @param {string}         [options.upgradeUrl='']     Where the "Pro" tag links to.
+ * @param {string}         [options.upgradeUrl='']     Where the note about the Pro plugin links to.
+ * @param {Object}         [options.extension=null]    A Pro edition's additions: the default export of ./Pro.
  */
-export const enableGlobalColors = ({ prefix, title = __('Colors'), icon = 'art', isPremium = false, upgradeUrl = '' }) => {
+export const enableGlobalColors = ({ prefix, title = __('Colors'), icon = 'art', upgradeUrl = '', extension = null }) => {
 	if (!prefix) {
 		return;
 	}
-	setConfig({ enabled: true, prefix, title, icon, upgradeUrl });
+	setConfig({ enabled: true, prefix, title, icon, upgradeUrl, extension });
 
 	// The plugin's PHP is not loaded: keep the classic picker.
 	if (!serverData()) {
@@ -72,8 +76,5 @@ export const enableGlobalColors = ({ prefix, title = __('Colors'), icon = 'art',
 	}
 
 	registerGlobalColorsStore();
-	if (isPremium) {
-		dispatch(getStore()).setPremium();
-	}
 	domReady(registerSidebar);
 };

@@ -7,7 +7,7 @@
  * A tint mixes a reference into another colour, for example light text on a dark image overlay:
  * "color-mix(in srgb, var(--apb-color-primary, #146EF5) 25%, #fff)".
  */
-import { THEME_PREFIX, ROLES, getVarPrefix } from './config';
+import { THEME_PREFIX, ROLES, getVarPrefix, getConfig } from './config';
 
 export const toVar = (slug, color) => `var(${getVarPrefix()}${slug}, ${color})`;
 export const toThemeVar = (slug, color) => `var(${THEME_PREFIX}${slug}, ${color})`;
@@ -29,10 +29,10 @@ export const parseRef = value => {
 	return { type: own === match[1].toLowerCase() ? 'global' : 'theme', slug: match[2].toLowerCase(), fallback: (match[3] || '').trim() };
 };
 
-// Roles first, then custom colours: [{ slug, name, color }]
+// The colours of a palette: [{ slug, name, color }]. The roles, then the colours the plugin's extension adds.
 export const paletteColors = palette => [
 	...ROLES.map(({ slug, name }) => ({ slug, name, color: palette?.colors?.[slug] || '' })),
-	...(palette?.custom || [])
+	...(getConfig().extension?.colors?.(palette) || [])
 ].filter(({ color }) => color);
 
 const isMix = value => 'string' === typeof value && /^\s*color-mix\(.*var\(/i.test(value);
@@ -87,16 +87,3 @@ export const resolveColor = (value, palette, themeColors = []) => {
 export const isSafeThemeSlug = slug => 'string' === typeof slug && /^[a-z]+(?:-[a-z0-9]+)*$/.test(slug) && !/[a-z][0-9]|[0-9][a-z]/.test(slug);
 
 export const paletteCSS = palette => `:root{${paletteColors(palette).map(({ slug, color }) => `${getVarPrefix()}${slug}:${color};`).join('')}}`;
-
-export const slugify = text => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-
-// A slug no role or custom colour uses yet.
-export const uniqueSlug = (name, palette) => {
-	const taken = paletteColors(palette).map(({ slug }) => slug).concat(ROLES.map(({ slug }) => slug));
-	const base = slugify(name) || 'custom';
-	let slug = base;
-	for (let i = 2; taken.includes(slug); i++) {
-		slug = `${base}-${i}`;
-	}
-	return slug;
-};

@@ -267,6 +267,33 @@ $orangeBG: #d97706;
 		background: #fcfdff;
 		overflow: hidden;
 
+		// Where the templates come from, and the way to disconnect
+		.sidebarService {
+			flex: none;
+			margin-top: 12px;
+			padding-top: 12px;
+			border-top: 1px solid $lineColor;
+			font-size: 11px;
+			line-height: 1.5;
+			color: $mutedColor;
+
+			button {
+				margin-left: 6px;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: $primaryColor;
+				font-size: 11px;
+				text-decoration: underline;
+				cursor: pointer;
+
+				&:disabled {
+					cursor: default;
+					opacity: 0.6;
+				}
+			}
+		}
+
 		.sidebarSearch {
 			position: relative;
 			display: flex;
@@ -541,6 +568,68 @@ $orangeBG: #d97706;
 			font-size: 15px;
 			font-weight: 500;
 			color: $mutedColor;
+		}
+
+		// Shown until the site is connected to the template server
+		.templatesConsent {
+			max-width: 520px;
+			margin: auto;
+			padding: 28px;
+			border: 1px solid $lineColor;
+			border-radius: 12px;
+			background: #fff;
+			text-align: center;
+
+			h2 {
+				margin: 0 0 12px;
+				font-size: 18px;
+				font-weight: 600;
+			}
+
+			p {
+				margin: 0 0 12px;
+				font-size: 13px;
+				line-height: 1.6;
+				color: $mutedColor;
+			}
+
+			.templatesConsentLinks {
+				display: flex;
+				justify-content: center;
+				gap: 16px;
+
+				a {
+					color: $primaryColor;
+				}
+			}
+
+			.templatesConsentBtn {
+				min-width: 140px;
+				margin: 6px 0 12px;
+				padding: 10px 24px;
+				border: 1px solid $primaryColor;
+				border-radius: 6px;
+				background: $primaryColor;
+				color: #fff;
+				font-size: 13px;
+				font-weight: 600;
+				cursor: pointer;
+
+				&:disabled {
+					cursor: default;
+					opacity: 0.7;
+				}
+			}
+
+			.templatesConsentNote {
+				margin-bottom: 0;
+				font-size: 12px;
+			}
+
+			.templatesConsentError {
+				margin: 12px 0 0;
+				color: #cc1818;
+			}
 		}
 	}
 }

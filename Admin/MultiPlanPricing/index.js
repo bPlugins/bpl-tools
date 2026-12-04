@@ -45,7 +45,7 @@ const MultiPlanPricing = ({ pricingInfo, options }) => {
 		if (!pluginId) return;
 		let mounted = true;
 		setIsProductLoading(true);
-		fetch(`https://api.bplugins.com/wp-json/bpl/v1/products/${pluginId}`)
+		fetch(`https://api.bplugins.com/wp-json/bpl/v1/products/${pluginId}`, { credentials: 'omit', referrerPolicy: 'no-referrer' })
 			.then(r => r.ok ? r.json() : Promise.reject(`${r.status} ${r.statusText}`))
 			.then(data => { if (mounted) setProduct(data); })
 			.catch(() => { if (mounted) setProduct({}); })
