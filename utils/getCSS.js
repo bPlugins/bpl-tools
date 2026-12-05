@@ -17,7 +17,12 @@ const safeCSSUrl = (url) => {
 };
 import { gradient as defaultGradient, mobileBreakpoint, primaryColor300, tabBreakpoint } from './data';
 
-export const isValidCSS = (p, v) => isExist(v) ? `${p}: ${sanitizeCSSValue(v)};` : '';
+// Nothing is printed when the value is empty or the cleaning leaves nothing of it.
+export const isValidCSS = (p, v) => {
+	const value = isExist(v) ? sanitizeCSSValue(v) : '';
+
+	return '' !== value ? `${p}: ${value};` : '';
+};
 
 export const getBackgroundCSS = (bg, isSolid = true, isGradient = true, isImage = true) => {
 	const { type = 'solid', color = '', gradient = defaultGradient, image = {}, position = 'center center', attachment = '', repeat = 'no-repeat', size = '', overlayColor = '' } = bg || {};

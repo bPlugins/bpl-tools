@@ -19,8 +19,9 @@ import { trashIcon, alertIcon, shieldIcon, checkCircleIcon, closeIcon } from '..
  * @param {string} props.ajaxAction				- WP Ajax action to call on toggle (e.g. 'apbSaveUninstallOption')
  * @param {string} [props.version]				- Plugin version shown in the status strip
  * @param {string[]} [props.cleanupItems]		- Overrides default list of items deleted on uninstall
+ * @param {React.ReactNode} [props.children]	- Extra setting cards, shown above the Danger Zone
  */
-const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAction = '', cleanupItems }) => {
+const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAction = '', cleanupItems, children }) => {
 	const [enabled, setEnabled] = useState(deleteDataOnUninstall);
 	const [notice, setNotice] = useState('');
 	const [showConfirm, setShowConfirm] = useState(false);
@@ -96,6 +97,8 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 
 			{version && <span className='settingsVer'>v{version}</span>}
 		</section>
+
+		{children}
 
 		<section className={`settingsCard dangerZone ${enabled ? 'isArmed' : ''}`}>
 			<header className='settingsCardHead'>

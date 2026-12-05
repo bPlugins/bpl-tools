@@ -3,7 +3,9 @@
 	*
 	* @props name (required): plugin name shown in the page heading (String)
 	* @props isPremium (required): whether the plugin is premium (Boolean)
-	* @props demoInfo (required): {demos, allInOneLabel?, allInOneLink?} demo data (Object)
+	* @props demoInfo (required): {demos, allInOneLabel?, allInOneLink?, openInNewTab?} demo data (Object)
+	*   openInNewTab: open each demo on its own site in a new tab instead of a preview frame, so the
+	*   dashboard itself never loads anything from the demo site (Boolean)
 	*/
 
 import { __, _n, sprintf } from '@wordpress/i18n';
@@ -26,7 +28,7 @@ const CATEGORY_COLORS = [
 ];
 
 const Demos = ({ name, isPremium, demoInfo }) => {
-	const { demos } = demoInfo;
+	const { demos, openInNewTab = false } = demoInfo;
 
 	const [activeCategory, setActiveCategory] = useState('All');
 	const [search, setSearch] = useState('');
@@ -77,7 +79,8 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 		});
 	}, [allCards, activeCategory, search]);
 
-	const active = openIndex !== null ? filtered[openIndex] : null;
+	const active = !openInNewTab && openIndex !== null ? filtered[openIndex] : null;
+	const CardTag = openInNewTab ? 'a' : 'button';
 
 	// One whole sentence per filter combination. The search term is user input,
 	// so it goes in as an element rather than into the parsed string.
@@ -148,7 +151,9 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 				__('See the %s in action'),
 				name
 			)}</h1>
-			<p>{__('Browse ready-made demos - click any card to open a live, interactive preview.')}</p>
+			<p>{openInNewTab
+				? __('Browse ready-made demos - click any card to open the live demo in a new tab.')
+				: __('Browse ready-made demos - click any card to open a live, interactive preview.')}</p>
 		</header>
 
 		<div className='toolbar'>
@@ -190,12 +195,13 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 				<p>{__('Try a different search or category.')}</p>
 			</div>
 			: <div className='grid'>
-				{filtered.map((card, i) => <button
+				{filtered.map((card, i) => <CardTag
 					key={`${card.title}-${i}`}
-					type='button'
 					className='card'
 					style={card.accent ? { '--accent': card.accent } : undefined}
-					onClick={() => setOpenIndex(i)}
+					{...(openInNewTab
+						? { href: card.url, target: '_blank', rel: 'noopener noreferrer' }
+						: { type: 'button', onClick: () => setOpenIndex(i) })}
 				>
 					{card.categoryIcon && (
 						<div className='cardIcon'>
@@ -207,10 +213,10 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 					<span className='cardCat'>{card.category}</span>
 					<h3 className='cardTitle'>{card.title}</h3>
 					<span className='cardAction'>
-						{__('Preview')}
-						{arrowRightIcon}
+						{openInNewTab ? __('Open demo') : __('Preview')}
+						{openInNewTab ? externalIcon : arrowRightIcon}
 					</span>
-				</button>)}
+				</CardTag>)}
 			</div>
 		}
 

@@ -75,8 +75,11 @@ export const sanitizeURL = (inputUrl, allowedProtocols = ['http:', 'https:', 'ma
 }
 
 /**
- * Returns a CSS value that can't end its declaration block or the <style> element it is printed in.
- * Control characters become spaces and { } < > are dropped; numbers are kept, anything else becomes ''.
+ * Returns a value that stays one CSS value: it can't end its declaration (;), its rule ({ }) or the
+ * <style> element it is printed in (< >), can't hide characters behind CSS escapes (\) or comment
+ * out what follows, and can't make the browser load anything. Control characters become spaces;
+ * numbers are kept; a value that would load a resource, and anything that is not a string, becomes ''.
+ * Images go through safeCSSUrl() in getCSS.js instead.
  */
 export const sanitizeCSSValue = value => {
 	if ('number' === typeof value) {
@@ -86,8 +89,14 @@ export const sanitizeCSSValue = value => {
 		return '';
 	}
 
-	// eslint-disable-next-line no-control-regex
-	return value.replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/[{}<>]/g, '').trim();
+	const clean = value
+		// eslint-disable-next-line no-control-regex
+		.replace(/[\u0000-\u001F\u007F]+/g, ' ')
+		.replace(/\/\*|\*\//g, '')
+		.replace(/[{}<>;\\]/g, '')
+		.trim();
+
+	return /(?:url|image|image-set|cross-fade|element|expression|paint)\s*\(|@import|javascript:/i.test(clean) ? '' : clean;
 }
 
 export const sanitizeHTML = input => {

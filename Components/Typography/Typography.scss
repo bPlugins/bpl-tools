@@ -8,6 +8,13 @@ $primaryColor400: #5495f8;
 }
 
 .bPlDropdownPopover {
+	.bPlTypoFontNote {
+		margin-bottom: 0;
+		font-size: 12px;
+		line-height: 1.5;
+		color: #646970;
+	}
+
 	.bPlTypoFontTitle {
 		p:last-child {
 			width: 73px;

@@ -4,6 +4,7 @@
  * @props typography (required): {fontFamily, fontWeight, fontSize, fontStyle, textTransform, textDecoration, lineHeight, letterSpace} (Object)
  * @props onChange (required): (Function)
  * @props defaults (optional): { fontFamily, fontWeight, fontSize, fontStyle, textTransform, textDecoration, lineHeight, letterSpace } (Object)
+ * @props googleFontsNote (optional): shown instead of the "Load Google Font" toggle when the plugin keeps Google Fonts off (String)
  */
 
 import { useState } from 'react';
@@ -20,7 +21,7 @@ import fontLists from './fontLists';
 import { fontStyles, textTransforms, textDecorations } from './options';
 
 const Typography = props => {
-	const { className = '', label = __('Typography:'), value, onChange, defaults = {}, isFamily = true } = props;
+	const { className = '', label = __('Typography:'), value, onChange, defaults = {}, isFamily = true, googleFontsNote = '' } = props;
 
 	const defaultVal = { fontFamily: 'Default', fontCategory: 'sans-serif', fontWeight: null, isUploadFont: true, fontSize: { desktop: null, tablet: null, mobile: null }, fontStyle: null, textTransform: null, textDecoration: null, lineHeight: null, letterSpace: null }
 
@@ -86,7 +87,9 @@ const Typography = props => {
 						<SelectControl value={getValue('fontVariant') || ''} onChange={val => { onChange({ ...value, ['fontWeight']: parseInt(val?.replace('00i', '00')), ['fontVariant']: val }) }} options={fontWeights()} />
 					</PanelRow>
 
-					<ToggleControl className='mt10' label={__('Load Google Font')} checked={getValue('isUploadFont')} onChange={val => setValue('isUploadFont', val)} __nextHasNoMarginBottom />
+					{googleFontsNote
+						? <p className='mt10 bPlTypoFontNote'>{googleFontsNote}</p>
+						: <ToggleControl className='mt10' label={__('Load Google Font')} checked={getValue('isUploadFont')} onChange={val => setValue('isUploadFont', val)} __nextHasNoMarginBottom />}
 				</> : <PanelRow>
 					<Label className=''>{__('Weight:')}</Label>
 					<SelectControl value={getValue('fontWeight') || ''} onChange={val => setValue('fontWeight', val)} options={fontWeights()} />

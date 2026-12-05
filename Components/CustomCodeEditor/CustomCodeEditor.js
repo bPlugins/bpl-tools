@@ -17,8 +17,8 @@ import 'ace-builds/src-noconflict/mode-css';
 import 'ace-builds/src-noconflict/snippets/css';
 import 'ace-builds/src-noconflict/worker-css';
 import 'ace-builds/src-noconflict/theme-monokai';
-import "ace-builds/src-noconflict/worker-html";
-import "ace-builds/src-noconflict/snippets/html";
+// The editor only runs in CSS mode, so no HTML worker or snippets. Ace's HTML snippets contain
+// cdnjs.cloudflare.com script URLs (html5shiv), which WordPress.org reviewers flag as remote files.
 
 
 const CustomCodeEditor = (props) => {
