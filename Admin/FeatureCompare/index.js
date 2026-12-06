@@ -3,6 +3,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 
 import Button from '../../Components/Button/Button';
+import { sanitizeHTML } from '../../utils/common';
 import '../lib/fs';
 import './style.scss';
 
@@ -252,7 +253,8 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 								const isProOnly = proPlan && feature.plans.length === 1 && feature.plans[0] === proPlan.id;
 								return <tr key={i} className={isProOnly ? 'isProOnly' : ''}>
 									<td>
-										<span dangerouslySetInnerHTML={{ __html: feature.title }} />
+										{/* Feature names come from api.bplugins.com: keep only simple markup */}
+											<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(feature.title, { style: false }) }} />
 										{isProOnly && <span className='fcRowTag'>{__('Pro only')}</span>}
 									</td>
 									{visiblePlans.map(plan => {

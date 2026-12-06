@@ -99,12 +99,26 @@ export const sanitizeCSSValue = value => {
 	return /(?:url|image|image-set|cross-fade|element|expression|paint)\s*\(|@import|javascript:/i.test(clean) ? '' : clean;
 }
 
-export const sanitizeHTML = input => {
+/**
+ * Keeps only simple inline markup, for HTML rendered with dangerouslySetInnerHTML.
+ *
+ * Allowed: b, strong, i, em, span, a and br, with class, target, rel, href (http, https, mailto, tel
+ * or relative) and, unless `style: false`, style. Any other element is removed together with its
+ * content, and any other attribute (onerror, onclick, src…) is dropped. Links that open a new tab
+ * get rel="noopener noreferrer".
+ *
+ * The input is parsed in an inert DOMParser document, so nothing in it runs or loads while it is
+ * cleaned.
+ *
+ * Pass { style: false } for HTML that comes from another server (e.g. api.bplugins.com or
+ * api.wordpress.org), so it can't position or restyle anything on the admin page either.
+ */
+export const sanitizeHTML = (input, { style = true } = {}) => {
 	const parser = new DOMParser();
-	const doc = parser.parseFromString(input, 'text/html');
+	const doc = parser.parseFromString(String(input ?? ''), 'text/html');
 
 	const allowedTags = ['b', 'strong', 'i', 'em', 'span', 'a', 'br'];
-	const allowedAttrs = ['style', 'href', 'target', 'rel', 'class'];
+	const allowedAttrs = ['href', 'target', 'rel', 'class', ...(style ? ['style'] : [])];
 
 	doc.body.querySelectorAll('*').forEach((node) => {
 		// Remove disallowed tags
@@ -117,11 +131,8 @@ export const sanitizeHTML = input => {
 		[...node.attributes].forEach(attr => {
 			if (!allowedAttrs.includes(attr.name)) {
 				node.removeAttribute(attr.name);
+				return;
 			}
-
-			// if (attr.name === 'href' && attr.value.trim().toLowerCase().startsWith('javascript:')) {
-			// 	node.removeAttribute('href');
-			// }
 
 			if (attr.name === 'href') {
 				const sanitizeHref = sanitizeURL(attr.value);
@@ -133,6 +144,14 @@ export const sanitizeHTML = input => {
 				}
 			}
 		});
+
+		// A new tab must not get a handle on this page (window.opener)
+		if ('_blank' === node.getAttribute('target')) {
+			const rel = new Set((node.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+			rel.add('noopener');
+			rel.add('noreferrer');
+			node.setAttribute('rel', [...rel].join(' '));
+		}
 	});
 
 	return doc.body.innerHTML;

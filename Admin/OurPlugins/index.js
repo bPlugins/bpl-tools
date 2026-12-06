@@ -125,7 +125,7 @@ const PluginCard = ({ plugin, path, initStatus }) => {
 			<img className='ourPlugIcon' src={icons?.['1x'] || icons?.['2x'] || ''} alt={name} />
 
 			<div className='ourPlugCardId'>
-				<h3 dangerouslySetInnerHTML={{ __html: sanitizeHTML(getDisplayName(name)) }} />
+				<h3 dangerouslySetInnerHTML={{ __html: sanitizeHTML(getDisplayName(name), { style: false }) }} />
 				{version && <span className='ourPlugVer'>v{version}</span>}
 			</div>
 
@@ -137,7 +137,7 @@ const PluginCard = ({ plugin, path, initStatus }) => {
 			</span>}
 		</div>
 
-		<p className='ourPlugDesc' dangerouslySetInnerHTML={{ __html: sanitizeHTML(short_description) }} />
+		<p className='ourPlugDesc' dangerouslySetInnerHTML={{ __html: sanitizeHTML(short_description, { style: false }) }} />
 
 		<div className='ourPlugStats'>
 			<span className='ourPlugStat'>

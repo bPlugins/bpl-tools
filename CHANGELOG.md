@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- **Security:** `Admin/Pricing`, `Admin/FeatureCompare` and `Admin/MultiPlanPricing` rendered feature names from api.bplugins.com as raw HTML in the admin. They now go through `sanitizeHTML()`, so a script, event handler or `javascript:` link in that data can't run.
+- `sanitizeHTML(input, { style: false })` also drops `style` attributes. Use it for HTML from another server; `Admin/OurPlugins` (api.wordpress.org) and the three pricing components do. Links that open a new tab now always get `rel="noopener noreferrer"`. Without the option it keeps `style` as before, so existing callers are unchanged.
 ## 1.1.0 — 2026-12-06
 
 - **Removed `ModernAdmin/` and `LagacyAdmin/`.** Use `Admin/`. b-blocks and b-blocks-hayat still import from `ModernAdmin/` in `src/admin/Dashboard/Dashboard.js` and must move to `Admin/` before their next build.

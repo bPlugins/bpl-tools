@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 import Button from '../../Components/Button/Button';
+import { sanitizeHTML } from '../../utils/common';
 import FS from '../lib/fs';
 import './style.scss';
 
@@ -240,7 +241,8 @@ const MultiPlanPricing = ({ pricingInfo, options }) => {
 							{planFeatures.map((f, i) => (
 								<li key={i}>
 									<span className='pricingFeatureCheck'>{checkCircleIcon}</span>
-									<span dangerouslySetInnerHTML={{ __html: f }} />
+									{/* Feature names come from api.bplugins.com: keep only simple markup */}
+									<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(f, { style: false }) }} />
 								</li>
 							))}
 						</ul>}

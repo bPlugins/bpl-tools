@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 import Button from '../../Components/Button/Button';
+import { sanitizeHTML } from '../../utils/common';
 import './style.scss';
 
 import { checkCircleIcon, chevronDownIcon, moneyBackIcon, refreshIcon, chatIcon, lockIcon } from '../utils/icons';
@@ -286,7 +287,8 @@ const Pricing = ({ pricingInfo, options }) => {
 				{sharedFeatures.map((f, i) => (
 					<li key={i}>
 						<span className='pricingIncludedCheck'>{checkCircleIcon}</span>
-						<span dangerouslySetInnerHTML={{ __html: f }} />
+						{/* Feature names come from api.bplugins.com: keep only simple markup */}
+						<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(f, { style: false }) }} />
 					</li>
 				))}
 			</ul>
