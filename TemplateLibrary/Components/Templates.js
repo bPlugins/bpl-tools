@@ -134,7 +134,7 @@ const Templates = ({
 
 								<div className='templateMedia'>
 									{thumbnail ?
-										<img src={thumbnail} alt={title} className='templateThumbnail' /> :
+										<img src={thumbnail} alt={title} className='templateThumbnail' referrerPolicy='no-referrer' /> :
 										original_content ? <BlockPreview blocks={parse(original_content)} viewportWidth={1600} /> : null}
 								</div>
 							</div>

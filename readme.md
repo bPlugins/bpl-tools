@@ -38,6 +38,47 @@ The WordPress.org Plugin Review Team requires that **any minified or compiled Ja
 
 This repository is the **canonical source** for the bundled admin/editor scripts shipped by our plugins.
 
+### Versions and the exact source of a release
+
+bpl-tools is versioned from 1.1.0 on: each version is a `vX.Y.Z` tag here, listed in [CHANGELOG.md](./CHANGELOG.md). `main` keeps moving, so plugins build only from a released version and name it:
+
+- Each plugin's `readme.txt`, under **Source Code**, links the version: "bpl-tools, version [1.1.0](https://github.com/bPlugins/bpl-tools/tree/v1.1.0)".
+- The plugin's release scripts refuse to build while bpl-tools has uncommitted changes or is not checked out at a released version.
+
+To rebuild a plugin release, check out both side by side, bpl-tools at the version the plugin's readme names, and build the plugin:
+
+```bash
+git -C bpl-tools checkout v1.1.0
+git -C advanced-post-block checkout 2.6.1
+(cd bpl-tools && npm install)
+cd advanced-post-block && npm install && npm run build
+```
+
+Both folders need their own `node_modules`, because files in `bpl-tools/` resolve their imports from there. Neither repo commits a `package-lock.json` yet, so the source is exact but npm may install newer patch versions of the dependencies.
+
+### Branches
+
+bpl-tools has two branches and no others:
+
+- **`main`**: the shared line every plugin builds from. Every `vX.Y.Z` tag is on `main`, and releases can only be made from it.
+- **`muradwahid`**: Murad Wahid's working branch. Its changes reach plugins only once they are merged into `main` and released.
+
+Don't push other branches. Short-lived work goes on `main` (or `muradwahid` for Murad), and an unmerged branch never ships, because plugins only build from tagged versions.
+
+### Releasing a version
+
+On `main`, clean and pushed, with the changes listed under **Unreleased** in the changelog:
+
+```bash
+npm run release:patch   # fixes and styling                         1.1.0 → 1.1.1
+npm run release:minor   # a new component, prop or hook             1.1.0 → 1.2.0
+npm run release:major   # an existing component or prop changes     1.1.0 → 2.0.0
+```
+
+[`bin/release.sh`](./bin/release.sh) bumps `version` in `package.json`, turns **Unreleased** into `## x.y.z — date`, commits, tags `vx.y.z` with those notes and pushes the commit and tag together. With the `gh` CLI logged in it also publishes a GitHub Release. `bash bin/release.sh minor --dry-run` shows the next version and its notes without changing anything.
+
+[`bin/source-ref.sh`](./bin/source-ref.sh) is the plugin side, run from each plugin's release scripts: `check` (clean and at a released version), `stamp` (record it in the plugin's `.bpl-tools-ref` and `readme.txt`), `verify` (before pushing the testing branch) and `confirm` (at release, the tag is on GitHub). Advanced Post Block free and Pro run these from `npm run ship`, `bin/push-testing.sh` and `bin/release.sh`.
+
 ---
 
 ## License
@@ -79,7 +120,6 @@ bpl-tools/
 ├── Advanced/		# Advanced block controls (Background, Transform, BorderShadow, Animation, Mask, Visibility, ...)
 ├── Components/		# Gutenberg editor controls (Dimension, Device, ColorControl, Typography, BoxControl, Badge, ...)
 ├── ProControls/	# Premium-only controls (gated behind license checks)
-├── LagacyAdmin/	# Backwards-compatible older dashboard (do not use for new plugins — kept for old releases)
 ├── TemplateLibrary/# Template picker shown inside the editor and the dashboard
 ├── hooks/			# Reusable React hooks
 ├── utils/			# Pure helpers (icons, formatters, data transforms)
@@ -207,7 +247,7 @@ Browse [hooks/](./hooks/) and [utils/](./utils/) for the full surface — each f
 
 ## External Requests & Why They Are Made
 
-Transparency about network activity is important — both for plugin reviewers and for end users. The components in this library may make the following outbound requests **only from inside the WordPress admin area**, never from the public-facing site, and only when the user actually opens the page that needs the data.
+Transparency about network activity is important — both for plugin reviewers and for end users. Requests 1–5 below are made **only from inside the WordPress admin area**, and only when the user actually opens the page that needs the data. Requests 6 and 7 come from the block editor, and Google Fonts also from the public site. Both are off until an administrator turns them on.
 
 ### 1. `GET https://api.bplugins.com/wp-json/bpl/v1/products/{pluginId}`
 
@@ -255,13 +295,30 @@ Transparency about network activity is important — both for plugin reviewers a
 | `https://*.bplugins.com/demo/*` | `Demos` tab | Live demo pages embedded inside an `<iframe>` so the user can preview the block before installing it. Loaded only after the user clicks a specific demo. |
 | `https://www.youtube.com/embed/*` | `Welcome` / `Overview` | Embeds the plugin's intro video, **only** if the consumer plugin sets `media.video` in its `dashboardInfo`. Standard YouTube embed. |
 
+### 6. Google Fonts — `https://fonts.googleapis.com`, `https://fonts.gstatic.com`
+
+- **Used by:** [`utils/getCSS.js`](./utils/getCSS.js) (`getTypoCSS().googleFontLink`), printed by the consumer plugin's block styles for a font chosen in [`Components/Typography`](./Components/Typography/readme.md).
+- **When:** Only when a block's typography uses a font other than Default **and** the consumer plugin prints the `@import`. Plugins on WordPress.org print it only after an administrator turns on their "Load Google Fonts" setting, which is off by default. The editor then shows Typography a note instead of the "Load Google Font" toggle, through `GoogleFontsProvider`.
+- **What is sent:** The browser of whoever views the page requests the font file, so Google receives their IP address, browser details and the font name. Nothing from the site is sent.
+- **Why this exists:** It lets the block use any of the fonts in the Typography list without the site hosting the font files.
+- **Removable:** Leave the setting off. The chosen `font-family` still applies, using the font if the theme or the visitor's device has it.
+- **Setup for plugin developers:** [Google Fonts off until an administrator turns them on](./Components/Typography/readme.md#google-fonts-off-until-an-administrator-turns-them-on).
+
+### 7. Template Library — `https://templates.bplugins.com`
+
+- **Used by:** [`TemplateLibrary/`](./TemplateLibrary/README.md), in the block editor and the dashboard.
+- **When:** Only after an administrator clicks **Connect** on the library's Connect screen. Until then the library makes no request at all; the Connect screen's icons are inline. Disconnect is at the bottom of the library's sidebar.
+- **What is sent:** The plugin's name and version, the template type, category and results page, and search keywords. Template imports and favorites are reported only if the site also allows usage tracking. Thumbnails load in the browser without a referrer, so the server sees the IP address but not the site address.
+- **Why this exists:** The templates are kept on one server so every plugin shows the current set without a plugin update.
+- **Details:** [Consent](./TemplateLibrary/README.md#consent-required-for-a-wordpressorg-plugin) and [Analytics](./TemplateLibrary/README.md#analytics) in the Template Library readme.
+
 ### What this library does NOT do
 
 - It does **not** make any unsolicited tracking, telemetry, or analytics requests.
 - It does **not** phone home on plugin activation, deactivation, or page load on the public site.
 - It does **not** transmit the site URL, admin email, posts, pages, comments, or any user content anywhere.
 - It does **not** fetch or execute remote JavaScript at runtime. The Freemius SDK is bundled at build time from a published, versioned source.
-- None of the API requests listed above run on the public-facing site — they fire only inside the WordPress admin dashboard, and only on the specific tab that needs the data.
+- None of the API requests above run on the public-facing site. Requests 1–5 fire only inside the WordPress admin dashboard, on the tab that needs the data, and the Template Library only in the editor and dashboard after Connect. The one exception is a Google Font, after an administrator turns Google Fonts on (6).
 
 Any usage tracking that exists in a consumer plugin (e.g. the Freemius opt-in dialog in Advanced Post Block) is implemented in **that plugin**, not here, and is always opt-in.
 
@@ -293,12 +350,15 @@ Each library's own license file is preserved inside `node_modules/` after `npm i
 
 ## Changelog
 
-Changes are tracked **by date** in [CHANGELOG.md](./CHANGELOG.md), not by release number. Because consumer plugins import this library by relative path from a sibling folder, there is nothing to pin a version against — each plugin builds against whatever checkout sits next to it. The useful question is therefore *when* a component or prop landed: look up its date in the changelog, and if your clone predates it, pull.
+Changes are listed by version in [CHANGELOG.md](./CHANGELOG.md), from 1.1.0 on; earlier entries are listed by date. Each plugin's readme names the bpl-tools version its build uses, and if a component or prop is missing from your clone, look up the version that added it and check out that tag or newer. See [Versions and the exact source of a release](#versions-and-the-exact-source-of-a-release).
 
 Recent highlights:
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | `GoogleFontsProvider`: Typography follows a plugin's "Load Google Fonts" setting |
+| 2026-12-05 | Setting cards in `Admin/Settings`; `openInNewTab` for `Admin/Demos` |
+| 2026-12-04 | Template Library Connect screen (consent); GlobalColors Pro extension |
 | 2026-07-29 | `defaultValue` prop on `BtnGroup` and `BButtonGroup` |
 | 2026-07-15 | Template Library (`TemplateLibrary/`) |
 | 2026-06-24 | Multi-plan pricing on the dashboard |
@@ -318,8 +378,9 @@ Issues and pull requests are welcome. Because this library is consumed by many p
 1. **Backwards compatibility matters.** A breaking change here can break every bPlugins product at once. If you must change a component's API, add a new component or a new prop rather than modifying existing behavior.
 2. **No new dependencies without discussion.** Every byte added here ships inside every consumer plugin.
 3. **Keep components presentational.** Business logic belongs in the consumer plugin, not in `bpl-tools`.
-4. **Run `npm run lint` before submitting.**
-5. **Add a dated entry to [CHANGELOG.md](./CHANGELOG.md)** at the top, under today's date. Consumer plugins have no version to pin to, so the date is the only way another developer can tell whether their checkout already has your change.
+4. **Keep modules free of import-time side effects.** `package.json` marks only stylesheets, the `Components` and `ProControls` barrels and `Admin/lib/fs.js` as having side effects, so webpack drops any other bpl-tools file a plugin doesn't use by name. If a file has to do work when it is imported, add it to `sideEffects`. If a barrel `index.js` imports a stylesheet, add the barrel.
+5. **Run `npm run lint` before submitting.**
+6. **Add an entry under Unreleased in [CHANGELOG.md](./CHANGELOG.md).** It becomes the notes of the next version when someone runs `npm run release:patch`, `release:minor` or `release:major`. A plugin can only ship from a released version, so release one when a plugin needs your change.
 
 ---
 

@@ -4,7 +4,10 @@
  * @props typography (required): {fontFamily, fontWeight, fontSize, fontStyle, textTransform, textDecoration, lineHeight, letterSpace} (Object)
  * @props onChange (required): (Function)
  * @props defaults (optional): { fontFamily, fontWeight, fontSize, fontStyle, textTransform, textDecoration, lineHeight, letterSpace } (Object)
- * @props googleFontsNote (optional): shown instead of the "Load Google Font" toggle when the plugin keeps Google Fonts off (String)
+ * @props googleFontsNote (optional): overrides the note shown while Google Fonts are off (String|ReactNode)
+ *
+ * Plugins that keep Google Fonts off until an administrator turns them on wrap their controls in
+ * <GoogleFontsProvider> (./GoogleFonts.js) instead of passing anything here.
  */
 
 import { useState } from 'react';
@@ -19,6 +22,7 @@ import BDevice from '../Deprecated/BDevice/BDevice';
 import { pxUnit, perUnit, emUnit, remUnit, vwUnit } from '../../utils/options';
 import fontLists from './fontLists';
 import { fontStyles, textTransforms, textDecorations } from './options';
+import { useGoogleFonts, GoogleFontsNote } from './GoogleFonts';
 
 const Typography = props => {
 	const { className = '', label = __('Typography:'), value, onChange, defaults = {}, isFamily = true, googleFontsNote = '' } = props;
@@ -30,6 +34,12 @@ const Typography = props => {
 
 	const getValue = property => undefined === value?.[property] ? getDefault(property) : value?.[property];
 	// const setValue = (property, val) => onChange({ ...value, [property]: val });
+	// The note is about loading the chosen font, so it shows only once a font is chosen.
+	const hasFontFamily = !!getValue('fontFamily') && 'Default' !== getValue('fontFamily');
+
+	// Set by the plugin's <GoogleFontsProvider>. Without one, the "Load Google Font" toggle stays.
+	const googleFonts = useGoogleFonts();
+	const fontNote = googleFontsNote || (googleFonts && !googleFonts.enabled ? <GoogleFontsNote settingsUrl={googleFonts.settingsUrl} /> : '');
 	const resetValue = property => value?.[property] && value?.[property] !== getDefault(property) && <Button icon='image-rotate' className='bPlResetVal' onClick={() => setDefault(property)} />
 
 	// Font family searching
@@ -87,8 +97,8 @@ const Typography = props => {
 						<SelectControl value={getValue('fontVariant') || ''} onChange={val => { onChange({ ...value, ['fontWeight']: parseInt(val?.replace('00i', '00')), ['fontVariant']: val }) }} options={fontWeights()} />
 					</PanelRow>
 
-					{googleFontsNote
-						? <p className='mt10 bPlTypoFontNote'>{googleFontsNote}</p>
+					{fontNote
+						? hasFontFamily && <p className='mt10 bPlTypoFontNote'>{fontNote}</p>
 						: <ToggleControl className='mt10' label={__('Load Google Font')} checked={getValue('isUploadFont')} onChange={val => setValue('isUploadFont', val)} __nextHasNoMarginBottom />}
 				</> : <PanelRow>
 					<Label className=''>{__('Weight:')}</Label>

@@ -3,16 +3,17 @@
 	*
 	* @props name (required): plugin name shown in the page heading (String)
 	* @props isPremium (required): whether the plugin is premium (Boolean)
-	* @props demoInfo (required): {demos, allInOneLabel?, allInOneLink?, openInNewTab?} demo data (Object)
-	*   openInNewTab: open each demo on its own site in a new tab instead of a preview frame, so the
-	*   dashboard itself never loads anything from the demo site (Boolean)
+	* @props demoInfo (required): {demos, allInOneLabel?, allInOneLink?} demo data (Object)
+	*
+	* Each card opens its demo on the demo site in a new tab. The dashboard never loads the demo site
+	* itself (no preview frame), so opening this page sends nothing to another server.
 	*/
 
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { searchIcon, closeIcon, externalIcon, arrowRightIcon, chevronLeftIcon, chevronRightIcon } from '../utils/icons';
+import { searchIcon, externalIcon } from '../utils/icons';
 
 import './style.scss';
 
@@ -28,12 +29,10 @@ const CATEGORY_COLORS = [
 ];
 
 const Demos = ({ name, isPremium, demoInfo }) => {
-	const { demos, openInNewTab = false } = demoInfo;
+	const { demos } = demoInfo;
 
 	const [activeCategory, setActiveCategory] = useState('All');
 	const [search, setSearch] = useState('');
-	const [openIndex, setOpenIndex] = useState(null);
-	const [iframeLoading, setIframeLoading] = useState(false);
 
 	const categories = useMemo(() => [
 		'All',
@@ -79,9 +78,6 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 		});
 	}, [allCards, activeCategory, search]);
 
-	const active = !openInNewTab && openIndex !== null ? filtered[openIndex] : null;
-	const CardTag = openInNewTab ? 'a' : 'button';
-
 	// One whole sentence per filter combination. The search term is user input,
 	// so it goes in as an element rather than into the parsed string.
 	const countText = (() => {
@@ -122,27 +118,6 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 		);
 	})();
 
-	useEffect(() => {
-		if (active) setIframeLoading(true);
-	}, [active?.url]);
-
-	const isModalOpen = openIndex !== null;
-
-	useEffect(() => {
-		if (!isModalOpen) return;
-		const handler = (e) => {
-			if (e.key === 'Escape') setOpenIndex(null);
-			if (e.key === 'ArrowRight') setOpenIndex(i => Math.min(i + 1, filtered.length - 1));
-			if (e.key === 'ArrowLeft') setOpenIndex(i => Math.max(i - 1, 0));
-		};
-		document.addEventListener('keydown', handler);
-		document.body.style.overflow = 'hidden';
-		return () => {
-			document.removeEventListener('keydown', handler);
-			document.body.style.overflow = '';
-		};
-	}, [isModalOpen, filtered.length]);
-
 	return <div className='bPlDashboardDemos'>
 		<header className='hero'>
 			<span className='eyebrow'>{__('Live Demos')}</span>
@@ -151,9 +126,7 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 				__('See the %s in action'),
 				name
 			)}</h1>
-			<p>{openInNewTab
-				? __('Browse ready-made demos - click any card to open the live demo in a new tab.')
-				: __('Browse ready-made demos - click any card to open a live, interactive preview.')}</p>
+			<p>{__('Browse ready-made demos - click any card to open the live demo in a new tab.')}</p>
 		</header>
 
 		<div className='toolbar'>
@@ -195,13 +168,13 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 				<p>{__('Try a different search or category.')}</p>
 			</div>
 			: <div className='grid'>
-				{filtered.map((card, i) => <CardTag
+				{filtered.map((card, i) => <a
 					key={`${card.title}-${i}`}
 					className='card'
 					style={card.accent ? { '--accent': card.accent } : undefined}
-					{...(openInNewTab
-						? { href: card.url, target: '_blank', rel: 'noopener noreferrer' }
-						: { type: 'button', onClick: () => setOpenIndex(i) })}
+					href={card.url}
+					target='_blank'
+					rel='noopener noreferrer'
 				>
 					{card.categoryIcon && (
 						<div className='cardIcon'>
@@ -213,72 +186,12 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 					<span className='cardCat'>{card.category}</span>
 					<h3 className='cardTitle'>{card.title}</h3>
 					<span className='cardAction'>
-						{openInNewTab ? __('Open demo') : __('Preview')}
-						{openInNewTab ? externalIcon : arrowRightIcon}
+						{__('Open demo')}
+						{externalIcon}
 					</span>
-				</CardTag>)}
+				</a>)}
 			</div>
 		}
-
-		{active && <div className='modal' role='dialog' aria-modal='true'>
-			<div className='modalBackdrop' onClick={() => setOpenIndex(null)} />
-
-			<div className='modalContent'>
-				<header className='modalHead'>
-					<div className='modalTitleWrap'>
-						{active.accent && <span className='modalCat' style={{ background: active.accent }}>{active.category}</span>}
-						<h2>{active.title}</h2>
-						<span className='modalProgress'>{sprintf(
-							/* translators: 1: Current demo position, 2: Total number of demos. */
-							__('%1$d of %2$d'),
-							openIndex + 1,
-							filtered.length
-						)}</span>
-					</div>
-
-					<div className='modalActions'>
-						<a className='modalOpen' href={active.url} target='_blank' rel='noopener noreferrer'>
-							{__('Open in new tab')}
-							{externalIcon}
-						</a>
-						<button className='modalClose' onClick={() => setOpenIndex(null)} aria-label={__('Close demo')}>
-							{closeIcon}
-						</button>
-					</div>
-				</header>
-
-				<div className='modalStage'>
-					{openIndex > 0 && <button className='modalNav modalNavPrev' onClick={() => setOpenIndex(openIndex - 1)} aria-label={__('Previous demo')}>
-						{chevronLeftIcon}
-					</button>}
-
-					{iframeLoading && <div className='iframeLoader'>
-						<div className='spinner' />
-						<span>{__('Loading demo…')}</span>
-					</div>}
-
-					{active.type === 'iframe'
-						? <iframe
-							src={active.url}
-							title={sprintf(
-								/* translators: %s: Demo title. */
-								__('%s demo'),
-								active.title
-							)}
-							sandbox='allow-scripts allow-same-origin allow-popups allow-forms'
-							onLoad={() => setIframeLoading(false)}
-						/>
-						: <div className='imgScroll'>
-							<img src={active.url} alt={active.title} onLoad={() => setIframeLoading(false)} />
-						</div>
-					}
-
-					{openIndex < filtered.length - 1 && <button className='modalNav modalNavNext' onClick={() => setOpenIndex(openIndex + 1)} aria-label={__('Next demo')}>
-						{chevronRightIcon}
-					</button>}
-				</div>
-			</div>
-		</div>}
 	</div>;
 };
 export default Demos;

@@ -1,6 +1,6 @@
 # Settings
 
-Uninstall-data management page. Provides a toggle to enable or disable permanent data deletion when the plugin is uninstalled. Requires a PHP AJAX handler to persist the setting.
+The dashboard's Settings page. It always has the uninstall-data toggle (the Danger Zone), which turns permanent data deletion on uninstall on or off and needs a PHP AJAX handler to save it. Plugins can add their own setting cards above it as `children`.
 
 ## Import
 
@@ -30,6 +30,50 @@ import { settingsInfo } from '../utils/data';
 | `uninstallNonce` | string | yes | WP nonce for the AJAX call — pass `uninstallNonce` from PHP |
 | `ajaxAction` | string | yes | WP Ajax action name (e.g. `'apbSaveUninstallOption'`) |
 | `cleanupItems` | string[] | — | Overrides the default list of items that will be deleted on uninstall |
+| `children` | ReactNode | — | Your own setting cards, shown between the status strip and the Danger Zone. See [Adding setting cards](#adding-setting-cards) |
+
+## Adding setting cards
+
+Pass cards as children to put the plugin's own settings on the same page:
+
+```jsx
+<Route path='settings' element={<Settings {...props} {...settingsInfo}>
+	<GoogleFontsSetting {...props} />
+</Settings>} />
+```
+
+A card that uses the page's classes needs no CSS of its own and looks like the Danger Zone without the red:
+
+```jsx
+<section className='settingsCard'>
+	<header className='settingsCardHead'>
+		<div>
+			<h2>{__('Load Google Fonts', 'text-domain')}</h2>
+			<p>{__('What turning this on does, and what it sends where.', 'text-domain')}</p>
+		</div>
+	</header>
+
+	<footer className='settingsCardFoot'>
+		<div className='toggleRow'>
+			<label className='settingsToggle'>
+				<input type='checkbox' checked={enabled} onChange={toggle} disabled={isLoading} aria-label={__('Load Google Fonts', 'text-domain')} />
+				<span className='toggleSlider' />
+			</label>
+
+			<div className='toggleLabel'>
+				<strong>{enabled ? __('On', 'text-domain') : __('Off', 'text-domain')}</strong>
+				<span>{notice}</span>
+			</div>
+		</div>
+
+		{isLoading && <span className='settingsSaving'>{__('Saving…', 'text-domain')}</span>}
+	</footer>
+</section>
+```
+
+Save each card through its own AJAX action, checking a nonce and `manage_options`, the same way as the uninstall toggle below. Add a `settingsCardBody` div between header and footer for longer content.
+
+Advanced Post Block's `src/admin/Components/GoogleFontsSetting.js` is a complete card. The [Typography readme](../../Components/Typography/readme.md#google-fonts-off-until-an-administrator-turns-them-on) shows the PHP behind it and how the editor follows the setting.
 
 ## `settingsInfo` in `data.js`
 

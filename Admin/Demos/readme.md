@@ -1,6 +1,6 @@
 # Demos
 
-Live-demo browser with category filter chips, search, and an iframe/image preview modal with keyboard navigation.
+Live-demo browser with category filter chips and search. Each card opens its demo on the demo site in a new tab; the dashboard never loads the demo site itself (no preview frame), so the page sends nothing to another server.
 
 ## Import
 
@@ -41,8 +41,7 @@ export const demoInfo = {
 {
 	icon: <svg>...</svg>, // JSX element or raw SVG string
 	title: 'Default Player',
-	type: 'iframe', // 'iframe' | 'image'
-	url: 'https://my-plugin.com/demo/default/',
+	url: 'https://my-plugin.com/demo/default/', // opens in a new tab
 	category: 'Player' // optional filter label (auto-generated from title if absent)
 }
 ```
@@ -54,8 +53,8 @@ export const demoInfo = {
 	icon: <svg>...</svg>,
 	title: 'Grid',
 	children: [
-		{ title: 'Default', type: 'iframe', url: 'https://...' },
-		{ title: 'Overlay', type: 'iframe', url: 'https://...' },
+		{ title: 'Default', url: 'https://...' },
+		{ title: 'Overlay', url: 'https://...' },
 	]
 }
 ```
@@ -64,6 +63,6 @@ export const demoInfo = {
 
 - **Category filter chips** — auto-derived from `demo.title` of top-level items
 - **Search** — filters by card title and parent category
-- **Modal** — opens an iframe or scrollable image; prev/next navigation; keyboard `Escape` / `ArrowLeft` / `ArrowRight`
+- **New tab** — every card is a link that opens its `url` in a new tab (`target="_blank" rel="noopener noreferrer"`). A `type` on an item is ignored.
 - **Accent colors** — each category gets a distinct accent color from a built-in palette
 - **SVG icons** — `string` icons are rendered via `dangerouslySetInnerHTML`; JSX icons are rendered directly

@@ -2,11 +2,46 @@
 
 Notable changes to `bpl-tools`, newest first.
 
-This library is consumed by **relative import** from a sibling folder rather than by npm, so there are no releases to pin to and no version numbers to compare — every consumer plugin builds against whatever is in the checkout next to it. What a developer actually needs to know is therefore **when** something landed: if a component or prop is missing from your `bpl-tools` clone, find its date below and pull anything newer.
+bpl-tools is versioned from **1.1.0** on. Each version is a `vX.Y.Z` tag on GitHub, and every plugin release names the version its `build/` was compiled from (readme → Source Code), so any release can be rebuilt from the public source.
 
-Dates are the dates the change was committed. Entries before 2025 are grouped by month, because the work then was small and iterative.
+Versions follow semantic versioning:
+
+- **Major:** an existing component, prop or hook changes or goes away. Plugins may need edits before they build again.
+- **Minor:** something new (a component, prop or hook). Existing code keeps working.
+- **Patch:** fixes and styling.
+
+**Adding an entry:** put it under **Unreleased** at the top. `npm run release:patch`, `release:minor` or `release:major` turns that section into the next version with today's date, tags it and pushes it (see `bin/release.sh`).
+
+Entries before 1.1.0 are listed by the date the change was committed, because bpl-tools had no versions then. Entries before 2025 are grouped by month.
 
 ---
+
+## Unreleased
+
+- **Removed `ModernAdmin/` and `LagacyAdmin/`.** Use `Admin/`. b-blocks and b-blocks-hayat still import from `ModernAdmin/` in `src/admin/Dashboard/Dashboard.js` and must move to `Admin/` before their next build.
+- `Admin/BFCMBanner` strings no longer pass the `'bpl-tools'` text domain, so they take the plugin's domain at build time like every other bpl-tools string.
+- **bpl-tools now has versions, starting with this one.** `npm run release:patch`, `release:minor` or `release:major` (`bin/release.sh`) bumps `package.json`, turns this Unreleased section into the version's notes, tags `vX.Y.Z` and pushes. Add new entries under Unreleased.
+- Added `bin/source-ref.sh`, so a plugin release can be rebuilt from GitHub. Run from a plugin's release scripts, it refuses to build unless bpl-tools is clean and checked out at a released version (`check`), records that version in the plugin's `.bpl-tools-ref` and readme Source Code line (`stamp`), confirms the record before the testing branch is pushed (`verify`) and checks that the version's tag is on GitHub at release (`confirm`). Advanced Post Block free and Pro use it.
+- `package.json` now declares `sideEffects`, so webpack leaves out bpl-tools modules a plugin doesn't use, together with their SCSS. Before, importing one control from the `Components` or `ProControls` barrel pulled every control into the build. Advanced Post Block's editor bundle went from 1.2 MB to 382 KB, mostly Ace from the unused `CustomCodeEditor`, and its editor CSS from 84 KB to 53 KB. Only stylesheets, the two barrels (they import shared SCSS) and `Admin/lib/fs.js` (imported only for the Freemius checkout) are marked as having side effects. **A new file that does work when imported (registers something, sets a global, or is imported without names) must be added to that list**, or webpack drops it.
+- Added `GoogleFontsProvider` (`Components/Typography/GoogleFonts.js`, exported from `Components`). A plugin that keeps Google Fonts off until an administrator turns them on reads its consts once in `Edit.js` (`{ enabled: Boolean(prefixgooglefonts ?? false), settingsUrl: prefixgooglefontsurl ?? '' }`) and wraps its settings in the provider. While `enabled` is false, every `<Typography />` inside shows a note instead of the "Load Google Font" toggle: a "Turn on Google Fonts" link for administrators, "ask an administrator" for everyone else. Without a provider nothing changes. Setup, including the PHP and the settings card: **Google Fonts off until an administrator turns them on** in `Components/Typography/readme.md`.
+- `Typography`: the Google Fonts note shows only once a font other than Default is chosen, and is styled as a notice. `googleFontsNote` now accepts a React element and overrides the provider's note.
+- `TemplateLibrary`: redesigned Connect screen. It lists what is shared while browsing, notes that imports and favorites are reported only with usage tracking, and says what is never shared. Thumbnails now load with `referrerPolicy='no-referrer'`, so the template server no longer receives the site address.
+- `TemplateLibrary/README.md`: the Quick Start now includes the Connect step (wrapper props, PHP state, `has_consent()` gate) with a checklist.
+- `Admin/Settings/readme.md` documents `children` setting cards; the main readme lists Google Fonts and the Template Library under External Requests.
+
+## 2026-12-05
+
+- `sanitizeCSSValue` (`utils/common.js`): a value can no longer end its declaration (`;`), use CSS escapes (`\`), open a comment, or load anything (`url()`, `image-set()`, `@import`, …). `isValidCSS` prints nothing when nothing is left of the value.
+- `CustomCodeEditor`: dropped Ace's unused HTML worker and snippets. The snippets carried cdnjs html5shiv URLs that WordPress.org reviewers flag as remote files.
+- `Typography`: optional `googleFontsNote` prop replaces the "Load Google Font" toggle when a plugin keeps Google Fonts off. Superseded by `GoogleFontsProvider` on 2026-12-06.
+- `Admin/Settings`: optional `children`, shown as extra setting cards above the Danger Zone.
+- `Admin/Demos`: `demoInfo.openInNewTab` opens each demo on its own site in a new tab instead of a preview frame, so the dashboard loads nothing from the demo site.
+
+## 2026-12-04
+
+- `GlobalColors`: ready-made palettes, My palettes and custom colors moved to `GlobalColors/Pro` and are reached only through `enableGlobalColors({ extension })`, so a free build contains no Pro code. See `GlobalColors/readme.md`.
+- `TemplateLibrary`: a Connect screen (consent) blocks every request to the template server until an administrator agrees. `canImport` replaces `isPremium`.
+- Admin: no web font import; product data requests are sent without credentials.
 
 ## 2026-09-30
 

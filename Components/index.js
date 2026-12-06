@@ -35,5 +35,6 @@ export { default as SolidBackground } from './SolidBackground/SolidBackground';
 export { default as SortableControl } from './SortableControl/SortableControl';
 export { default as TinyEditor } from './TinyEditor/TinyEditor';
 export { default as Typography } from './Typography/Typography';
+export { GoogleFontsProvider } from './Typography/GoogleFonts';
 export { default as BBlocksAds } from './Utility/BBlocksAds';
 

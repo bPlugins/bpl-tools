@@ -4,6 +4,12 @@ Shared, reusable template library modal component for WordPress block plugins.
 
 ## Quick Start
 
+> **The "Connect" step is required for every plugin hosted on WordPress.org.** WordPress.org does
+> not allow a plugin to contact an outside server until the user agrees (Plugin Directory
+> guideline 7). The library therefore shows a **Connect** screen first and sends nothing until an
+> administrator clicks it. Follow all four steps below. Skipping step 3 or 4 leaves the library
+> contacting templates.bplugins.com as soon as it opens, which got Advanced Post Block closed.
+
 ### 1. Create plugin wrapper (src/template-library/TemplateLibrary.js)
 
 ```jsx
@@ -12,7 +18,8 @@ import BPLTemplateLibrary from '../../../bpl-tools/TemplateLibrary';
 import { pluginIcon } from '../utils/icons';
 
 const TemplateLibrary = () => {
-	const nonce = window.yourPluginConfig?.nonce;
+	// Printed by PHP in step 3
+	const { nonce, consent = {} } = window.yourTemplateLibrary || {};
 
 	return <BPLTemplateLibrary
 		// Branding
@@ -35,6 +42,16 @@ const TemplateLibrary = () => {
 
 		// Auth
 		nonce={nonce}
+
+		// Connect screen: nothing is requested until an administrator connects
+		consent={{
+			granted: !!consent.granted,
+			canGrant: !!consent.canGrant,
+			ajaxAction: 'your_template_consent',
+			host: 'templates.bplugins.com',
+			termsUrl: 'https://bplugins.com/terms-of-service/',
+			privacyUrl: 'https://bplugins.com/privacy-policy/'
+		}}
 	/>;
 };
 
@@ -66,6 +83,90 @@ const mountTemplateLibrary = () => {
 
 domReady(mountTemplateLibrary);
 ```
+
+### 3. Print the nonce and the connection state (PHP, where you enqueue the script)
+
+```php
+wp_add_inline_script(
+	'your-template-library-script',
+	'window.yourTemplateLibrary = ' . wp_json_encode(
+		[
+			'nonce'		=> wp_create_nonce( 'your_template' ),
+			'consent'	=> [
+				'granted'	=> \YourPlugin\Templates::has_consent(),	// connected?
+				'canGrant'	=> current_user_can( 'manage_options' ),	// may this user connect?
+			],
+		]
+	) . ';',
+	'before'
+);
+```
+
+### 4. Store the connection and enforce it (PHP, your Templates.php)
+
+The connection is **one site-wide flag, `template_consent`, inside the options array your plugin
+already has** (Advanced Post Block: `apb_options['template_consent']`). Don't add a new option.
+
+```php
+const OPTIONS_KEY = 'your_options';	// your plugin's existing options array
+
+public function __construct() {
+	add_action( 'wp_ajax_your_template_consent', [ $this, 'template_consent' ] );
+	// ... the other wp_ajax_your_template* actions
+}
+
+// Connect (allow=1) or disconnect (allow=0). Administrators only.
+public function template_consent() {
+	check_ajax_referer( 'your_template', '_wpnonce' );
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( __( 'Insufficient Permissions', 'your-textdomain' ) );
+	}
+
+	$options = (array) get_option( self::OPTIONS_KEY, [] );
+	$options['template_consent'] = '1' === sanitize_text_field( wp_unslash( $_POST['allow'] ?? '' ) );
+	update_option( self::OPTIONS_KEY, $options );
+
+	wp_send_json_success( [ 'granted' => self::has_consent() ] );
+}
+
+// A missing key means "not connected".
+public static function has_consent() {
+	return ! empty( ( (array) get_option( self::OPTIONS_KEY, [] ) )['template_consent'] );
+}
+
+// Every request to the template server goes through here.
+private static function request( $route, $query = [] ) {
+	if ( ! self::has_consent() ) {
+		return null;
+	}
+
+	$url = add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $query ) ), 'https://templates.bplugins.com/wp-json/gutenberg-templates/v1/' . $route );
+
+	// WordPress puts the site URL in its default User-Agent; this one does not.
+	$response = wp_remote_get( $url, [ 'timeout' => 15, 'user-agent' => 'YourPlugin/' . YOUR_VERSION ] );
+
+	return 200 === wp_remote_retrieve_response_code( $response ) ? json_decode( wp_remote_retrieve_body( $response ) ) : null;
+}
+```
+
+In each handler that reads templates (`your_templates_main`, `your_templates`,
+`your_template_counts`), answer with an error before doing anything else when `has_consent()` is
+false. Then:
+
+- Delete the options array in `uninstall.php` when your plugin deletes its data.
+- Add the template server to the **External services** section of your readme.txt (what is sent,
+  when, terms and privacy links). Copy Advanced Post Block's entry and change the slug.
+- Copy `advanced-post-block/includes/Templates/Templates.php` for the full handlers, including
+  `track_event()` and `can_track()` for usage events.
+
+### Check it works
+
+1. Open the library on a fresh site: you see the Connect screen, and the browser's Network tab and
+   your server make no request to templates.bplugins.com.
+2. Log in as an editor: the screen says only an administrator can connect.
+3. Connect as an administrator: templates load, and `template_consent` is `true` in your options.
+4. Click **Disconnect** at the bottom of the sidebar: the Connect screen comes back and requests stop.
 
 ## Configuration Props
 
@@ -121,6 +222,30 @@ refuses until consent is stored, and the requests set their own `user-agent` so 
 not sent (WordPress adds it to the default one). See Advanced Post Block's
 `includes/Templates/Templates.php`.
 
+**Where the connection is stored:** one site-wide flag, `template_consent`, inside the plugin's
+existing options array (Advanced Post Block: `apb_options['template_consent']`, default `false`).
+The code to save, read and print it is in [Quick Start](#quick-start) steps 3 and 4. Connect sends
+`allow=1`; the sidebar's Disconnect link sends `allow=0`.
+
+- **Who it applies to:** only administrators can connect or disconnect. Once connected, every user
+  who can edit posts uses the library; until then, the others see "Only an administrator can connect".
+- **Lifetime:** it survives deactivation and is removed with the options on uninstall, when the
+  plugin deletes its data.
+- **Multisite:** each site connects separately.
+
+**What the Connect screen tells the user** (`Components/Consent.js`): the host and that nothing is
+sent before connecting; what is shared while browsing (plugin name and version, template type,
+category and results page, search keywords, imported or favorited templates only with usage
+tracking on, thumbnails loaded in the browser); what is never shared (site address, content);
+the Terms and Privacy links; and how to disconnect. Keep it in step with the plugin's PHP and
+with the "External services" section of its readme.txt. Its icons are inline SVG, so the screen
+itself loads nothing from outside.
+
+**Thumbnails** load straight from the template server in the user's browser. They use
+`referrerPolicy='no-referrer'`, because wp-admin's `strict-origin-when-cross-origin` policy would
+otherwise send the site's address as the Referer. A template without a thumbnail falls back to a
+live `BlockPreview` of its content, and images inside it still send the Referer.
+
 ## Analytics
 
 The pattern library at templates.bplugins.com counts template imports and
@@ -129,7 +254,10 @@ requests automatically, from the `plugin`, `type` and `category` parameters of
 every listing call that asks for template content.
 
 Your plugin's PHP handlers send the events. Each one is a non-blocking POST,
-so the user never waits for it:
+so the user never waits for it. Send an event only when the library is connected
+**and** the site owner opted in to usage tracking (Freemius
+`is_tracking_allowed()`, or the freemius-lite accounts option; see
+`can_track()`):
 
 ```
 POST https://templates.bplugins.com/wp-json/gutenberg-templates/v1/track
@@ -204,6 +332,7 @@ Your plugin needs two backend files — copy both from the reference implementat
 **[advanced-post-block-pro/includes/Templates](https://github.com/bPlugins/advanced-post-block-pro/tree/main/includes/Templates)**
 
 - **Templates.php** — Registers the `wp_ajax_*` endpoints the component calls:
+	- `{prefix}_template_consent` — Connects (`allow=1`) or disconnects (`allow=0`) the library; administrators only. Saves the `template_consent` flag in the plugin's options and answers `{ granted }` (see [Consent](#consent-required-for-a-wordpressorg-plugin))
 	- `{prefix}_template_favorites` — Reads (and saves, when a `favorites` JSON payload is posted) the favorite template IDs in the `{prefix}FavoritesTemplates` option as `{ patterns: [...ids], pages: [...ids] }`
 	- `{prefix}_templates_main` — Fetches categories for the sidebar (filtered to categories that have templates for this plugin)
 	- `{prefix}_templates` — Fetches the paginated template list; accepts `type`, `category`, `pageNumber`, `perPage`, and `search`, and proxies them to the templates server (`https://templates.bplugins.com`) as `start={pageNumber-1}&end={pageNumber}&limit={perPage}` with the `plugin` taxonomy filter
@@ -211,7 +340,7 @@ Your plugin needs two backend files — copy both from the reference implementat
 	- `{prefix}_template_counts` — Returns All/Free/Pro counts overall and per category for the sidebar badges
 - **Image.php** — Image importer used by the import endpoint; sideloads every remote image found in the template content into the local media library and swaps the URLs/IDs in the block markup, deduplicating already-imported images
 
-All endpoints must verify the nonce (`{prefix}_template`) — the same nonce you pass to the component's `nonce` prop.
+All endpoints must verify the nonce (`{prefix}_template`) — the same nonce you pass to the component's `nonce` prop. The ones that contact the template server (`_templates_main`, `_templates`, `_template_counts`) must also refuse until the library is connected.
 
 The remote API these endpoints call is served by [@bblocks-sites/includes/Rest/PatternsController.php](../../../bblocks-sites/includes/Rest/PatternsController.php), which handles the `plugin` taxonomy filter, `start`/`end`/`limit` pagination, and search across title, category, and keywords.
 

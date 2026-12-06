@@ -572,63 +572,280 @@ $orangeBG: #d97706;
 
 		// Shown until the site is connected to the template server
 		.templatesConsent {
-			max-width: 520px;
+			width: 100%;
+			max-width: 560px;
 			margin: auto;
-			padding: 28px;
 			border: 1px solid $lineColor;
-			border-radius: 12px;
+			border-radius: 16px;
 			background: #fff;
-			text-align: center;
+			box-shadow: 0 1px 2px rgba(15, 23, 41, 0.04), 0 16px 40px -16px rgba(15, 23, 41, 0.16);
+			overflow: hidden;
+			color: $inkColor;
 
-			h2 {
-				margin: 0 0 12px;
-				font-size: 18px;
-				font-weight: 600;
+			svg {
+				flex-shrink: 0;
+				width: 16px;
+				height: 16px;
 			}
 
 			p {
-				margin: 0 0 12px;
+				margin: 0;
 				font-size: 13px;
 				line-height: 1.6;
 				color: $mutedColor;
 			}
 
-			.templatesConsentLinks {
-				display: flex;
-				justify-content: center;
-				gap: 16px;
+			.templatesConsentHead {
+				padding: 32px 36px 24px;
+				text-align: center;
+				background: linear-gradient(180deg, rgba($primaryColorRGB, 0.07) 0%, rgba($primaryColorRGB, 0) 100%);
 
-				a {
-					color: $primaryColor;
+				h2 {
+					margin: 0 0 6px;
+					font-size: 20px;
+					font-weight: 700;
+					line-height: 1.3;
+					letter-spacing: -0.01em;
+					color: $inkColor;
+				}
+
+				p {
+					max-width: 420px;
+					margin: 0 auto;
+					font-size: 13.5px;
 				}
 			}
 
-			.templatesConsentBtn {
-				min-width: 140px;
-				margin: 6px 0 12px;
-				padding: 10px 24px;
-				border: 1px solid $primaryColor;
-				border-radius: 6px;
-				background: $primaryColor;
+			.templatesConsentBadge {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 52px;
+				height: 52px;
+				margin-bottom: 14px;
+				border-radius: 14px;
+				background: linear-gradient(135deg, $primaryColor, $primaryDark);
+				box-shadow: 0 0 0 6px rgba($primaryColorRGB, 0.08), 0 8px 18px -6px rgba($primaryColorRGB, 0.5);
 				color: #fff;
+
+				svg {
+					width: 24px;
+					height: 24px;
+				}
+			}
+
+			.templatesConsentBody {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				padding: 0 28px;
+			}
+
+			.templatesConsentList {
+				border: 1px solid $lineColor;
+				border-radius: 12px;
+
+				h3 {
+					margin: 0;
+					padding: 12px 16px 10px;
+					font-size: 11px;
+					font-weight: 700;
+					line-height: 1.4;
+					letter-spacing: 0.06em;
+					text-transform: uppercase;
+					color: $mutedColor;
+				}
+
+				ul {
+					margin: 0;
+					padding: 0;
+					list-style: none;
+				}
+
+				li {
+					display: flex;
+					align-items: center;
+					gap: 12px;
+					margin: 0;
+					padding: 9px 16px;
+					border-top: 1px solid $lineColor;
+				}
+			}
+
+			.templatesConsentItemIcon {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				flex-shrink: 0;
+				width: 30px;
+				height: 30px;
+				border-radius: 8px;
+				background: rgba($primaryColorRGB, 0.08);
+				color: $primaryColor;
+			}
+
+			.templatesConsentItemText {
+				display: flex;
+				flex-direction: column;
+				min-width: 0;
+			}
+
+			.templatesConsentItemLabel {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 4px 8px;
 				font-size: 13px;
+				font-weight: 500;
+				line-height: 1.45;
+				color: $inkColor;
+			}
+
+			.templatesConsentItemNote {
+				font-size: 12px;
+				line-height: 1.45;
+				color: $mutedColor;
+			}
+
+			.templatesConsentTag {
+				padding: 1px 8px;
+				border-radius: 999px;
+				background: rgba(180, 83, 9, 0.1);
+				color: $orangeColor;
+				font-size: 11px;
+				font-weight: 600;
+				line-height: 1.6;
+				white-space: nowrap;
+			}
+
+			.templatesConsentNever {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 11px 16px;
+				border: 1px solid rgba(21, 128, 61, 0.18);
+				border-radius: 12px;
+				background: rgba(21, 128, 61, 0.06);
+				color: $greanColor;
+				line-height: 1.45;
+
+				svg {
+					width: 18px;
+					height: 18px;
+				}
+
+				strong {
+					font-weight: 600;
+				}
+			}
+
+			.templatesConsentActions {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 10px;
+				padding: 24px 28px 26px;
+				text-align: center;
+			}
+
+			.templatesConsentBtn {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				width: 100%;
+				max-width: 260px;
+				min-height: 44px;
+				padding: 0 28px;
+				border: 0;
+				border-radius: 10px;
+				background: $primaryColor;
+				box-shadow: 0 6px 16px -6px rgba($primaryColorRGB, 0.6);
+				color: #fff;
+				font-size: 14px;
 				font-weight: 600;
 				cursor: pointer;
+				transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+
+				&:hover:not(:disabled) {
+					background: $primaryDark;
+					box-shadow: 0 10px 22px -8px rgba($primaryColorRGB, 0.7);
+					transform: translateY(-1px);
+				}
+
+				&:focus-visible {
+					outline: 2px solid $primaryColor;
+					outline-offset: 3px;
+				}
 
 				&:disabled {
 					cursor: default;
-					opacity: 0.7;
+					opacity: 0.75;
+				}
+
+				.bPlSpinner {
+					margin: 0;
 				}
 			}
 
 			.templatesConsentNote {
-				margin-bottom: 0;
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
 				font-size: 12px;
+
+				&.isLocked {
+					padding: 10px 14px;
+					border-radius: 8px;
+					background: rgba(180, 83, 9, 0.08);
+					color: $orangeColor;
+				}
 			}
 
 			.templatesConsentError {
-				margin: 12px 0 0;
+				width: 100%;
+				padding: 10px 14px;
+				border: 1px solid rgba(204, 24, 24, 0.25);
+				border-radius: 8px;
+				background: rgba(204, 24, 24, 0.06);
+				box-sizing: border-box;
 				color: #cc1818;
+			}
+
+			.templatesConsentLinks {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				gap: 10px;
+				padding: 12px 28px;
+				border-top: 1px solid $lineColor;
+				background: $bgColor;
+				font-size: 12px;
+
+				a {
+					color: $mutedColor;
+					text-decoration: none;
+
+					&:hover,
+					&:focus {
+						color: $primaryColor;
+						text-decoration: underline;
+					}
+				}
+			}
+
+			@media (max-width: 600px) {
+				.templatesConsentHead {
+					padding: 26px 20px 20px;
+				}
+
+				.templatesConsentBody {
+					padding: 0 16px;
+				}
+
+				.templatesConsentActions {
+					padding: 20px 16px 22px;
+				}
 			}
 		}
 	}

@@ -4,8 +4,18 @@
 	"description": "This tools is use for Gutenberg Blocks",
 	"author": "Wasek Bellah",
 	"license": "GPL-2.0-or-later",
+	"sideEffects": [
+		"*.css",
+		"*.scss",
+		"./Components/index.js",
+		"./ProControls/index.js",
+		"./Admin/lib/fs.js"
+	],
 	"scripts": {
 		"packages-update": "wp-scripts packages-update",
+		"release:patch": "bash bin/release.sh patch",
+		"release:minor": "bash bin/release.sh minor",
+		"release:major": "bash bin/release.sh major",
 		"lint": "eslint src"
 	},
 	"dependencies": {

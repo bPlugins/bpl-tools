@@ -1,15 +1,18 @@
 /**
 	* Pricing Component
 	*
-	* @props pricingInfo (required): {pluginId, planId, licenses, cycles?, button, featured, logo?, hero?, included?, trustBadges?, faqs?} plan config (Object). cycles: which billing cycle tabs to show, e.g. ['monthly', 'annual', 'lifetime'] (default all)
-	* @props options (required): extra options forwarded to FS.Checkout.open() (Object)
+	* @props pricingInfo (required): {pluginId, planId, licenses, cycles?, button, featured, hero?, included?, trustBadges?, faqs?} plan config (Object). A `logo` is no longer used: the hosted checkout shows the product's own icon, and a logo on the site would tell Freemius the site's address. cycles: which billing cycle tabs to show, e.g. ['monthly', 'annual', 'lifetime'] (default all)
+	* @props options (optional): extra Freemius checkout options added to the checkout URL, e.g. { coupon: 'SAVE20', hide_coupon: true } (Object). Callbacks can't be passed in a URL and are ignored.
+	*
+	* Each plan's button opens the Freemius hosted checkout in a new tab:
+	* https://checkout.freemius.com/product/{pluginId}/plan/{planId}/?billing_cycle={cycle}&licenses={licenses}
+	* See https://freemius.com/help/documentation/checkout/integration/freemius-checkout-buy-button/
 	*/
 
 import { useEffect, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 import Button from '../../Components/Button/Button';
-import FS from '../lib/fs';
 import './style.scss';
 
 import { checkCircleIcon, chevronDownIcon, moneyBackIcon, refreshIcon, chatIcon, lockIcon } from '../utils/icons';
@@ -35,6 +38,26 @@ const getCycleMeta = () => ({
 	lifetime: { suffix: '' }
 });
 
+/**
+ * Freemius hosted checkout URL for one plan, licence count and billing cycle.
+ * An unlimited licence (null or 0) is passed as 'unlimited'. Only plain values become query
+ * parameters: callbacks and objects from `options` can't travel in a URL, so they are skipped.
+ */
+export const getCheckoutUrl = (productId, planId, { licenses, billing_cycle, ...options } = {}) => {
+	const params = new URLSearchParams();
+	const values = { billing_cycle, licenses: licenses || 'unlimited', ...options };
+
+	Object.entries(values).forEach(([key, value]) => {
+		if (undefined === value || null === value || '' === value || 'function' === typeof value || 'object' === typeof value) {
+			return;
+		}
+		params.set(key, String(value));
+	});
+
+	const query = params.toString();
+	return `https://checkout.freemius.com/product/${encodeURIComponent(productId)}/plan/${encodeURIComponent(planId)}/${query ? `?${query}` : ''}`;
+};
+
 const formatPrice = (amount) => {
 	const num = typeof amount === 'string' ? parseFloat(amount) : amount;
 	if (isNaN(num)) return '—';
@@ -43,7 +66,7 @@ const formatPrice = (amount) => {
 
 const Pricing = ({ pricingInfo, options }) => {
 	const {
-		pluginId, planId, licenses, cycles: enabledCycles = ['monthly', 'annual', 'lifetime'], button, featured, logo,
+		pluginId, planId, licenses, cycles: enabledCycles = ['monthly', 'annual', 'lifetime'], button, featured,
 		hero: heroProp,
 		included: includedProp,
 		trustBadges: customTrustBadges,
@@ -143,7 +166,7 @@ const Pricing = ({ pricingInfo, options }) => {
 	const faqs = customFaqs || [
 		{
 			q: __('Can I upgrade my plan later?'),
-			a: __('Yes — you can upgrade any time from your account. We prorate the difference automatically.')
+			a: __('Yes - you can upgrade any time from your account. We prorate the difference automatically.')
 		},
 		isLifetimeOnly ? {
 			q: __('Will I receive updates if I purchase a lifetime license?'),
@@ -238,20 +261,13 @@ const Pricing = ({ pricingInfo, options }) => {
 
 					<Button
 						className='pricingCta'
-						onClick={e => {
-							e.preventDefault();
-							new FS.Checkout({
-								plugin_id: product.id,
-								plan_id: planId,
-								public_key: product.public_key
-							}).open({
-								image: logo || product.icon,
-								title: product.title,
-								licenses: licensesCount,
-								billing_cycle: cycle,
-								...options
-							});
-						}}
+						href={getCheckoutUrl(product.id || pluginId, planId, {
+							licenses: licensesCount,
+							billing_cycle: cycle,
+							...options
+						})}
+						target='_blank'
+						rel='noopener noreferrer'
 					>
 						{button.label}
 					</Button>
