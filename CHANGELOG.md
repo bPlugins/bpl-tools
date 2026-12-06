@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 1.1.0 — 2026-12-06
+
 - **Removed `ModernAdmin/` and `LagacyAdmin/`.** Use `Admin/`. b-blocks and b-blocks-hayat still import from `ModernAdmin/` in `src/admin/Dashboard/Dashboard.js` and must move to `Admin/` before their next build.
 - `Admin/BFCMBanner` strings no longer pass the `'bpl-tools'` text domain, so they take the plugin's domain at build time like every other bpl-tools string.
 - **bpl-tools now has versions, starting with this one.** `npm run release:patch`, `release:minor` or `release:major` (`bin/release.sh`) bumps `package.json`, turns this Unreleased section into the version's notes, tags `vX.Y.Z` and pushes. Add new entries under Unreleased.
