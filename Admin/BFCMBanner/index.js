@@ -33,11 +33,11 @@ const BFCMBanner = ({
 	slug = '',
 	brandName = '',
 	logo = '',
-	badgeText = __('Save 45%', 'bpl-tools'),
+	badgeText = __('Save 45%'),
 	heading = '',
 	description = '',
 	features = [],
-	ctaText = __('Unlock PRO Features →', 'bpl-tools'),
+	ctaText = __('Unlock PRO Features →'),
 	ctaUrl = '',
 	ctaNewTab = true,
 	endDate = '2026-12-05T23:59:59',
@@ -91,7 +91,7 @@ const BFCMBanner = ({
 	};
 
 	const displayBrandName = brandName || (pluginName ? pluginName.toUpperCase() : 'BPLUGINS');
-	const displayHeading = heading || (pluginName ? sprintf(__('Upgrade to %s Pro', 'bpl-tools'), pluginName) : __('Upgrade to Pro', 'bpl-tools'));
+	const displayHeading = heading || (pluginName ? sprintf(__('Upgrade to %s Pro'), pluginName) : __('Upgrade to Pro'));
 
 	return (
 		<div className='bPlBFCMBanner'>
@@ -177,8 +177,8 @@ const BFCMBanner = ({
 				type='button'
 				className='bPlBFCMDismiss'
 				onClick={handleDismiss}
-				aria-label={__('Dismiss BFCM offer', 'bpl-tools')}
-				title={__('Dismiss', 'bpl-tools')}
+				aria-label={__('Dismiss BFCM offer')}
+				title={__('Dismiss')}
 			>
 				{closeIcon}
 			</button>

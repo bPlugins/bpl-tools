@@ -1,7 +1,5 @@
 # i18n
 
-Build tooling that makes a plugin's JS strings translatable, bpl-tools' own strings included.
-
 Two problems are solved here:
 
 1. **`wp i18n make-pot` cannot read `build/index.js`.** The Ace editor inlined by `CustomCodeEditor` breaks wp-cli's JS parser, which then skips the file without an error. So editor strings never reached the POT. Instead, strings are extracted from source by `@wordpress/babel-plugin-makepot` while the plugin builds.

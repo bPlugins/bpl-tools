@@ -1,5 +1,4 @@
 /**
- * Gives bpl-tools' translatable strings the text domain of the plugin being built.
  *
  * bpl-tools is compiled into every plugin's bundles, so its __() calls carry no
  * text domain of their own. Without one they are looked up in WordPress core's

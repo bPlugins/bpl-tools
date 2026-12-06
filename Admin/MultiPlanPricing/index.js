@@ -133,7 +133,7 @@ const MultiPlanPricing = ({ pricingInfo, options }) => {
 	const faqs = customFaqs || [
 		{
 			q: __('Can I upgrade my plan later?'),
-			a: __('Yes — you can upgrade any time from your account. We prorate the difference automatically.')
+			a: __('Yes - you can upgrade any time from your account. We prorate the difference automatically.')
 		},
 		isLifetimeOnly ? {
 			q: __('Will I receive updates if I purchase a lifetime license?'),
