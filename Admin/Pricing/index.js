@@ -13,7 +13,8 @@ import { useEffect, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 import Button from '../../Components/Button/Button';
-import { sanitizeHTML } from '../../utils/common';
+import SafeHTML from '../../Components/SafeHTML/SafeHTML';
+import { getCheckoutUrl } from '../utils/checkout';
 import './style.scss';
 
 import { checkCircleIcon, chevronDownIcon, moneyBackIcon, refreshIcon, chatIcon, lockIcon } from '../utils/icons';
@@ -39,25 +40,8 @@ const getCycleMeta = () => ({
 	lifetime: { suffix: '' }
 });
 
-/**
- * Freemius hosted checkout URL for one plan, licence count and billing cycle.
- * An unlimited licence (null or 0) is passed as 'unlimited'. Only plain values become query
- * parameters: callbacks and objects from `options` can't travel in a URL, so they are skipped.
- */
-export const getCheckoutUrl = (productId, planId, { licenses, billing_cycle, ...options } = {}) => {
-	const params = new URLSearchParams();
-	const values = { billing_cycle, licenses: licenses || 'unlimited', ...options };
-
-	Object.entries(values).forEach(([key, value]) => {
-		if (undefined === value || null === value || '' === value || 'function' === typeof value || 'object' === typeof value) {
-			return;
-		}
-		params.set(key, String(value));
-	});
-
-	const query = params.toString();
-	return `https://checkout.freemius.com/product/${encodeURIComponent(productId)}/plan/${encodeURIComponent(planId)}/${query ? `?${query}` : ''}`;
-};
+// Kept here too: plugins import getCheckoutUrl from Admin/Pricing
+export { getCheckoutUrl };
 
 const formatPrice = (amount) => {
 	const num = typeof amount === 'string' ? parseFloat(amount) : amount;
@@ -287,8 +271,8 @@ const Pricing = ({ pricingInfo, options }) => {
 				{sharedFeatures.map((f, i) => (
 					<li key={i}>
 						<span className='pricingIncludedCheck'>{checkCircleIcon}</span>
-						{/* Feature names come from api.bplugins.com: keep only simple markup */}
-						<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(f, { style: false }) }} />
+						{/* Feature names come from api.bplugins.com: rendered as React elements, never as raw HTML */}
+						<SafeHTML html={f} />
 					</li>
 				))}
 			</ul>

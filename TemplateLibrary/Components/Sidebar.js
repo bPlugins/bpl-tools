@@ -20,6 +20,7 @@ import { useMemo } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Spinner } from '@wordpress/components';
 
+import SafeHTML from '../../Components/SafeHTML/SafeHTML';
 import { debounce } from '../../utils/functions';
 import { searchIcon } from '../../utils/icons';
 
@@ -134,7 +135,8 @@ const Sidebar = ({
 						className={name === category ? 'active' : ''}
 						onClick={() => pickCategory(name)}
 					>
-						<span className='catLabel' dangerouslySetInnerHTML={{ __html: label }} />
+						{/* Labels come from the template server: rendered as React elements, never as raw HTML */}
+						<SafeHTML className='catLabel' html={label} />
 						{count}
 					</button>
 				})}

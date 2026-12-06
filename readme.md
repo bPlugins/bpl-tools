@@ -271,13 +271,13 @@ Transparency about network activity is important — both for plugin reviewers a
 - **Why this exists:** The "Our Plugins" tab cross-promotes the rest of our free plugins. Fetching the list live from WordPress.org ensures the displayed install counts, ratings, and version numbers are always up-to-date and that newly published plugins automatically appear without us having to ship an update of every other plugin.
 - **Endpoint type:** Public, unauthenticated WordPress.org Plugin Directory API. Returns JSON.
 
-### 3. Freemius Checkout iframe — `https://checkout.freemius.com`
+### 3. Freemius hosted checkout — `https://checkout.freemius.com`
 
-- **Used by:** [`Admin/lib/fs.js`](./Admin/lib/fs.js) (the official Freemius Checkout SDK script), invoked from `Admin/Pricing`, `Admin/FeatureCompare`, and `Admin/FSCheckoutButton`.
-- **When:** **Only when the user clicks a "Buy" / pricing button.** Until that click, no network request is made to Freemius.
-- **What it does:** Opens the Freemius checkout flow inside an iframe so the user can complete a purchase without leaving the dashboard. The credit-card form, payment processing, and receipt all happen inside Freemius's own iframe — `bpl-tools` never sees or stores payment data.
+- **Used by:** the buy buttons in `Admin/Pricing`, `Admin/MultiPlanPricing`, `Admin/FeatureCompare`, `Admin/DealPage` and `Admin/FSCheckoutButton`, all built with [`Admin/utils/checkout.js`](./Admin/utils/checkout.js).
+- **When:** **Only when the user clicks a buy button.** Each one is a plain link (`target="_blank"`) to `https://checkout.freemius.com/product/{productId}/plan/{planId}/?billing_cycle=…&licenses=…`. No Freemius script ships in bpl-tools and nothing loads in the dashboard before that click.
+- **What it does:** Opens Freemius's checkout page in a new tab. The payment form, processing and receipt are all on Freemius's site; `bpl-tools` never sees or stores payment data. The link carries the plan, licence count, billing cycle and any coupon; it carries no site address, logo or user data.
 - **Why this exists:** Freemius is the licensing and payment provider used by the premium versions of our plugins.
-- **Removable:** Plugins that do not offer a premium upgrade simply do not render the `Pricing` / `Activation` components, and this script is never loaded.
+- **Removable:** Plugins that do not offer a premium upgrade simply do not render these components.
 
 ### 4. License activation — `https://api.freemius.com/*`
 
@@ -298,10 +298,10 @@ Transparency about network activity is important — both for plugin reviewers a
 ### 6. Google Fonts — `https://fonts.googleapis.com`, `https://fonts.gstatic.com`
 
 - **Used by:** [`utils/getCSS.js`](./utils/getCSS.js) (`getTypoCSS().googleFontLink`), printed by the consumer plugin's block styles for a font chosen in [`Components/Typography`](./Components/Typography/readme.md).
-- **When:** Only when a block's typography uses a font other than Default **and** the consumer plugin prints the `@import`. Plugins on WordPress.org print it only after an administrator turns on their "Load Google Fonts" setting, which is off by default. The editor then shows Typography a note instead of the "Load Google Font" toggle, through `GoogleFontsProvider`.
+- **When:** **Never by default.** `getTypoCSS()` builds the `@import` only after the consumer plugin calls `setGoogleFonts()` ([`utils/googleFonts.js`](./utils/googleFonts.js)), and only for a font other than Default. Plugins on WordPress.org call it with their "Load Google Fonts" setting, which an administrator has to turn on. While it is off, Typography shows a note instead of the "Load Google Font" toggle.
 - **What is sent:** The browser of whoever views the page requests the font file, so Google receives their IP address, browser details and the font name. Nothing from the site is sent.
 - **Why this exists:** It lets the block use any of the fonts in the Typography list without the site hosting the font files.
-- **Removable:** Leave the setting off. The chosen `font-family` still applies, using the font if the theme or the visitor's device has it.
+- **Removable:** Leave the setting off (or never call `setGoogleFonts()`). The chosen `font-family` still applies, using the font if the theme or the visitor's device has it.
 - **Setup for plugin developers:** [Google Fonts off until an administrator turns them on](./Components/Typography/readme.md#google-fonts-off-until-an-administrator-turns-them-on).
 
 ### 7. Template Library — `https://templates.bplugins.com`
@@ -317,7 +317,8 @@ Transparency about network activity is important — both for plugin reviewers a
 - It does **not** make any unsolicited tracking, telemetry, or analytics requests.
 - It does **not** phone home on plugin activation, deactivation, or page load on the public site.
 - It does **not** transmit the site URL, admin email, posts, pages, comments, or any user content anywhere.
-- It does **not** fetch or execute remote JavaScript at runtime. The Freemius SDK is bundled at build time from a published, versioned source.
+- It does **not** insert HTML from these responses into the page. Text from them is rendered with [`SafeHTML`](./Components/SafeHTML/readme.md) as React elements (simple inline formatting only), and their URLs must be `http(s)`.
+- It does **not** fetch or execute remote JavaScript at runtime, and bundles no third-party checkout script: buy buttons are plain links to the Freemius hosted checkout.
 - None of the API requests above run on the public-facing site. Requests 1–5 fire only inside the WordPress admin dashboard, on the tab that needs the data, and the Template Library only in the editor and dashboard after Connect. The one exception is a Google Font, after an administrator turns Google Fonts on (6).
 
 Any usage tracking that exists in a consumer plugin (e.g. the Freemius opt-in dialog in Advanced Post Block) is implemented in **that plugin**, not here, and is always opt-in.
@@ -378,9 +379,11 @@ Issues and pull requests are welcome. Because this library is consumed by many p
 1. **Backwards compatibility matters.** A breaking change here can break every bPlugins product at once. If you must change a component's API, add a new component or a new prop rather than modifying existing behavior.
 2. **No new dependencies without discussion.** Every byte added here ships inside every consumer plugin.
 3. **Keep components presentational.** Business logic belongs in the consumer plugin, not in `bpl-tools`.
-4. **Keep modules free of import-time side effects.** `package.json` marks only stylesheets, the `Components` and `ProControls` barrels and `Admin/lib/fs.js` as having side effects, so webpack drops any other bpl-tools file a plugin doesn't use by name. If a file has to do work when it is imported, add it to `sideEffects`. If a barrel `index.js` imports a stylesheet, add the barrel.
-5. **Run `npm run lint` before submitting.**
-6. **Add an entry under Unreleased in [CHANGELOG.md](./CHANGELOG.md).** It becomes the notes of the next version when someone runs `npm run release:patch`, `release:minor` or `release:major`. A plugin can only ship from a released version, so release one when a plugin needs your change.
+4. **Keep modules free of import-time side effects.** `package.json` marks only stylesheets and the `Components` and `ProControls` barrels as having side effects, so webpack drops any other bpl-tools file a plugin doesn't use by name. If a file has to do work when it is imported, add it to `sideEffects`. If a barrel `index.js` imports a stylesheet, add the barrel.
+5. **Never put content from another server into `dangerouslySetInnerHTML`.** Feature names, plugin descriptions, template labels and anything else fetched at runtime are rendered with [`SafeHTML`](./Components/SafeHTML/readme.md), which builds React elements instead of injecting HTML. URLs from another server go through `sanitizeURL()` before they reach an `href` or `src`. `dangerouslySetInnerHTML` is only for markup bundled in the plugin's build.
+6. **Every SVG string goes through `sanitizeSVG()` before `dangerouslySetInnerHTML`.** This applies to saved block attributes, plugin data, the bundled icon sets and the plugin's own constants. Write `dangerouslySetInnerHTML={{ __html: sanitizeSVG(svg) }}`, never `{{ __html: svg }}`, so nobody has to work out where a string came from. All 4,354 icons in `Components/IconLibrary/icons/` survive it unchanged. Icons written as JSX (`<svg>…</svg>`) need nothing.
+7. **Run `npm run lint` before submitting.**
+8. **Add an entry under Unreleased in [CHANGELOG.md](./CHANGELOG.md).** It becomes the notes of the next version when someone runs `npm run release:patch`, `release:minor` or `release:major`. A plugin can only ship from a released version, so release one when a plugin needs your change.
 
 ---
 

@@ -14,6 +14,7 @@ import { createInterpolateElement } from '@wordpress/element';
 import { useMemo, useState } from 'react';
 
 import { searchIcon, externalIcon } from '../utils/icons';
+import { sanitizeSVG } from '../../utils/common';
 
 import './style.scss';
 
@@ -179,7 +180,7 @@ const Demos = ({ name, isPremium, demoInfo }) => {
 					{card.categoryIcon && (
 						<div className='cardIcon'>
 							{'string' === typeof card.categoryIcon
-								? <span dangerouslySetInnerHTML={{ __html: card.categoryIcon }} />
+								? <span dangerouslySetInnerHTML={{ __html: sanitizeSVG(card.categoryIcon) }} />
 								: card.categoryIcon}
 						</div>
 					)}

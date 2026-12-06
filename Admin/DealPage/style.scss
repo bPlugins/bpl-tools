@@ -806,6 +806,8 @@
 		border-radius: 6px;
 		cursor: pointer;
 		transition: background .18s ease, box-shadow .18s ease;
+		box-sizing: border-box;
+		text-decoration: none; // a link to the hosted checkout
 
 		svg {
 			width: 18px;
@@ -1123,6 +1125,8 @@
 		border-radius: 8px;
 		cursor: pointer;
 		transition: color .18s ease, background .18s ease, border-color .18s ease;
+		box-sizing: border-box;
+		text-decoration: none; // a link to the hosted checkout
 
 		svg {
 			width: 16px;

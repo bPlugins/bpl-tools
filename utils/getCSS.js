@@ -16,6 +16,7 @@ const safeCSSUrl = (url) => {
 	return `url('${cleanUrl}')`;
 };
 import { gradient as defaultGradient, mobileBreakpoint, primaryColor300, tabBreakpoint } from './data';
+import { isGoogleFontsOn } from './googleFonts';
 
 // Nothing is printed when the value is empty or the cleaning leaves nothing of it.
 export const isValidCSS = (p, v) => {
@@ -192,7 +193,8 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 
 	return {
 		// The link sits in an unquoted url(), so it must not contain quotes, parentheses, backslashes or whitespace
-		googleFontLink: !isUploadFont || isEmptyFamily ? '' : `@import url(${sanitizeCSSValue(link).replace(/[()'"\\\s]/g, '')});`,
+		// Only once the plugin has turned Google Fonts on (setGoogleFonts in utils/googleFonts.js): off by default
+		googleFontLink: !isGoogleFontsOn() || !isUploadFont || isEmptyFamily ? '' : `@import url(${sanitizeCSSValue(link).replace(/[()'"\\\s]/g, '')});`,
 		styles: `${selector}{
 			${styles}
 		}

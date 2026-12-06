@@ -8,8 +8,7 @@
 		"*.css",
 		"*.scss",
 		"./Components/index.js",
-		"./ProControls/index.js",
-		"./Admin/lib/fs.js"
+		"./ProControls/index.js"
 	],
 	"scripts": {
 		"packages-update": "wp-scripts packages-update",

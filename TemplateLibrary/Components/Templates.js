@@ -20,6 +20,7 @@ import { BlockPreview } from '@wordpress/block-editor';
 import { parse } from '@wordpress/blocks';
 import { Spinner } from '@wordpress/components';
 
+import { sanitizeURL } from '../../utils/common';
 import { externalIcon, plusIcon, heartIcon, heartFillIcon, crownIcon } from '../../utils/icons';
 
 const isProItem = (item) => Array.isArray(item.category) && item.category.includes('pro');
@@ -64,7 +65,11 @@ const Templates = ({
 			visible.length ? <>
 				<div className='bPlTemplatesGallery'>
 					{visible.map((item) => {
-						const { ID, original_content, thumbnail, preview_url, title } = item;
+						const { ID, original_content, title } = item;
+
+						// URLs come from the template server: only http(s) or relative, never javascript: or data:
+						const preview_url = sanitizeURL(item.preview_url, ['http:', 'https:']);
+						const thumbnail = sanitizeURL(item.thumbnail, ['http:', 'https:']);
 
 						// On the Favorites tab items carry their own type via __type
 						const itemType = item.__type || type;

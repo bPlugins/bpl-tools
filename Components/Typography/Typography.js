@@ -37,7 +37,8 @@ const Typography = props => {
 	// The note is about loading the chosen font, so it shows only once a font is chosen.
 	const hasFontFamily = !!getValue('fontFamily') && 'Default' !== getValue('fontFamily');
 
-	// Set by the plugin's <GoogleFontsProvider>. Without one, the "Load Google Font" toggle stays.
+	// The plugin's setGoogleFonts() switch (or a <GoogleFontsProvider>): while it is off, a note replaces the "Load Google Font" toggle.
+	// isUploadFont defaults to true, the same as in getTypoCSS(), so the toggle shows what the CSS does.
 	const googleFonts = useGoogleFonts();
 	const fontNote = googleFontsNote || (googleFonts && !googleFonts.enabled ? <GoogleFontsNote settingsUrl={googleFonts.settingsUrl} /> : '');
 	const resetValue = property => value?.[property] && value?.[property] !== getDefault(property) && <Button icon='image-rotate' className='bPlResetVal' onClick={() => setDefault(property)} />

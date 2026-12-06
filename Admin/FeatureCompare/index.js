@@ -3,8 +3,8 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 
 import Button from '../../Components/Button/Button';
-import { sanitizeHTML } from '../../utils/common';
-import '../lib/fs';
+import SafeHTML from '../../Components/SafeHTML/SafeHTML';
+import { checkoutLinkProps } from '../utils/checkout';
 import './style.scss';
 
 import { checkCircleIcon, closeIcon, searchIcon } from '../utils/icons';
@@ -14,13 +14,13 @@ import { checkCircleIcon, closeIcon, searchIcon } from '../utils/icons';
  * cards, a searchable feature breakdown table, and a Pro CTA banner.
  *
  * @param {string[]} props.plans				- Plan names to compare, e.g. ['free', 'pro']
- * @param {object}	props.freemius				- {product_id, public_key} — spread from dashboardInfo via props
+ * @param {object}	props.freemius				- {product_id} — spread from dashboardInfo via props. Buy buttons open the Freemius hosted checkout in a new tab
  * @param {object}	[props.hero]				- Override hero: {eyebrow?, title?, description?}
  * @param {object}	[props.ctaBanner]			- Override CTA banner: {title?, description?, ctaLabel?}
  * @param {object}	[props.planDescriptions]	- Override plan taglines: {free?, pro?}
  */
 const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: heroProp, ctaBanner: ctaBannerProp, planDescriptions }) => {
-	const { product_id, public_key } = freemius || {};
+	const { product_id } = freemius || {};
 
 	const [product, setProduct] = useState({});
 	const [isLoading, setIsLoading] = useState(false);
@@ -194,18 +194,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 						</div>
 						: <Button
 							className='fcPlanCta'
-							onClick={e => {
-								e.preventDefault();
-								// eslint-disable-next-line no-undef
-								new FS.Checkout({
-									plugin_id: product_id,
-									plan_id: plan.id,
-									public_key
-								}).open({
-									licenses: 1,
-									billing_cycle: cycle
-								});
-							}}
+							{...checkoutLinkProps(product_id, plan.id, { licenses: 1, billing_cycle: cycle })}
 						>
 							{__('Get Pro →')}
 						</Button>
@@ -253,8 +242,8 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 								const isProOnly = proPlan && feature.plans.length === 1 && feature.plans[0] === proPlan.id;
 								return <tr key={i} className={isProOnly ? 'isProOnly' : ''}>
 									<td>
-										{/* Feature names come from api.bplugins.com: keep only simple markup */}
-											<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(feature.title, { style: false }) }} />
+										{/* Feature names come from api.bplugins.com: rendered as React elements, never as raw HTML */}
+										<SafeHTML html={feature.title} />
 										{isProOnly && <span className='fcRowTag'>{__('Pro only')}</span>}
 									</td>
 									{visiblePlans.map(plan => {
@@ -281,18 +270,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 
 			<Button
 				className='fcPlanCta'
-				onClick={e => {
-					e.preventDefault();
-					// eslint-disable-next-line no-undef
-					new FS.Checkout({
-						plugin_id: product_id,
-						plan_id: proPlan.id,
-						public_key
-					}).open({
-						licenses: 1,
-						billing_cycle: cycle
-					});
-				}}
+				{...checkoutLinkProps(product_id, proPlan.id, { licenses: 1, billing_cycle: cycle })}
 			>
 				{ctaBanner.ctaLabel}
 			</Button>

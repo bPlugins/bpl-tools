@@ -1,26 +1,20 @@
 import Button from '../../Components/Button/Button';
-
-import '../lib/fs';
+import { checkoutLinkProps } from '../utils/checkout';
 
 /**
  * FSCheckoutButton Component
- * Renders a Freemius checkout button for purchasing plugin plans.
+ * A button that opens the Freemius hosted checkout for a plan in a new tab.
  *
  * @param {object} props - Component props
- * @param {object} props.freemius - Freemius configuration {product_id, plan_id, public_key}
- * @param {object} props.options - Additional checkout options
+ * @param {object} props.freemius - Freemius configuration {product_id (or plugin_id), plan_id}. public_key is no longer needed
+ * @param {object} [props.options] - Checkout options added to the URL: { licenses, billing_cycle, coupon, … }. Callbacks and objects are ignored
  * @param {object} [props.buttonProps] - Props to pass to the underlying Button component
  * @returns {JSX.Element}
  */
 const FSCheckoutButton = ({ freemius, options, buttonProps, children }) => {
-	const onUpgrade = (e) => {
-		e.preventDefault();
-		// eslint-disable-next-line no-undef
-		const checkoutConfig = new FS.Checkout(freemius);
-		checkoutConfig.open(options);
-	};
+	const { product_id, plugin_id, plan_id } = freemius || {};
 
-	return <Button onClick={onUpgrade} {...buttonProps}>
+	return <Button {...buttonProps} {...checkoutLinkProps(product_id || plugin_id, plan_id, options)}>
 		{children}
 	</Button>
 }

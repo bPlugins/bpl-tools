@@ -10,6 +10,8 @@ Font families come from a bundled Google Fonts list (`fontLists.js`), so choosin
 1. [Usage](#usage)
 2. [Google Fonts off until an administrator turns them on](#google-fonts-off-until-an-administrator-turns-them-on)
 3. [Options](#options)
+4. [setGoogleFonts](#setgooglefonts)
+5. [GoogleFontsProvider](#googlefontsprovider)
 
 <br />
 
@@ -59,7 +61,7 @@ __html: `
 }}/>
 ```
 
-`googleFontLink` is an `@import` from `fonts.googleapis.com`. It is empty when no font is chosen or when the block's "Load Google Font" toggle (`isUploadFont`) is off. A free plugin on WordPress.org must not print it until an administrator agrees: see [step 5](#5-skip-the-import-while-google-fonts-are-off).
+`googleFontLink` is an `@import` from `fonts.googleapis.com`. It is empty when no font is chosen, when the block's "Load Google Font" toggle (`isUploadFont`) is off, or while the plugin hasn't turned Google Fonts on with `setGoogleFonts()`, which is the default: see [Google Fonts off until an administrator turns them on](#google-fonts-off-until-an-administrator-turns-them-on).
 
 <br />
 
@@ -182,30 +184,30 @@ So a free plugin keeps Google Fonts **off by default**, offers a setting to turn
 - still applies the chosen `font-family`, so the font shows if the theme or the visitor's device has it;
 - tells the person choosing a font why it may not show, and who can change that.
 
-`<Typography />` handles the last point through `GoogleFontsProvider`. Steps 1, 2, 3 and 5 are in the plugin.
+**bpl-tools does all three by default.** Google Fonts are off until the plugin calls `setGoogleFonts()` (`utils/googleFonts.js`): until then `getTypoCSS()` returns an empty `googleFontLink`, and `<Typography />` shows a note instead of the "Load Google Font" toggle. Each plugin bundles its own bpl-tools, so the switch belongs to one plugin. Steps 1–3 connect it to a setting.
 
 ### How it fits together
 
 ```
-apb_options['google_fonts']        saved by the settings card (steps 1–2)
+prefix_options['google_fonts']     saved by the settings card (steps 1–2)
         │
         ▼  plugin.php prints, before the scripts (step 3)
 const prefixgooglefonts = false;   const prefixgooglefontsurl = '…#/settings';
-        │                                   │
-        ├── Edit.js → <GoogleFontsProvider value={{ enabled, settingsUrl }}> (step 4)
-        │       └── every <Typography /> inside: note instead of the "Load Google Font" toggle
         │
-        └── Style.js / render.php: skip googleFontLink while off (step 5)
+        ▼  Edit.js and the view script (step 4)
+setGoogleFonts({ enabled, settingsUrl })
+        │
+        ├── getTypoCSS(): googleFontLink only while enabled
+        └── every <Typography />: note instead of the "Load Google Font" toggle while off
 ```
 
 What `<Typography />` shows:
 
-| Provider value | In the Typography popover |
+| Switch | In the Typography popover |
 | --- | --- |
-| No provider | The "Load Google Font" toggle, as before. Plugins that don't gate Google Fonts need nothing. |
-| `enabled: true` | The "Load Google Font" toggle. |
-| `enabled: false`, `settingsUrl` set | Once a font is chosen: "**Google Fonts are off.** This font shows only if your theme or the visitor's device has it. Turn on Google Fonts ↗", linking to `settingsUrl` in a new tab. |
+| Never set (the default) or `enabled: false`, `settingsUrl` set | Once a font is chosen: "**Google Fonts are off.** This font shows only if your theme or the visitor's device has it. Turn on Google Fonts ↗", linking to `settingsUrl` in a new tab. |
 | `enabled: false`, no `settingsUrl` | Once a font is chosen: the same note, ending "Ask an administrator to turn on Google Fonts." |
+| `enabled: true` | The "Load Google Font" toggle, and `getTypoCSS()` builds the `@import`. |
 
 With the font left at Default there is nothing to load, so neither the note nor the toggle shows. The note's strings are translated with your plugin's text domain, like the rest of bpl-tools (see [i18n/readme.md](../../i18n/readme.md)).
 
@@ -297,47 +299,45 @@ add_action( 'init', function () {
 - **Print each const once per page.** A second `const` with the same name throws. The editor script and the view script never load on the same page, so each gets its own.
 - **Add both names to `globals` in `.eslintrc.js`** (`prefixgooglefonts: 'readonly'`), as for `prefixpricingurl`, or the build fails on `no-undef`.
 
-### 4. Wrap the controls in Edit.js
+### 4. Turn the switch on in Edit.js and the view script
 
-Read the consts where `isPremium` is read, and wrap the block's settings once:
+Call `setGoogleFonts()` in **every bundle that builds block CSS**: the editor (read the consts where `isPremium` is read) and the frontend view script. A bundle that never calls it keeps Google Fonts off.
 
 ```jsx
-import { GoogleFontsProvider } from '../../../../bpl-tools/Components';
+// Edit.js
+import { setGoogleFonts } from '../../../../bpl-tools/utils/googleFonts';
 
 const Edit = props => {
-	const { attributes, setAttributes } = props;
-
 	const googleFonts = { enabled: Boolean(prefixgooglefonts ?? false), settingsUrl: prefixgooglefontsurl ?? '' };
+	setGoogleFonts(googleFonts);
 
 	return <>
-		<GoogleFontsProvider value={googleFonts}>
-			<Settings {...{ attributes, setAttributes }} />
-		</GoogleFontsProvider>
-
+		<Settings {...props} />
 		{/* block preview */}
 	</>;
 };
 ```
 
-Every `<Typography />` inside follows it, however deep, including those inside `InspectorControls`. Nothing changes in the files that render `<Typography />`.
-
-### 5. Skip the import while Google Fonts are off
-
-The provider only changes the controls. The styles decide what loads, so guard `googleFontLink` everywhere it is printed. In JS, guard with `typeof`, since the same style code may run where the const isn't printed:
-
 ```jsx
-// utils/functions.js
-export const isGoogleFontsOn = () => 'undefined' !== typeof prefixgooglefonts && true === prefixgooglefonts;
-export const googleFontLink = typo => isGoogleFontsOn() ? getTypoCSS('', typo)?.googleFontLink || '' : '';
+// view.js: the view script's const may be missing on some pages, so guard with typeof
+import { setGoogleFonts } from '../../bpl-tools/utils/googleFonts';
+
+setGoogleFonts('undefined' !== typeof prefixgooglefonts && true === prefixgooglefonts);
 ```
 
+Every `<Typography />` follows the switch, however deep, including those inside `InspectorControls`, and `getTypoCSS(...).googleFontLink` is empty while it is off. Style code needs no guard of its own:
+
 ```jsx
-// Style.js: googleFontLink() instead of getTypoCSS(...).googleFontLink
-${googleFontLink(typography)}
+// Style.js
+${getTypoCSS('', typography)?.googleFontLink}
 ${getTypoCSS('selector', typography)?.styles}
 ```
 
-In PHP, wrap the `echo` of `googleFontLink` as in [style.php](#stylephp) above.
+A premium plugin outside WordPress.org that wants the old behaviour calls `setGoogleFonts(true)` in its editor and view entries (Advanced Post Block Pro does).
+
+### 5. Skip the import in PHP
+
+The switch covers JS only. If PHP prints `googleFontLink` (as in [style.php](#stylephp) above), wrap that `echo` in the same setting.
 
 ### 6. Say it in readme.txt
 
@@ -353,7 +353,9 @@ With the setting off:
 
 With the setting on, the "Load Google Font" toggle is back and the font loads, in the editor and on the site.
 
-Advanced Post Block is the reference: `plugin.php` (the consts), `includes/Options.php` (the option and AJAX action), `src/admin/Components/GoogleFontsSetting.js` (the card), `src/Components/Backend/Edit.js` (the provider) and `src/utils/functions.js` (`isGoogleFontsOn`, `googleFontLink`).
+Advanced Post Block is the reference: `plugin.php` (the consts), `includes/Options.php` (the option and AJAX action), `src/admin/Components/GoogleFontsSetting.js` (the card), `src/Components/Backend/Edit.js` and `src/view.js` (`setGoogleFonts`).
+
+**Upgrading from bpl-tools 1.x:** Google Fonts used to load whenever a font was chosen. After updating, a plugin that never calls `setGoogleFonts()` loads none: chosen fonts fall back to the theme's or the device's. Add steps 1–4 (or `setGoogleFonts(true)` for a premium-only plugin) before releasing. `GoogleFontsProvider` and an own `isGoogleFontsOn()` guard can stay, but are no longer needed.
 
 <br />
 
@@ -421,22 +423,27 @@ If don't want to use font family, set it to `false`.
 
 ### googleFontsNote
 
-Overrides the note shown while Google Fonts are off. Most plugins use [`GoogleFontsProvider`](#google-fonts-off-until-an-administrator-turns-them-on) instead and leave this empty. When set, it always replaces the "Load Google Font" toggle, whatever the provider says.
+Overrides the note shown while Google Fonts are off. Most plugins leave it empty and let the [Google Fonts switch](#google-fonts-off-until-an-administrator-turns-them-on) decide. When set, it always replaces the "Load Google Font" toggle.
 
 - Type: `String|ReactNode`
 - Required: No
 
 <br />
 
+## setGoogleFonts
+
+`import { setGoogleFonts, getGoogleFonts, isGoogleFontsOn } from 'bpl-tools/utils/googleFonts';`
+
+| Function | Description |
+| --- | --- |
+| `setGoogleFonts({ enabled, settingsUrl })` | Turns this plugin's Google Fonts on or off. `enabled` (Boolean) must be `true` for fonts to load. `settingsUrl` (String, administrators only) is where the note links. `setGoogleFonts(true)` also works. |
+| `getGoogleFonts()` | The current `{ enabled, settingsUrl }`. Off (`{ enabled: false, settingsUrl: '' }`) until set. |
+| `isGoogleFontsOn()` | `enabled` alone. |
+
 ## GoogleFontsProvider
 
 `import { GoogleFontsProvider } from 'bpl-tools/Components';` (source: `GoogleFonts.js`)
 
-A React context provider. Every `<Typography />` inside it reads its value. Without one, Typography behaves as it always has.
+Kept for plugins that already use it. It overrides the switch **for the note only** in its subtree; it does not change what `getTypoCSS()` returns, so call `setGoogleFonts()` as well. New code needs only `setGoogleFonts()`.
 
-| Key | Type | Required | Description |
-| --- | --- | --- | --- |
-| `enabled` | `Boolean` | Yes | Whether the plugin loads Google Fonts. While `false`, Typography shows the note in place of the "Load Google Font" toggle. |
-| `settingsUrl` | `String` | No | Where Google Fonts are turned on. Printed for administrators only; leave it empty for other users and the note asks them to contact an administrator. |
-
-`GoogleFonts.js` also exports `useGoogleFonts()` (reads the value, `null` without a provider) and `GoogleFontsNote` (the note itself) for custom controls that load fonts.
+`GoogleFonts.js` also exports `useGoogleFonts()` (the provider's value, else the switch) and `GoogleFontsNote` (the note itself) for custom controls that load fonts.

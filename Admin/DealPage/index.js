@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
-import FS from '../lib/fs';
+import { checkoutLinkProps } from '../utils/checkout';
 import { arrowRightIcon, checkCircleIcon, lockIcon } from '../utils/icons';
 
 import save45 from './assets/save-45.png';
@@ -73,7 +73,7 @@ const getPlanNote = (licenses) => {
  * @param {string}	props.name				- Plugin name
  * @param {string}	[props.version]			- Plugin version
  * @param {object}	[props.media]			- {logo?} plugin logo URL
- * @param {object}	props.freemius			- {product_id, plan_id, public_key}
+ * @param {object}	props.freemius			- {product_id, plan_id}. Buy buttons open the Freemius hosted checkout in a new tab
  * @param {object}	props.deal				- Sale config:
  *		{endTime (required, ms timestamp), discount (required, percent), coupon?, label?, licenses?, featured?, cycles?,
  *		hero?: {eyebrow?, title?, description?}, highlights?: [{title, meta, value, note, isLive?}],
@@ -87,7 +87,7 @@ const getPlanNote = (licenses) => {
  *		pricingUrl?, supportUrl?, dashboardUrl?, terms?}
  */
 const DealPage = ({ name, version, media, freemius, deal }) => {
-	const { product_id, plan_id, public_key } = freemius || {};
+	const { product_id, plan_id } = freemius || {};
 	const {
 		endTime, discount = 0, coupon = '', label = __('Black Friday · Cyber Monday'),
 		licenses = [], featured, cycles: enabledCycles = ['monthly', 'annual', 'lifetime'],
@@ -223,20 +223,12 @@ const DealPage = ({ name, version, media, freemius, deal }) => {
 	const spotLabel = getPlanLabel(spotPrice?.licenses ?? null);
 	const spotItems = spotlightProp?.items || proOnly.slice(0, 6).map(title => ({ title }));
 
-	const openCheckout = (licensesCount, billingCycle) => (e) => {
-		e.preventDefault();
-		new FS.Checkout({
-			plugin_id: product.id,
-			plan_id: plan.id,
-			public_key: product.public_key || public_key
-		}).open({
-			image: logo || product.icon,
-			title: product.title,
-			licenses: licensesCount,
-			billing_cycle: billingCycle,
-			...(coupon ? { coupon } : {})
-		});
-	};
+	// Opens the Freemius hosted checkout in a new tab, with the deal's coupon applied
+	const checkoutLink = (licensesCount, billingCycle) => checkoutLinkProps(product.id, plan.id, {
+		licenses: licensesCount,
+		billing_cycle: billingCycle,
+		...(coupon ? { coupon } : {})
+	});
 
 	const countdown = [
 		{ value: time.days, label: __('Days') },
@@ -390,14 +382,14 @@ const DealPage = ({ name, version, media, freemius, deal }) => {
 							</div>
 						</div>
 
-						<button type='button' className='dealSpotCta' onClick={openCheckout(spotPrice?.licenses ?? null, spotCycle)}>
+						<a className='dealSpotCta' {...checkoutLink(spotPrice?.licenses ?? null, spotCycle)}>
 							<span>{sprintf(
 								/* translators: %s: Plan name, e.g. Unlimited Sites. */
 								__('Get Pro for %s'),
 								spotLabel
 							)}</span>
 							{arrowRightIcon}
-						</button>
+						</a>
 
 						<p className='dealSpotEnds'>
 							{__('Deal ends in')}{' '}
@@ -516,10 +508,10 @@ const DealPage = ({ name, version, media, freemius, deal }) => {
 									<span>{cycleSuffix[activeCycle]}</span>
 								</div>
 
-								<button type='button' className='dealPlanCta' onClick={openCheckout(licensesCount, activeCycle)}>
+								<a className='dealPlanCta' {...checkoutLink(licensesCount, activeCycle)}>
 									<span>{__('Buy Now')}</span>
 									{arrowRightIcon}
-								</button>
+								</a>
 							</div>;
 						})}
 					</div>}

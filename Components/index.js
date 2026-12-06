@@ -25,6 +25,7 @@ export { default as Loading } from './Loading/Loading';
 export { InlineDetailMediaUpload, InlineMediaUpload, MediaArea, MediaEditControl, MediaPlaceholder } from './MediaControl/MediaControl';
 export { default as MultiSelectControl } from './MultiSelectControl/MultiSelectControl';
 export { default as Notice } from './Notice';
+export { default as SafeHTML, htmlToReact } from './SafeHTML/SafeHTML';
 export { default as OverlayControl } from './OverlayControl/OverlayControl';
 export { default as PanelSelectControl } from './PanelSelectControl/PanelSelectControl';
 export { default as SelectPureControl } from './SelectPureControl/SelectPureControl';

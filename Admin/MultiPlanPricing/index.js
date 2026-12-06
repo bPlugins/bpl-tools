@@ -1,16 +1,18 @@
 /**
 	* MultiPlanPricing Component
 	*
-	* @props pricingInfo (required): {pluginId, planIds, licenses, cycles?, button, featured, logo?, hero?, trustBadges?, faqs?} plan config (Object). cycles: which billing cycle tabs to show, e.g. ['monthly', 'annual', 'lifetime'] (default all)
-	* @props options (required): extra options forwarded to FS.Checkout.open() (Object)
+	* @props pricingInfo (required): {pluginId, planIds, licenses, cycles?, button, featured, hero?, trustBadges?, faqs?} plan config (Object). A `logo` is no longer used. cycles: which billing cycle tabs to show, e.g. ['monthly', 'annual', 'lifetime'] (default all)
+	* @props options (optional): extra checkout options added to the checkout URL, e.g. { coupon: 'SAVE20' } (Object). Callbacks and objects can't travel in a URL and are ignored.
+	*
+	* Each plan's button opens the Freemius hosted checkout in a new tab (see Admin/utils/checkout.js).
 	*/
 
 import { useEffect, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 import Button from '../../Components/Button/Button';
-import { sanitizeHTML } from '../../utils/common';
-import FS from '../lib/fs';
+import SafeHTML from '../../Components/SafeHTML/SafeHTML';
+import { checkoutLinkProps } from '../utils/checkout';
 import './style.scss';
 
 import { checkCircleIcon, chevronDownIcon, moneyBackIcon, refreshIcon, chatIcon, lockIcon } from '../utils/icons';
@@ -29,7 +31,7 @@ const formatPrice = (amount) => {
 
 const MultiPlanPricing = ({ pricingInfo, options }) => {
 	const {
-		pluginId, planIds, licenses, cycles: enabledCycles = ['monthly', 'annual', 'lifetime'], button, featured, logo,
+		pluginId, planIds, licenses, cycles: enabledCycles = ['monthly', 'annual', 'lifetime'], button, featured,
 		hero: heroProp,
 		trustBadges: customTrustBadges,
 		faqs: customFaqs,
@@ -241,8 +243,8 @@ const MultiPlanPricing = ({ pricingInfo, options }) => {
 							{planFeatures.map((f, i) => (
 								<li key={i}>
 									<span className='pricingFeatureCheck'>{checkCircleIcon}</span>
-									{/* Feature names come from api.bplugins.com: keep only simple markup */}
-									<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(f, { style: false }) }} />
+									{/* Feature names come from api.bplugins.com: rendered as React elements, never as raw HTML */}
+									<SafeHTML html={f} />
 								</li>
 							))}
 						</ul>}
@@ -250,20 +252,7 @@ const MultiPlanPricing = ({ pricingInfo, options }) => {
 
 					{selectedPrice && <Button
 						className='pricingCta'
-						onClick={e => {
-							e.preventDefault();
-							new FS.Checkout({
-								plugin_id: product.id,
-								plan_id: plan.id,
-								public_key: product.public_key
-							}).open({
-								image: logo || product.icon,
-								title: product.title,
-								licenses: selectedLicense,
-								billing_cycle: cycle,
-								...options
-							});
-						}}
+						{...checkoutLinkProps(product.id, plan.id, { licenses: selectedLicense, billing_cycle: cycle, ...options })}
 					>
 						{button.label}
 					</Button>}

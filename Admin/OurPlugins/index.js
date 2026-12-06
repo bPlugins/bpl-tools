@@ -12,7 +12,8 @@ import apiFetch from '@wordpress/api-fetch';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 
-import { sanitizeHTML } from '../../utils/common';
+import SafeHTML from '../../Components/SafeHTML/SafeHTML';
+import { sanitizeURL } from '../../utils/common';
 import Button from '../../Components/Button/Button';
 import './style.scss';
 
@@ -122,10 +123,10 @@ const PluginCard = ({ plugin, path, initStatus }) => {
 
 	return <article className='ourPlugCard'>
 		<div className='ourPlugCardTop'>
-			<img className='ourPlugIcon' src={icons?.['1x'] || icons?.['2x'] || ''} alt={name} />
+			<img className='ourPlugIcon' src={sanitizeURL(icons?.['1x'] || icons?.['2x'], ['http:', 'https:']) || ''} alt={name} />
 
 			<div className='ourPlugCardId'>
-				<h3 dangerouslySetInnerHTML={{ __html: sanitizeHTML(getDisplayName(name), { style: false }) }} />
+				<SafeHTML as='h3' html={getDisplayName(name)} />
 				{version && <span className='ourPlugVer'>v{version}</span>}
 			</div>
 
@@ -137,7 +138,7 @@ const PluginCard = ({ plugin, path, initStatus }) => {
 			</span>}
 		</div>
 
-		<p className='ourPlugDesc' dangerouslySetInnerHTML={{ __html: sanitizeHTML(short_description, { style: false }) }} />
+		<SafeHTML as='p' className='ourPlugDesc' html={short_description} />
 
 		<div className='ourPlugStats'>
 			<span className='ourPlugStat'>

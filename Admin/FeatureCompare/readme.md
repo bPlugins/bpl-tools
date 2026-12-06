@@ -36,4 +36,4 @@ On mount, fetches `https://api.bplugins.com/wp-json/bpl/v1/products/{product_id}
 - **Billing cycle switcher** — Monthly / Yearly / Lifetime depending on plan configuration
 - **Feature search** — filter the table by feature name
 - **Pro-only badge** — rows exclusive to Pro are highlighted with a "Pro only" tag
-- **Checkout** — clicking "Get Pro →" opens `FS.Checkout` with the pro plan and `licenses: 1`
+- **Checkout** — "Get Pro →" opens the Freemius hosted checkout for the pro plan (`licenses: 1`, the selected cycle) in a new tab

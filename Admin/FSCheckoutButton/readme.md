@@ -1,6 +1,6 @@
 # FSCheckoutButton
 
-A `<Button>` that opens the Freemius checkout overlay on click. Wraps `FS.Checkout` from the Freemius JS SDK.
+A `<Button>` that opens the Freemius hosted checkout for a plan **in a new tab**. It is a plain link to `checkout.freemius.com`: no Freemius script is loaded, and nothing is requested before the click.
 
 ## Import
 
@@ -12,7 +12,7 @@ import FSCheckoutButton from 'bpl-tools/Admin/FSCheckoutButton';
 
 ```js
 <FSCheckoutButton
-	freemius={{ product_id: 14262, plan_id: 23856, public_key: 'pk_...' }}
+	freemius={{ product_id: 14262, plan_id: 23856 }}
 	options={{ licenses: 1, billing_cycle: 'annual' }}
 	buttonProps={{ className: 'myPurchaseBtn' }}
 >
@@ -24,11 +24,18 @@ import FSCheckoutButton from 'bpl-tools/Admin/FSCheckoutButton';
 
 | Prop | Type | Required | Description |
 |---|---|---|---|
-| `freemius` | object | yes | `{product_id, plan_id, public_key}` — passed to `new FS.Checkout(freemius)` |
-| `options` | object | yes | Options forwarded to `checkoutConfig.open(options)` |
+| `freemius` | object | yes | `{product_id, plan_id}` (`plugin_id` works for `product_id`). `public_key` is no longer needed and is ignored |
+| `options` | object | — | Checkout options added to the URL: `licenses` (empty/0 = unlimited), `billing_cycle`, `coupon`, `hide_coupon`… Callbacks, objects and `image` are ignored |
 | `buttonProps` | object | — | Additional props forwarded to the underlying `<Button>` component |
 | `children` | ReactNode | — | Button label content |
 
-## Notes
+## Building the link yourself
 
-Requires the Freemius JS SDK to be loaded. The `../lib/fs` module is imported automatically to ensure the SDK script is enqueued.
+```js
+import { getCheckoutUrl, checkoutLinkProps } from 'bpl-tools/Admin/utils/checkout';
+
+getCheckoutUrl(14262, 23856, { licenses: 1, billing_cycle: 'annual' });
+// https://checkout.freemius.com/product/14262/plan/23856/?billing_cycle=annual&licenses=1
+
+<a className='buy' {...checkoutLinkProps(14262, 23856, { licenses: 1 })}>Buy</a>
+```

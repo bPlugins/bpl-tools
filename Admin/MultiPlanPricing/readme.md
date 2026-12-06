@@ -35,10 +35,10 @@ import MultiPlanPricing from 'bpl-tools/Admin/MultiPlanPricing';
 | `selectedLicense` | number\|null | yes | Currently selected license count |
 | `onLicenseChange` | function | yes | Callback when license is changed |
 | `featured` | object | yes | { planId, text } - which plan to highlight |
-| `logo` | string | no | Logo URL for checkout |
+| `logo` | string | no | No longer used: the hosted checkout shows the product's own icon |
 | `product` | object | yes | Freemius product object |
 | `button` | object | yes | { label } - button text |
-| `options` | object | yes | Extra options for FS.Checkout.open() |
+| `options` | object | — | Extra checkout options added to the checkout URL, e.g. `{ coupon: 'SAVE20' }`. Buttons open the Freemius hosted checkout in a new tab |
 
 ## Plan Object Structure
 

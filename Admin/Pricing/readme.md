@@ -25,7 +25,7 @@ import { pricingInfo } from '../utils/data';
 | Prop | Type | Required | Description |
 |---|---|---|---|
 | `pricingInfo` | object | yes | Pricing configuration (see below) |
-| `options` | object | yes | Extra options forwarded to `FS.Checkout.open()` (pass `{}` for none) |
+| `options` | object | — | Extra checkout options added to each plan's checkout URL, e.g. `{ coupon: 'SAVE20' }`. Each button opens the Freemius hosted checkout in a new tab |
 
 ## `pricingInfo` shape
 

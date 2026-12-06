@@ -15,7 +15,18 @@ import './IconLibrary.scss';
 import Label from '../Label/Label';
 import Loading from '../Loading/Loading';
 import { debounce } from '../../utils/functions';
+import { sanitizeSVG } from '../../utils/common';
 import { LogoSmall, MagnifyingGlass, XMarkIcon } from './utils/icons';
+
+// Every SVG string goes through sanitizeSVG before it is injected, bundled icons too. Each icon is
+// cleaned once: the grid re-renders on every scroll and keystroke.
+const safeSVGCache = new Map();
+const safeSVG = (svg) => {
+	if (!safeSVGCache.has(svg)) {
+		safeSVGCache.set(svg, sanitizeSVG(svg));
+	}
+	return safeSVGCache.get(svg);
+};
 
 const prefix = 'bPlIconLibrary';
 
@@ -216,7 +227,8 @@ const IconLibrary = ({ className = '', label = __('Icon Library'), value, onChan
 			<Label className=''>{label}</Label>
 
 			<Flex align='center' gap={4} justify='right'>
-				{value && <div className='panel-icon' dangerouslySetInnerHTML={{ __html: value }} />}
+				{/* value is a saved block attribute: anyone who can edit the post can put markup in it */}
+				{value && <div className='panel-icon' dangerouslySetInnerHTML={{ __html: sanitizeSVG(value) }} />}
 
 				<Button variant='primary' onClick={() => setIsOpen(true)} icon='edit' />
 				{value && <Button className={`${prefix}-removeIconBtn`} variant='tertiary' onClick={() => onChange('')} icon='trash' />}
@@ -279,7 +291,7 @@ const IconLibrary = ({ className = '', label = __('Icon Library'), value, onChan
 											onClick={() => setSelectIcon(svgContent)}
 											className={`${prefix}Icon ${isSelected ? 'isActive' : ''} `}
 										>
-											<span dangerouslySetInnerHTML={{ __html: svgContent }} />
+											<span dangerouslySetInnerHTML={{ __html: safeSVG(svgContent) }} />
 
 											<div className={`${prefix}IconLabel`} title={icon.label}>
 												{icon.label}

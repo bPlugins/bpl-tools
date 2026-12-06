@@ -110,8 +110,9 @@ export const sanitizeCSSValue = value => {
  * The input is parsed in an inert DOMParser document, so nothing in it runs or loads while it is
  * cleaned.
  *
- * Pass { style: false } for HTML that comes from another server (e.g. api.bplugins.com or
- * api.wordpress.org), so it can't position or restyle anything on the admin page either.
+ * HTML from another server (api.bplugins.com, api.wordpress.org, the template server) must not go
+ * into dangerouslySetInnerHTML at all, even cleaned: render it with <SafeHTML> (Components/SafeHTML),
+ * which builds React elements instead.
  */
 export const sanitizeHTML = (input, { style = true } = {}) => {
 	const parser = new DOMParser();

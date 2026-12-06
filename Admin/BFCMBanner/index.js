@@ -91,7 +91,11 @@ const BFCMBanner = ({
 	};
 
 	const displayBrandName = brandName || (pluginName ? pluginName.toUpperCase() : 'BPLUGINS');
-	const displayHeading = heading || (pluginName ? sprintf(__('Upgrade to %s Pro'), pluginName) : __('Upgrade to Pro'));
+	const displayHeading = heading || (pluginName ? sprintf(
+		/* translators: %s: Plugin name. */
+		__('Upgrade to %s Pro'),
+		pluginName
+	) : __('Upgrade to Pro'));
 
 	return (
 		<div className='bPlBFCMBanner'>

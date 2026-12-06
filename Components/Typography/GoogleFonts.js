@@ -1,17 +1,17 @@
 /**
- * Google Fonts switch for <Typography />, for plugins that keep Google Fonts off until an administrator turns them on.
+ * Google Fonts note for <Typography />.
  *
- * Set it once in the block's Edit.js, the way isPremium is read there, and every <Typography /> inside follows it:
+ * Typography follows the plugin's Google Fonts switch, setGoogleFonts() in utils/googleFonts.js.
+ * That switch is off until the plugin turns it on, and it also decides whether getTypoCSS() builds a
+ * Google Font link. So a plugin only calls setGoogleFonts() (in Edit.js and the view script):
  *
- *   const googleFonts = { enabled: Boolean(prefixgooglefonts ?? false), settingsUrl: prefixgooglefontsurl ?? '' };
+ *   setGoogleFonts({ enabled: Boolean(prefixgooglefonts ?? false), settingsUrl: prefixgooglefontsurl ?? '' });
  *
- *   <GoogleFontsProvider value={googleFonts}>
- *   	<Settings {...{ attributes, setAttributes }} />
- *   </GoogleFontsProvider>
- *
- * While `enabled` is false, Typography drops its "Load Google Font" toggle and, once a font is chosen, says the font
+ * While it is off, Typography drops its "Load Google Font" toggle and, once a font is chosen, says the font
  * shows only if the theme or the device has it, with a link to `settingsUrl` (or "ask an administrator" without one).
- * Without the provider, Typography keeps the toggle, as before.
+ *
+ * GoogleFontsProvider still works and overrides the switch for the note in its subtree, but it does not
+ * change the CSS: prefer setGoogleFonts().
  *
  * @value enabled (required): Whether the plugin loads Google Fonts (Boolean)
  * @value settingsUrl (optional): Where Google Fonts are turned on. Print it for administrators only (String)
@@ -20,11 +20,13 @@
 import { createContext, useContext } from 'react';
 import { __ } from '@wordpress/i18n';
 
+import { getGoogleFonts } from '../../utils/googleFonts';
+
 const GoogleFontsContext = createContext(null);
 
 export const GoogleFontsProvider = GoogleFontsContext.Provider;
 
-export const useGoogleFonts = () => useContext(GoogleFontsContext);
+export const useGoogleFonts = () => useContext(GoogleFontsContext) || getGoogleFonts();
 
 export const GoogleFontsNote = ({ settingsUrl }) => {
 	const url = 'string' === typeof settingsUrl ? settingsUrl : '';
