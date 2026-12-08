@@ -21,7 +21,7 @@ const ProAds = (props) => {
 		<div className='content'>
 			<h3>{sprintf(
 				/* translators: %s: Plugin name. */
-				__('Go %s Pro & Unlock More!'),
+				__('Go %s Pro & Unlock Everything!'),
 				name
 			)}</h3>
 
