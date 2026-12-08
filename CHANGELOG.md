@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 2.0.1 — 2026-12-08
+
 - `Admin/style.scss` no longer hides admin notices. It hid every `.notice` and Freemius notice (`.fs-notice` and the rest) on any screen that loads the dashboard styles, including WordPress's own notices and other plugins' notices. They show normally again.
 
 - The `.labelPro` alignment rule (which pushes the "Pro" tag to the end of a control's label) moved from `Components/style.scss` to `ProControls/BControlPro/BControlPro.scss`. A plugin that doesn't use `BControlPro` no longer ships any Pro-tag CSS; Advanced Post Block free's editor CSS has none now. Plugins that use `BControlPro` look the same. A plugin that writes `<span className='labelPro'>` itself without importing `BControlPro` loses the alignment and should add the rule to its own stylesheet.
