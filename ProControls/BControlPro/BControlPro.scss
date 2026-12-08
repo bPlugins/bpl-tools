@@ -29,3 +29,17 @@ $primaryColor: #146EF5;
 .bplOpacity50 {
 	opacity: 0.50;
 }
+
+// Pushes the "Pro" tag to the end of its label, in a panel or a dropdown. Kept here, not in
+// Components/style.scss, so a plugin that never uses BControlPro ships no Pro-tag styles.
+.bPlPanelBody,
+.bPlDropdownPopover .components-popover__content {
+	label,
+	.bPlLabel,
+	.components-input-control__label,
+	.components-form-token-field__label {
+		.labelPro {
+			margin-left: auto;
+		}
+	}
+}

@@ -18,6 +18,10 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- `Admin/style.scss` no longer hides admin notices. It hid every `.notice` and Freemius notice (`.fs-notice` and the rest) on any screen that loads the dashboard styles, including WordPress's own notices and other plugins' notices. They show normally again.
+
+- The `.labelPro` alignment rule (which pushes the "Pro" tag to the end of a control's label) moved from `Components/style.scss` to `ProControls/BControlPro/BControlPro.scss`. A plugin that doesn't use `BControlPro` no longer ships any Pro-tag CSS; Advanced Post Block free's editor CSS has none now. Plugins that use `BControlPro` look the same. A plugin that writes `<span className='labelPro'>` itself without importing `BControlPro` loses the alignment and should add the rule to its own stylesheet.
+
 ## 2.0.0 — 2026-12-06
 
 - **Breaking: Google Fonts are off by default.** `getTypoCSS()` returns an empty `googleFontLink` until the plugin calls `setGoogleFonts({ enabled, settingsUrl })` or `setGoogleFonts(true)` (new `utils/googleFonts.js`), and `<Typography />` shows the "Google Fonts are off" note instead of the "Load Google Font" toggle while it is off. Each plugin bundles its own bpl-tools, so the switch is per plugin; call it in the editor and the view script. **Plugins that print `googleFontLink` load no Google Font after updating until they call it.** A free plugin should tie it to an administrator setting; see "Google Fonts off until an administrator turns them on" in `Components/Typography/readme.md`. `GoogleFontsProvider` still works, but only for the note. Advanced Post Block free follows its setting; Pro calls `setGoogleFonts(true)`. Release this as a major version.
