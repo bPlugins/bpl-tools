@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 2.0.2 — 2026-12-08
+
 - The dashboards no longer play videos inside the page. The Welcome banner, the Getting Started "Watch Tutorial" button, the older `Admin/Overview` banner and the Onboarding step video are now links that open the video in a new tab (`target="_blank" rel="noopener noreferrer"`) over the plugin's own thumbnail. No YouTube player loads, so nothing is requested from YouTube until the user follows the link. Onboarding also stops using YouTube's thumbnail (`i.ytimg.com`) when a step has no poster; it shows the plain brand-coloured background instead. YouTube embed, share and Shorts URLs all open the normal watch page. New helpers in `Admin/utils/video.js`: `getYoutubeId()` and `getVideoLink()`. `media.isYoutube` is no longer needed but is still accepted.
 - Welcome page Pro card: the heading reads "Go {plugin} Pro & Unlock Everything!" instead of "…Unlock More!".
 
