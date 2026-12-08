@@ -1,12 +1,11 @@
-import { useState } from 'react';
 import { withSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 
 import Button from '../../Components/Button/Button';
-import { closeIcon, playIcon, facebookIcon } from '../utils/icons';
+import { playIcon, facebookIcon } from '../utils/icons';
+import { getVideoLink } from '../utils/video';
 
 import './style.scss';
-import VideoPlayer from './VideoPlayer';
 import supportThumbnail from '../assets/image/support.png';
 
 /**
@@ -16,15 +15,15 @@ import supportThumbnail from '../assets/image/support.png';
  * @param {object} props - Component props
  * @param {string} [props.name] - Plugin name
  * @param {string} props.slug - WordPress.org plugin slug
- * @param {object} [props.media] - Media configuration {thumbnail}
+ * @param {object} [props.media] - Media configuration {thumbnail, video?}: a local thumbnail; with video, it links to the video in a new tab
  * @param {object} [props.pages] - Link configuration {docs, landing}
  * @returns {JSX.Element}
  */
 const Overview = (props) => {
 	const { name, description, slug, media, isPremium, pages, startButton, site, children } = props;
-	const { thumbnail, video, isYoutube } = media || {};
+	const { thumbnail, video } = media || {};
 
-	const [showVideo, setShowVideo] = useState(false);
+	const videoLink = getVideoLink(video);
 
 	const helpInfo = [
 		{
@@ -78,33 +77,24 @@ const Overview = (props) => {
 					</div>
 				</div>
 
-				{thumbnail && <div className='overviewBanner'>
-					<img src={thumbnail} alt={name} />
+				{/* The video is a link to YouTube, not an embed: nothing loads from there until the user goes. */}
+				{thumbnail && (videoLink ? <a
+					className='overviewBanner'
+					href={videoLink}
+					target='_blank'
+					rel='noopener noreferrer'
+					aria-label={__('Watch the video (opens in a new tab)')}
+				>
+					<img src={thumbnail} alt='' />
 
-					{video && <button className='playButton' onClick={() => setShowVideo(true)}>
-						{playIcon}
-					</button>}
-				</div>}
+					<span className='playButton' aria-hidden='true'>{playIcon}</span>
+				</a> : <div className='overviewBanner'>
+					<img src={thumbnail} alt={name} />
+				</div>)}
 			</div>
 
 			{children}
 		</div>
-
-		{showVideo && video && <div className='bPlVideoModal'>
-			<div className='bPlVideoModalContent'>
-				<button className='closeModal' onClick={() => setShowVideo(false)}>
-					{closeIcon}
-				</button>
-
-				<VideoPlayer
-					src={video}
-					isYoutube={isYoutube}
-					autoPlay={true}
-				/>
-			</div>
-
-			<div className='bPlVideoModalOverlay' onClick={() => setShowVideo(false)} />
-		</div>}
 
 		<div className='overviewRight'>
 			{helpInfo?.map((item, index) => {

@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- The dashboards no longer play videos inside the page. The Welcome banner, the Getting Started "Watch Tutorial" button, the older `Admin/Overview` banner and the Onboarding step video are now links that open the video in a new tab (`target="_blank" rel="noopener noreferrer"`) over the plugin's own thumbnail. No YouTube player loads, so nothing is requested from YouTube until the user follows the link. Onboarding also stops using YouTube's thumbnail (`i.ytimg.com`) when a step has no poster; it shows the plain brand-coloured background instead. YouTube embed, share and Shorts URLs all open the normal watch page. New helpers in `Admin/utils/video.js`: `getYoutubeId()` and `getVideoLink()`. `media.isYoutube` is no longer needed but is still accepted.
+
 ## 2.0.1 — 2026-12-08
 
 - `Admin/style.scss` no longer hides admin notices. It hid every `.notice` and Freemius notice (`.fs-notice` and the rest) on any screen that loads the dashboard styles, including WordPress's own notices and other plugins' notices. They show normally again.

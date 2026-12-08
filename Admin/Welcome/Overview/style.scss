@@ -110,7 +110,9 @@
 	}
 
 	.banner {
+		display: block;
 		position: relative;
+		text-decoration: none;
 		background: var(--bpl-dashboard-primary-color, $primaryColor);
 		// border-radius: 12px;
 		overflow: hidden;
@@ -160,9 +162,11 @@
 				margin-left: 2px;
 			}
 
-			&:hover {
-				transform: translate(-50%, -50%) scale(1.08);
-			}
+		}
+
+		&:hover .playBtn,
+		&:focus-visible .playBtn {
+			transform: translate(-50%, -50%) scale(1.08);
 		}
 
 		.bannerCaption {

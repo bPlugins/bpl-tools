@@ -232,6 +232,12 @@
 		border: 1px solid rgba(var(--bpl-dashboard-primary-color-rgb, #6155F5), 0.5);
 		transition: transform 0.2s ease;
 		padding: 0 10px;
+		text-decoration: none;
+
+		&:hover,
+		&:focus {
+			color: var(--bpl-dashboard-primary-color, $primaryColor);
+		}
 
 		svg {
 			width: 22px;

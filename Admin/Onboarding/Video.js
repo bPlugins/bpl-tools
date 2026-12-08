@@ -1,32 +1,15 @@
-import { useState, useRef } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 
-import useModalDismiss from './useModalDismiss';
-import { playFillIcon, closeIcon } from '../utils/icons';
+import { playFillIcon } from '../utils/icons';
+import { getVideoLink, getYoutubeId } from '../utils/video';
 
 /**
  * Extract a YouTube video id from the common URL shapes.
  *
  * @param {string} url
- * @return {string} The 11-ish char id, or '' when the URL is not recognised.
+ * @return {string} The id, or '' when the URL is not recognised.
  */
-export const youtubeId = (url = '') => {
-	const patterns = [
-		/youtu\.be\/([\w-]+)/i,
-		/youtube\.com\/watch\?(?:.*&)?v=([\w-]+)/i,
-		/youtube\.com\/embed\/([\w-]+)/i,
-		/youtube\.com\/shorts\/([\w-]+)/i
-	];
-
-	for (const pattern of patterns) {
-		const match = url.match(pattern);
-		if (match) {
-			return match[1];
-		}
-	}
-
-	return '';
-};
+export const youtubeId = getYoutubeId;
 
 /**
  * Resolve a step's video against the plugin-wide `media` fallback.
@@ -72,88 +55,46 @@ export const resolveVideo = (stepVideo, media) => {
 };
 
 /**
- * Step media block — poster thumbnail that opens the clip in a modal.
+ * Step media block: a local poster that links to the clip in a new tab.
  *
- * The thumbnail is a facade: nothing is embedded, and YouTube is not contacted,
- * until the user actually asks to watch. Closing the modal unmounts the player,
- * which is what stops playback.
+ * Nothing is embedded and nothing loads from YouTube (not even its thumbnail images): the user
+ * watches the clip on YouTube, or wherever the URL points, only after following the link. A step
+ * with no poster shows a brand-tinted surface behind the play button.
  *
  * @param {object} props
  * @param {object} props.video  - {url, isYoutube?, poster?, title?}
- * @param {string} [props.name] - Plugin name, used for alt text
+ * @param {string} [props.name] - Plugin name, used for the label
  */
 const Video = ({ video, name = '' }) => {
-	const [isOpen, setIsOpen] = useState(false);
-	const triggerRef = useRef(null);
-	const closeRef = useRef(null);
+	const link = getVideoLink(video?.url);
 
-	const close = () => {
-		setIsOpen(false);
-		// Send focus back to the thumbnail the user came from.
-		triggerRef.current?.focus();
-	};
-
-	useModalDismiss(isOpen, close, closeRef);
-
-	if (!video?.url) {
+	// An unrecognised YouTube URL would lead nowhere useful, so the media block is dropped.
+	if (!link || (video.isYoutube && !getYoutubeId(video.url))) {
 		return null;
 	}
 
-	const { url, isYoutube, poster, title } = video;
+	const { poster, title } = video;
 	const label = title || (name ? sprintf(
 		/* translators: %s: Plugin name. */
 		__('%s — video tutorial'),
 		name
 	) : __('Video tutorial'));
-	const id = isYoutube ? youtubeId(url) : '';
 
-	// An unrecognised YouTube URL would build a broken embed — better to drop
-	// the media block than render a dead frame.
-	if (isYoutube && !id) {
-		return null;
-	}
-
-	const thumbnail = poster || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
-
-	return <>
-		<div className='bPlOnboardingVideo'>
-			<button
-				type='button'
-				ref={triggerRef}
-				className={`videoFacade ${thumbnail ? '' : 'noPoster'}`}
-				onClick={() => setIsOpen(true)}
-				aria-label={sprintf(
-					/* translators: %s: Video title. */
-					__('%s — play video'),
-					label
-				)}
-			>
-				{thumbnail && <img src={thumbnail} alt={label} loading='lazy' />}
-				<span className='videoPlay'>{playFillIcon}</span>
-			</button>
-		</div>
-
-		{isOpen && <div className='bPlVideoModal' role='dialog' aria-modal='true' aria-label={label}>
-			{/* Sibling of the player, so it pins to the screen corner rather
-			    than to the video frame. */}
-			<button type='button' ref={closeRef} className='closeModal' onClick={close} aria-label={__('Close video')}>
-				{closeIcon}
-			</button>
-
-			<div className='bPlVideoModalContent'>
-				{isYoutube
-					? <iframe
-						src={`https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
-						title={label}
-						frameBorder={0}
-						allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-						allowFullScreen
-					/>
-					: <video src={url} poster={poster || undefined} autoPlay controls playsInline />}
-			</div>
-
-			<div className='bPlVideoModalOverlay' onClick={close} />
-		</div>}
-	</>;
+	return <div className='bPlOnboardingVideo'>
+		<a
+			className={`videoFacade ${poster ? '' : 'noPoster'}`}
+			href={link}
+			target='_blank'
+			rel='noopener noreferrer'
+			aria-label={sprintf(
+				/* translators: %s: Video title. */
+				__('%s — watch video (opens in a new tab)'),
+				label
+			)}
+		>
+			{poster && <img src={poster} alt='' loading='lazy' />}
+			<span className='videoPlay' aria-hidden='true'>{playFillIcon}</span>
+		</a>
+	</div>;
 };
 export default Video;
