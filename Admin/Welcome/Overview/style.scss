@@ -69,16 +69,6 @@
 			background: #f1f3f8;
 		}
 
-		&.isPro {
-			color: #fff;
-			background: linear-gradient(135deg, var(--bpl-dashboard-primary-color, $primaryColor) 0%, var(--bpl-dashboard-secondary-color, $secondaryColor) 100%);
-			box-shadow: 0 2px 6px rgba(97, 85, 245, 0.25);
-
-			svg {
-				stroke: #ffd25c;
-			}
-		}
-
 		svg {
 			width: 14px;
 			height: 14px;

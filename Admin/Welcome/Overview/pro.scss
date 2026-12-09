@@ -1,0 +1,12 @@
+@use '../../__variables' as *;
+
+// The Pro Plan badge. Only ./index (the isPremium variant) loads this, so free plugins don't ship it.
+.bPlDashboardWelcomeOverview .planBadge.isPro {
+	color: #fff;
+	background: linear-gradient(135deg, var(--bpl-dashboard-primary-color, $primaryColor) 0%, var(--bpl-dashboard-secondary-color, $secondaryColor) 100%);
+	box-shadow: 0 2px 6px rgba(97, 85, 245, 0.25);
+
+	svg {
+		stroke: #ffd25c;
+	}
+}

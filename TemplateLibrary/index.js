@@ -29,6 +29,7 @@ import useFavoriteTemplates from './hooks/useFavoriteTemplates';
  * @param {string}		props.ajaxActionTemplates	- AJAX action for templates (default: 'prefix_templates')
  * @param {string}		props.ajaxActionImport		- AJAX action for import (default: 'prefix_template_import')
  * @param {string}		props.ajaxActionCounts		- AJAX action for counts (default: 'prefix_template_counts')
+ * @param {boolean}		props.sendContent			- Whether the import request carries the template's markup (default: true). Set false when the plugin's PHP only reports the import: it then answers without markup and the copy in the browser is inserted
  * @param {string}		props.pricingUrl			- URL for "Get Pro" button
  * @param {string}		props.importButtonLabel		- Button text for import (default: 'Import')
  * @param {array}		props.types			- Array of tab names to display (default: ['patterns', 'pages'])
@@ -45,6 +46,7 @@ const TemplateLibrary = ({
 	ajaxActionTemplates = 'prefix_templates',
 	ajaxActionImport = 'prefix_template_import',
 	ajaxActionCounts = 'prefix_template_counts',
+	sendContent = true,
 	pricingUrl = 'https://bplugins.com/pricing/',
 	types = ['patterns', 'pages'],
 	perPage = 9
@@ -123,16 +125,16 @@ const TemplateLibrary = ({
 
 		favTemplates.forEach((item) => {
 			const cats = item.category || [];
-			const isPro = cats.includes('pro');
+			const inProCategory = cats.includes('pro');
 
 			counts.all++;
-			counts[isPro ? 'pro' : 'free']++;
+			counts[inProCategory ? 'pro' : 'free']++;
 
 			cats.forEach((cat) => {
 				if ('free' === cat || 'pro' === cat) return;
 				counts.categories[cat] = counts.categories[cat] || { total: 0, free: 0, pro: 0 };
 				counts.categories[cat].total++;
-				counts.categories[cat][isPro ? 'pro' : 'free']++;
+				counts.categories[cat][inProCategory ? 'pro' : 'free']++;
 			});
 		});
 
@@ -217,6 +219,7 @@ const TemplateLibrary = ({
 				nonce,
 				modalTitle,
 				ajaxActionImport,
+				sendContent,
 				pricingUrl,
 				perPage,
 				favorites,

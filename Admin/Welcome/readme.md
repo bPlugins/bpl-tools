@@ -11,6 +11,21 @@ import Welcome from 'bpl-tools/Admin/Welcome';
 import { Overview, GettingStarted, Changelog, ProAds, Info } from 'bpl-tools/Admin/Welcome';
 ```
 
+### Free plugins (WordPress.org builds)
+
+Import `Welcome/Free` instead. It takes the same props without `isPremium`, shows the Free Plan
+overview (`Overview/Free`) and the help cards, and has no ProAds panel. A free plugin that imports
+only the `Free` files ships no Pro plan code and no Pro ad panel, which the WordPress.org guideline
+checks (`.github/compliance/guidelines.py trialware`) require.
+
+```js
+import FreeWelcome from 'bpl-tools/Admin/Welcome/Free';
+
+<FreeWelcome {...props} {...welcomeInfo(adminUrl)} />
+```
+
+`Overview/Base` is the overview without a plan: pass `planBadge` and `upgradeLink` nodes.
+
 ## Usage
 
 Spread both `dashboardInfo` and `welcomeInfo` onto the component. The simplest pattern is to spread both at the route level:

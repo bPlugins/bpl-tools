@@ -210,6 +210,12 @@ default rule does the rest. A Pro plugin, where the licence decides, passes its 
 canImport={(item) => isPremium || !item.category?.includes('pro')}
 ```
 
+### What the import request sends
+- **sendContent** (boolean, default `true`): the import request carries the template's markup, for a
+  plugin whose PHP works on it (for example copies its images to the media library) and answers with
+  the result. Set `false` when the PHP only reports the import: the request then carries the id and
+  type, the PHP answers without markup, and the copy already in the browser is inserted.
+
 ### Consent (required for a WordPress.org plugin)
 - **consent** (object): `{ granted, canGrant, ajaxAction, host, termsUrl, privacyUrl }`. When set,
   the modal shows a "Connect" screen and **no request is made** until the site is connected:

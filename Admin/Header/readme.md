@@ -10,6 +10,10 @@ Used in `Layout.js` — wrap the `<nav>` inside it via `children`.
 import Header from 'bpl-tools/Admin/Header';
 ```
 
+A free (WordPress.org) plugin imports `Header/Free` instead: the same props without `isPremium`,
+with the "Our Plugins" link and the "Upgrade Pro" button, so its bundle holds no plan flag.
+`Header/Base` takes the action buttons as a `buttons` node.
+
 ## Usage
 
 ```js

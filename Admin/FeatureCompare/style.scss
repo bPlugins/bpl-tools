@@ -129,7 +129,7 @@
 		// border-radius: 16px;
 		position: relative;
 
-		&.isPro {
+		&.fcPlanPro {
 			background: linear-gradient(180deg, color-mix(in srgb, var(--bpl-dashboard-primary-color, $primaryColor) 86%, black 14%) 0%, var(--bpl-dashboard-primary-color, $primaryColor) 100%);
 			color: $whiteColor;
 			border-color: transparent;

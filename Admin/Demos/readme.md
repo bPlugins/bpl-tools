@@ -22,7 +22,6 @@ import { demoInfo } from '../utils/data';
 | Prop | Type | Required | Description |
 |---|---|---|---|
 | `name` | string | yes | Plugin name — shown in the page heading "See the {name} in action" |
-| `isPremium` | boolean | — | Passed through, currently unused internally |
 | `demoInfo` | object | yes | Demo configuration (see below) |
 
 ## `demoInfo` shape

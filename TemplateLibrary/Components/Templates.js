@@ -11,6 +11,7 @@
 	* @props children (optional): Footer content rendered below the gallery (Node)
 	* @props nonce (required): Nonce for the import AJAX request (String)
 	* @props ajaxActionImport (optional): 'prefix_template_import' (String)
+	* @props sendContent (optional): true. Whether the import request carries the template's markup (Boolean)
 	* @props pricingUrl (optional): 'https://bplugins.com/pricing/' (String)
 	*/
 
@@ -40,6 +41,7 @@ const Templates = ({
 	children,
 	nonce,
 	ajaxActionImport,
+	sendContent = true,
 	pricingUrl = 'https://bplugins.com/pricing/',
 	favorites,
 	toggleFavorite
@@ -82,13 +84,18 @@ const Templates = ({
 								setIsLoading(ID);
 
 								wp.ajax
-									// id and type let the plugin report the import to the pattern library
-									.post(ajaxActionImport, { _wpnonce: nonce, original_content, id: ID, type: itemType })
+									// id and type let the plugin report the import to the pattern library. The markup is
+									// sent only when the plugin's PHP works on it (e.g. copies its images to the media library)
+									.post(ajaxActionImport, { _wpnonce: nonce, id: ID, type: itemType, ...(sendContent ? { original_content } : {}) })
 									.done((res) => {
 										setIsLoading(false);
 
-										if (res) {
-											const content = res
+										// The PHP answers with the markup to insert; when it answers without any, the copy
+										// already in the browser is inserted
+										const markup = 'string' === typeof res && res ? res : original_content;
+
+										if (markup) {
+											const content = markup
 												.replaceAll('\\"', '"')
 												.replaceAll(`\\\\u003cbr\\\\u003e`, '<br/>')
 												.replaceAll(`\\\\u003cstrong\\\\u003e`, '<strong>')
@@ -157,7 +164,7 @@ const Templates = ({
 									}
 								</>}
 
-								<a className={`templateImportBtn ${hasAccess ? '' : 'isPro'} ${isLoading === ID ? 'disabled' : ''}`} {...linkProps}>
+								<a className={`templateImportBtn ${hasAccess ? '' : 'toPricing'} ${isLoading === ID ? 'disabled' : ''}`} {...linkProps}>
 									{isLoading === ID ? <Spinner className='bPlSpinner' /> : hasAccess ? <>
 										{plusIcon}
 										{__('Import')}

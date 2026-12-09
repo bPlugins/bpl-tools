@@ -63,16 +63,17 @@ export const getBorderCSS = (border) => {
 export const getBorderBoxCSS = (border) => {
 	if (!border) return '';
 
+	// Each part is cleaned on its own, so a bad part drops only itself
 	const generateBorderCSS = (borderObj) => {
-		const { color = '#000000', style = 'solid', width = '0px' } = borderObj;
-		return `${width} ${style} ${color}`;
+		const { color = '#000000', style = 'solid', width = '0px' } = 'object' === typeof borderObj && borderObj ? borderObj : {};
+		return [width, style, color].map(sanitizeCSSValue).filter(Boolean).join(' ');
 	}
 
 	if ('object' === typeof border && !Array.isArray(border)) {
 		if (border.hasOwnProperty('top') || border.hasOwnProperty('right') || border.hasOwnProperty('bottom') || border.hasOwnProperty('left')) {
 			const sides = ['top', 'right', 'bottom', 'left'];
 			return sides.map(side =>
-				border[side] ? `border-${side}: ${generateBorderCSS(border[side])};` : ''
+				border[side] ? isValidCSS(`border-${side}`, generateBorderCSS(border[side])) : ''
 			).join(' ').trim();
 		} else {
 			return isValidCSS('border', generateBorderCSS(border));

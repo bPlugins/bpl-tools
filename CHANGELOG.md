@@ -18,6 +18,13 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- Free variants of the dashboard, for WordPress.org builds: `Admin/Welcome/Free`, `Admin/Welcome/Overview/Free` and `Admin/Header/Free` take the same props without `isPremium`. They show the Free Plan badge, the "Upgrade to Pro" / "Upgrade Pro" links and the help cards, and have no ProAds panel. A free plugin that imports them ships no plan flag and no Pro ad panel. `Admin/Welcome/Overview/Base` (props `planBadge`, `upgradeLink`) and `Admin/Header/Base` (prop `buttons`) are the same components without a plan. The existing `Welcome`, `Overview` and `Header` work as before; the Pro Plan badge styles moved to `Overview/pro.scss`, which only `Overview/index.js` loads.
+- `TemplateLibrary`: a template's button that links to the pricing page has the class `toPricing` instead of `isPro`.
+- `Admin/FeatureCompare`: plan cards have the classes `fcPlanFree` and `fcPlanPro` instead of `isFree` and `isPro`.
+- `Admin/Demos` no longer reads the unused `isPremium` prop.
+- `TemplateLibrary`: new `sendContent` prop (default `true`). With `false` the import request carries only the template's id and type, and the template is inserted from the copy already in the browser. When the plugin's PHP answers the import without markup, that copy is used too. For a plugin whose PHP only reports the import, so it never has to read block markup from the request.
+- Security: `getBorderBoxCSS()` cleaned only a border given as one value. A border given per side (`top`, `right`, `bottom`, `left`) was written into the stylesheet as saved, so a contributor could add their own CSS rules through a block's border setting. Every width, style and color now goes through `sanitizeCSSValue()`.
+
 ## 2.0.2 — 2026-12-08
 
 - The dashboards no longer play videos inside the page. The Welcome banner, the Getting Started "Watch Tutorial" button, the older `Admin/Overview` banner and the Onboarding step video are now links that open the video in a new tab (`target="_blank" rel="noopener noreferrer"`) over the plugin's own thumbnail. No YouTube player loads, so nothing is requested from YouTube until the user follows the link. Onboarding also stops using YouTube's thumbnail (`i.ytimg.com`) when a step has no poster; it shows the plain brand-coloured background instead. YouTube embed, share and Shorts URLs all open the normal watch page. New helpers in `Admin/utils/video.js`: `getYoutubeId()` and `getVideoLink()`. `media.isYoutube` is no longer needed but is still accepted.

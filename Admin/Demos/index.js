@@ -2,7 +2,6 @@
 	* Demos Component
 	*
 	* @props name (required): plugin name shown in the page heading (String)
-	* @props isPremium (required): whether the plugin is premium (Boolean)
 	* @props demoInfo (required): {demos, allInOneLabel?, allInOneLink?} demo data (Object)
 	*
 	* Each card opens its demo on the demo site in a new tab. The dashboard never loads the demo site
@@ -29,7 +28,7 @@ const CATEGORY_COLORS = [
 	'#14b8a6', // teal
 ];
 
-const Demos = ({ name, isPremium, demoInfo }) => {
+const Demos = ({ name, demoInfo }) => {
 	const { demos } = demoInfo;
 
 	const [activeCategory, setActiveCategory] = useState('All');

@@ -1,75 +1,20 @@
-import { useState, cloneElement, isValidElement, Children } from 'react';
 import { __ } from '@wordpress/i18n';
-import Button from '../../Components/Button/Button';
-import { ourPluginsIcon, upgradeProIcon } from '../utils/icons';
 
-import './style.scss';
+import HeaderBase from './Base';
+import FreeHeader from './Free';
+import Button from '../../Components/Button/Button';
+import { ourPluginsIcon } from '../utils/icons';
 
 /**
- * Dashboard page header — logo, plugin name, version badge, nav slot, and action buttons.
+ * Dashboard page header: ./Base with the buttons chosen by isPremium. A free plugin imports
+ * ./Free instead, which needs no flag.
  *
- * @param {object}	props
- * @param {string}	props.name				- Plugin name displayed as <h1>
- * @param {string}	props.version				- Version string, rendered as v{version}
+ * @param {object}	props						- See ./Base, plus:
  * @param {boolean}	props.isPremium			- Hides "Upgrade Pro" button; switches Our Plugins to Button
- * @param {object}	[props.media]				- {logo?} — plugin logo image URL
  * @param {boolean}	[props.displayOurPlugins]	- Shows the "Our Plugins" button when true
- * @param {React.ReactNode} [props.children]		- Nav links rendered between the plugin info and action buttons
  */
-const Header = (props) => {
-	const { name, media, version, isPremium, displayOurPlugins, children } = props;
-	const { logo } = media || {};
-	const [isNavOpen, setIsNavOpen] = useState(false);
-
-	// Inject 'open' class onto the nav child and close menu on link click
-	const enhancedChildren = Children.map(children, child => {
-		if (!isValidElement(child)) return child;
-		const cls = child.props.className || '';
-		if (!cls.includes('bPlDashboardNav')) return child;
-		return cloneElement(child, {
-			className: `${cls}${isNavOpen ? ' open' : ''}`,
-			onClick: (e) => {
-				child.props.onClick?.(e);
-				setIsNavOpen(false);
-			}
-		});
-	});
-
-	return <div className='bPlDashboardHeader'>
-		<div className='pluginInfo' wrap={true}>
-			{logo && <img src={logo} alt={name || __('Plugin from bPlugins')} />}
-			{name && <h1>{name}</h1>}
-			{version && <div className='pluginVersion'>v{version}</div>}
-		</div>
-
-		<button
-			className={`bplHamburger${isNavOpen ? ' open' : ''}`}
-			onClick={() => setIsNavOpen(v => !v)}
-			aria-label={__('Toggle navigation')}
-			aria-expanded={isNavOpen}
-		>
-			<span />
-			<span />
-			<span />
-		</button>
-
-		{enhancedChildren}
-
-		<div className='navButtons'>
-			{displayOurPlugins && (
-				isPremium ?
-					<Button href='#our-plugins'>
-						{ourPluginsIcon}
-						{__('Our Plugins')}
-					</Button> :
-					<a className='linkButton' href='#our-plugins'>{__('Our Plugins')}</a>
-			)}
-
-			{!isPremium && <Button className='upgrade' href='#pricing'>
-				{upgradeProIcon}
-				{__('Upgrade Pro')}
-			</Button>}
-		</div>
-	</div>
-};
+const Header = ({ isPremium, ...props }) => isPremium ? <HeaderBase {...props} buttons={props.displayOurPlugins && <Button href='#our-plugins'>
+	{ourPluginsIcon}
+	{__('Our Plugins')}
+</Button>} /> : <FreeHeader {...props} />;
 export default Header;
