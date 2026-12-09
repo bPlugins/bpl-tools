@@ -24,7 +24,7 @@
 		"@dnd-kit/utilities": "^3.2.2",
 		"@wordpress/components": "^42.0.0",
 		"dompurify": "^3.4.17",
-		"immer": "^11.1.21",
+		"immer": "^11.2.14",
 		"react-ace": "^15.0.0",
 		"react-router-dom": "^7.18.4",
 		"react-sortable-hoc": "^2.0.0",

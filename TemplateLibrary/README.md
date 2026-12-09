@@ -185,7 +185,7 @@ false. Then:
 - **perPage** (number): Templates per page for pagination (default: 9)
 
 ### URLs
-- **pricingUrl** (string): Link for "Get Pro" button (required if supporting pro templates)
+- **pricingUrl** (string): Link for "Get Access" button (required if supporting pro templates)
 
 ### AJAX Endpoints (Required)
 - **ajaxActionMain** (string): Categories endpoint (default: 'prefix_templates_main')
@@ -198,7 +198,7 @@ false. Then:
 
 ### Which templates can be imported
 - **canImport** (function): `(template) => boolean`. Default: the template can be imported when the
-  plugin's PHP sent its content (`original_content`). A template without access shows **Get Pro**
+  plugin's PHP sent its content (`original_content`). A template without access shows **Get Access**
   and links to `pricingUrl`.
 
 There is no premium flag in this component. A plugin hosted on WordPress.org must not hold a
@@ -305,7 +305,7 @@ All colors are exposed as `--bpl-template-*` CSS variables with built-in default
 Notes:
 - Every variable is optional — anything not overridden falls back to the defaults above.
 - Always keep the `-rgb` triplets in sync with their hex counterparts (they drive the `rgba()` tints).
-- The Free (green) and Pro (amber) status colors are intentionally fixed for consistency across plugins.
+- The Free (green) and Pro (blue `#2563eb`) status colors are intentionally fixed for consistency across plugins. The Pro colour rules carry one extra class, so an older copy of these styles loaded by another plugin on the same page can't turn them back to orange.
 
 ## Hardcoded Labels
 
@@ -314,7 +314,7 @@ The following are **not configurable** (standardized for consistency):
 - Modal tabs: "Patterns", "Pages"
 - Sidebar: "Categories", "All", "Free", "Pro"
 - Search: "Search templates…"
-- Actions: "Import", "Get Pro", "Load More", "No Templates Found!!"
+- Actions: "Import", "Get Access", "Load More", "No Templates Found!!"
 
 ## Features
 

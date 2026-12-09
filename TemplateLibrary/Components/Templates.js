@@ -170,7 +170,7 @@ const Templates = ({
 										{__('Import')}
 									</> : <>
 										{crownIcon}
-										{__('Get Pro')}
+										{__('Get Access')}
 									</>}
 								</a>
 							</div>

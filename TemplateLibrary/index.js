@@ -30,7 +30,7 @@ import useFavoriteTemplates from './hooks/useFavoriteTemplates';
  * @param {string}		props.ajaxActionImport		- AJAX action for import (default: 'prefix_template_import')
  * @param {string}		props.ajaxActionCounts		- AJAX action for counts (default: 'prefix_template_counts')
  * @param {boolean}		props.sendContent			- Whether the import request carries the template's markup (default: true). Set false when the plugin's PHP only reports the import: it then answers without markup and the copy in the browser is inserted
- * @param {string}		props.pricingUrl			- URL for "Get Pro" button
+ * @param {string}		props.pricingUrl			- URL for "Get Access" button
  * @param {string}		props.importButtonLabel		- Button text for import (default: 'Import')
  * @param {array}		props.types			- Array of tab names to display (default: ['patterns', 'pages'])
  */

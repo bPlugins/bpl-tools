@@ -12,7 +12,7 @@ $bgColor: #f6f8fc;
 $greanColor: #15803d;
 $greanBG: #16a34a;
 $orangeColor: #b45309;
-$orangeBG: #d97706;
+$proColor: #2563eb;
 
 // Prefixes
 .bPlSpinner {
@@ -428,21 +428,7 @@ $orangeBG: #d97706;
 					}
 				}
 
-				&.is-pro.active {
-					border-color: $orangeBG;
-					background: rgba($orangeBG, 0.08);
-					color: $orangeColor;
-
-					.tick {
-						border-color: $orangeBG;
-						background: $orangeBG;
-					}
-
-					.catCount {
-						color: $orangeColor;
-						background: rgba($orangeBG, 0.16);
-					}
-				}
+				// &.is-pro.active: see "Pro colour" at the end
 			}
 		}
 
@@ -919,9 +905,7 @@ $orangeBG: #d97706;
 			font-weight: 700;
 			letter-spacing: 0.02em;
 			color: #fff;
-			background: linear-gradient(135deg, #f59e0b, #d97706);
 			border-radius: 20px;
-			box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4);
 		}
 
 		/* Top-right actions: Preview link + Favorite — revealed on card hover */
@@ -1005,7 +989,7 @@ $orangeBG: #d97706;
 			}
 		}
 
-		/* Bottom bar: title left, Import / Get Pro right */
+		/* Bottom bar: title left, Import / Get Access right */
 		.templateFooter {
 			display: flex;
 			align-items: center;
@@ -1065,10 +1049,7 @@ $orangeBG: #d97706;
 					filter: brightness(1.08);
 				}
 
-				/* Links to the pricing page — orange */
-				&.toPricing {
-					background: $orangeBG;
-				}
+				// &.toPricing (links to the pricing page): see "Pro colour" at the end
 
 				&.disabled {
 					pointer-events: none;
@@ -1260,5 +1241,35 @@ $orangeBG: #d97706;
 				}
 			}
 		}
+	}
+}
+
+// Pro colour: the Pro filter, the Pro badge and the Get Access button.
+// Other bPlugins plugins on the same page can load an older copy of these styles after this one, with
+// the Pro colour in orange. The repeated class makes these selectors one class stronger than that copy's.
+.bPlTemplatesModal.bPlTemplatesModal {
+	.modalBodySidebar .sidebarAccess button.is-pro.active {
+		border-color: $proColor;
+		background: rgba($proColor, 0.08);
+		color: $proColor;
+
+		.tick {
+			border-color: $proColor;
+			background: $proColor;
+		}
+
+		.catCount {
+			color: $proColor;
+			background: rgba($proColor, 0.16);
+		}
+	}
+
+	.template .templateProBadge {
+		background: $proColor;
+		box-shadow: 0 2px 6px rgba($proColor, 0.4);
+	}
+
+	.template .templateFooter .templateImportBtn.toPricing {
+		background: $proColor;
 	}
 }

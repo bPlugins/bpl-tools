@@ -18,6 +18,9 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- Immer 11.2.14 (was 11.1.21).
+- TemplateLibrary: the button on a Pro template reads "Get Access" (was "Get Pro"), and the Pro colour (that button, the Pro filter, the Pro badge style) is blue `#2563eb` (was orange). These rules are one class stronger, so another plugin's older copy of the library styles on the same page no longer turns them orange.
+
 ## 2.1.0 — 2026-12-09
 
 - Free variants of the dashboard, for WordPress.org builds: `Admin/Welcome/Free`, `Admin/Welcome/Overview/Free` and `Admin/Header/Free` take the same props without `isPremium`. They show the Free Plan badge, the "Upgrade to Pro" / "Upgrade Pro" links and the help cards, and have no ProAds panel. A free plugin that imports them ships no plan flag and no Pro ad panel. `Admin/Welcome/Overview/Base` (props `planBadge`, `upgradeLink`) and `Admin/Header/Base` (prop `buttons`) are the same components without a plan. The existing `Welcome`, `Overview` and `Header` work as before; the Pro Plan badge styles moved to `Overview/pro.scss`, which only `Overview/index.js` loads.
