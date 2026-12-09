@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 2.1.1 — 2026-12-09
+
 - Immer 11.2.14 (was 11.1.21).
 - TemplateLibrary: the button on a Pro template reads "Get Access" (was "Get Pro"), and the Pro colour (that button, the Pro filter, the Pro badge style) is blue `#2563eb` (was orange). These rules are one class stronger, so another plugin's older copy of the library styles on the same page no longer turns them orange.
 
