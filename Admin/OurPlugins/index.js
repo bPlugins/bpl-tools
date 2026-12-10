@@ -2,33 +2,21 @@
 	* OurPlugins Component
 	*
 	* @props slug (required): current plugin slug, excluded from the list (String)
-	* @props slugs (optional): DEFAULT_SLUGS - override the default slug list (Array)
+	* @props slugs (optional): only these slugs from the bundled list, see ./data.js (Array)
 	* @props installedPlugins (required): injected by withSelect; locally installed plugins (Array)
+	*
+	* The list, its stats and icons are bundled (./data.js, ./icons), so the page requests nothing
+	* from WordPress.org or any other server.
 	*/
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { withSelect } from '@wordpress/data';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 
-import SafeHTML from '../../Components/SafeHTML/SafeHTML';
-import { sanitizeURL } from '../../utils/common';
 import Button from '../../Components/Button/Button';
+import { PLUGINS } from './data';
 import './style.scss';
-
-const DEFAULT_SLUGS = [
-	'3d-viewer',
-	'html5-video-player',
-	'html5-audio-player',
-	'pdf-poster',
-	'document-emberdder',
-	'advanced-post-block',
-	'advance-custom-html',
-	'b-carousel-block',
-	'b-blocks',
-	'embed-lottie-player',
-	'b-slider'
-];
 
 const formatCount = (num) => {
 	if (num === undefined || num === null) return '0';
@@ -38,19 +26,6 @@ const formatCount = (num) => {
 	if (abs >= 1e3) return (num / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
 	return String(num);
 };
-
-const getDisplayName = (name) => {
-	if (!name) return '';
-	const decoded = name
-		.replace(/&#8211;/g, '–')
-		.replace(/&#8212;/g, '—')
-		.replace(/&ndash;/g, '–')
-		.replace(/&mdash;/g, '—')
-		.replace(/&#45;/g, '-');
-	return decoded.split(/\s*[–\-—]\s*/)[0].trim();
-};
-
-const stripTags = (s) => (s || '').replace(/<[^>]+>/g, '');
 
 const StarRow = ({ rating = 0 }) => {
 	const stars = Math.round(rating / 20);
@@ -79,11 +54,11 @@ const getPluginLink = (slug, status) => 'installed' === status ?
  * Single plugin card.
  *
  * @param {object} props
- * @param {object} props.plugin	- Plugin data from WordPress.org API
+ * @param {object} props.plugin	- One entry of PLUGINS (./data.js)
  * @param {string} props.status	- 'notfound' | 'installed' | 'activated'
  */
 const PluginCard = ({ plugin, status }) => {
-	const { name, slug, icons, short_description, version } = plugin;
+	const { name, slug, icon, description } = plugin;
 
 	const label = (() => {
 		switch (status) {
@@ -97,11 +72,10 @@ const PluginCard = ({ plugin, status }) => {
 
 	return <article className='ourPlugCard'>
 		<div className='ourPlugCardTop'>
-			<img className='ourPlugIcon' src={sanitizeURL(icons?.['1x'] || icons?.['2x'], ['http:', 'https:']) || ''} alt={name} />
+			<img className='ourPlugIcon' src={icon} alt='' />
 
 			<div className='ourPlugCardId'>
-				<SafeHTML as='h3' html={getDisplayName(name)} />
-				{version && <span className='ourPlugVer'>v{version}</span>}
+				<h3>{name}</h3>
 			</div>
 
 			{isDone && <span className='ourPlugActive'>
@@ -112,7 +86,7 @@ const PluginCard = ({ plugin, status }) => {
 			</span>}
 		</div>
 
-		<SafeHTML as='p' className='ourPlugDesc' html={short_description} />
+		<p className='ourPlugDesc'>{description}</p>
 
 		<div className='ourPlugStats'>
 			<span className='ourPlugStat'>
@@ -137,54 +111,27 @@ const PluginCard = ({ plugin, status }) => {
 };
 
 /**
- * Fetches and displays other bPlugins products with search and sort. Each card links to WordPress's own
+ * Displays other bPlugins products (bundled in ./data.js) with search and sort. Each card links to WordPress's own
  * install or Plugins screen.
  *
  * @param {string}		props.slug				- Current plugin slug — excluded from the list
- * @param {string[]}	[props.slugs]			- Override the default slug list
+ * @param {string[]}	[props.slugs]			- Only these slugs from the bundled list
  * @param {Array}		props.installedPlugins	- Injected by withSelect; locally installed plugins
  */
-const OurPlugins = ({ slug, slugs: allSlugs = DEFAULT_SLUGS, installedPlugins }) => {
-	const [plugins, setPlugins] = useState([]);
-	const [isLoading, setIsLoading] = useState(false);
+const OurPlugins = ({ slug, slugs, installedPlugins }) => {
 	const [search, setSearch] = useState('');
 	const [sort, setSort] = useState('popular');
 
-	const slugs = useMemo(() => (allSlugs || []).filter((s) => s !== slug), [allSlugs, slug]);
-
-	useEffect(() => {
-		if (!slugs.length) return;
-		let cancelled = false;
-		setIsLoading(true);
-		fetch('https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[author]=bplugins&request[per_page]=100&request[fields]=title,name,slug,icons,short_description,version,active_installs,rating,ratings,downloaded', {
-			credentials: 'omit',
-			mode: 'cors'
-		})
-			.then((r) => r.json())
-			.then((data) => {
-				if (cancelled) return;
-				setPlugins((data?.plugins || []).filter((p) => slugs.includes(p.slug)));
-			})
-			.catch(() => { if (!cancelled) setPlugins([]); })
-			.finally(() => { if (!cancelled) setIsLoading(false); });
-		return () => { cancelled = true; };
-	}, [JSON.stringify(slugs)]);
+	const plugins = useMemo(() => PLUGINS.filter((p) => p.slug !== slug && (!slugs?.length || slugs.includes(p.slug))), [slug, JSON.stringify(slugs)]);
 
 	const filteredSorted = useMemo(() => {
 		const q = search.trim().toLowerCase();
-		let list = plugins.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.short_description || '').toLowerCase().includes(q));
-		if (sort === 'popular') list.sort((a, b) => (b.active_installs || 0) - (a.active_installs || 0));
+		let list = plugins.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
+		if (sort === 'popular') list.sort((a, b) => (b.activeInstalls || 0) - (a.activeInstalls || 0));
 		if (sort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-		if (sort === 'name') list.sort((a, b) => getDisplayName(a.name).localeCompare(getDisplayName(b.name)));
+		if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
 		return list;
 	}, [plugins, search, sort]);
-
-	if (isLoading) {
-		return <div className='bPlDashboardOurPlugins bPlDashboardOurPluginsLoading'>
-			<div className='ourPlugSpinner' />
-			<p>{__('Fetching plugins from the WordPress directory…')}</p>
-		</div>;
-	}
 
 	return <div className='bPlDashboardOurPlugins'>
 		<header className='ourPlugHero'>

@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- `Admin/OurPlugins` no longer loads anything from WordPress.org. The plugin list, its stats and the icons are bundled (`Admin/OurPlugins/data.js`, `Admin/OurPlugins/icons/`, about 13 KB of WebP icons), so the page makes no request to another server. The cards no longer show a version number. The list has the seven bPlugins plugins open on WordPress.org; `slugs` now picks from that list, and its old default (which also named four closed plugins) is gone.
+
 ## 2.2.0 — 2026-12-10
 
 - New `Admin/Pricing/Base` (`PricingBase`) and `Admin/FeatureCompare/Base` (`FeatureCompareBase`): the same pages for plan data the plugin passes in as `product`. They make no request, so a WordPress.org free build that imports them has no `api.bplugins.com` call, which reviewers flag as phoning home. `Pricing` and `FeatureCompare` work as before: they fetch the data when the page opens and render the Base component.

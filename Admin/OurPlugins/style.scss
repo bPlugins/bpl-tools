@@ -8,30 +8,6 @@
 	flex-direction: column;
 	gap: 24px;
 
-	// ── Loading state ──────────────────────────────────────────────────────────
-	&.bPlDashboardOurPluginsLoading {
-		min-height: 320px;
-		align-items: center;
-		justify-content: center;
-		gap: 16px;
-		color: rgba($contentColor, .7);
-	}
-
-	.ourPlugSpinner {
-		width: 36px;
-		height: 36px;
-		border: 3px solid rgba(var(--bpl-dashboard-primary-color-rgb, $primaryColor), .18);
-		border-top-color: var(--bpl-dashboard-primary-color, $primaryColor);
-		border-radius: 50% !important;
-		animation: ourPlugSpin .9s linear infinite;
-	}
-
-	@keyframes ourPlugSpin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
 	// ── Hero ───────────────────────────────────────────────────────────────────
 	.ourPlugHero {
 		text-align: center;
@@ -264,15 +240,6 @@
 			overflow: hidden;
 			text-overflow: ellipsis;
 		}
-	}
-
-	.ourPlugVer {
-		font-size: 11px;
-		font-weight: 600;
-		color: rgba($contentColor, .7);
-		background: #f1f3f8;
-		padding: 2px 7px;
-		display: inline-block;
 	}
 
 	.ourPlugActive {
