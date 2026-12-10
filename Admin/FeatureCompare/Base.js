@@ -95,7 +95,7 @@ const FeatureCompareBase = ({ plans: planNames = ['free', 'pro'], freemius, hero
 	};
 
 	const ctaBanner = {
-		title: ctaBannerProp?.title ?? __('Ready to unlock everything?'),
+		title: ctaBannerProp?.title ?? __('Want the Pro features?'),
 		description: ctaBannerProp?.description ?? __('Upgrade to Pro and get every feature, future updates, and priority support — backed by a 14 days money-back guarantee.'),
 		ctaLabel: ctaBannerProp?.ctaLabel ?? __('Get Pro now →'),
 	};
@@ -109,7 +109,7 @@ const FeatureCompareBase = ({ plans: planNames = ['free', 'pro'], freemius, hero
 			<p>
 				{heroProp?.description
 					? heroProp.description
-					: <>{__('See exactly what unlocks when you upgrade.')}{' '}{createInterpolateElement(
+					: <>{__('See what Pro adds to the free plugin.')}{' '}{createInterpolateElement(
 						sprintf(
 							/* translators: %d: Number of Pro-only features. */
 							_n('<strong>%d</strong> feature is exclusive to Pro.', '<strong>%d</strong> features are exclusive to Pro.', proOnlyCount),
