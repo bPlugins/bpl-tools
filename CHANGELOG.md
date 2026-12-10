@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 2.3.1 — 2026-12-10
+
 - `Admin/FeatureCompare/Base`: the default CTA title is now "Want the Pro features?" and the default hero line "See what Pro adds to the free plugin." instead of "Ready to unlock everything?" and "See exactly what unlocks when you upgrade.". WordPress.org reviewers read "unlock" in a free plugin's bundle as locked features (guideline 5), and the defaults stay in the bundle even when a plugin passes its own `hero` and `ctaBanner`.
 
 ## 2.3.0 — 2026-12-10
