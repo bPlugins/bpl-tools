@@ -9,6 +9,8 @@ import bCarouselBlockIcon from './icons/b-carousel-block.webp';
 import embedLottiePlayerIcon from './icons/embed-lottie-player.webp';
 import bSliderIcon from './icons/b-slider.webp';
 import advancedPostBlockIcon from './icons/advanced-post-block.webp';
+import html5AudioPlayerIcon from './icons/html5-audio-player.webp';
+import bBlocksIcon from './icons/b-blocks.webp';
 
 /**
  * The bPlugins plugins the Our Plugins page lists, bundled so the page requests nothing from
@@ -16,11 +18,9 @@ import advancedPostBlockIcon from './icons/advanced-post-block.webp';
  * name, short description, rating (0-100) and active installs; icons are 96px WebP copies
  * of each plugin's directory icon.
  *
- * Each card links to WordPress's install screen for its slug. html5-audio-player and b-blocks were
- * closed on WordPress.org on 10 Dec 2026 and are left out: add them back here (with an icon in
- * ./icons) once they are open again. b-slider and advanced-post-block are listed although they were
- * closed then too; WordPress.org had no stats for them, so `rating` and `activeInstalls` are optional
- * and a card hides what is missing.
+ * Each card links to WordPress's install screen for its slug. b-slider, advanced-post-block,
+ * html5-audio-player and b-blocks were closed on WordPress.org for review on 10 Dec 2026, which then
+ * had no stats for them, so `rating` and `activeInstalls` are optional and a card hides what is missing.
  */
 export const PLUGINS = [
 	{
@@ -92,5 +92,17 @@ export const PLUGINS = [
 		name: 'Advanced Post Block',
 		description: __('Advanced Post Block lets you add dynamic post grids, lists, sliders, and tickers. Filter content by category, tag, author, or custom post type.'),
 		icon: advancedPostBlockIcon
+	},
+	{
+		slug: 'html5-audio-player',
+		name: 'HTML5 Audio Player',
+		description: __('Maximize your WordPress site\'s potential with our versatile HTML5 Audio Player plugin. Seamlessly play .mp3, .wav, .ogg, and more audio files.'),
+		icon: html5AudioPlayerIcon
+	},
+	{
+		slug: 'b-blocks',
+		name: 'bBlocks',
+		description: __('bBlocks enhances the Gutenberg editor with over 60 custom blocks for layout, content, and design, turning it into a powerful WordPress page builder.'),
+		icon: bBlocksIcon
 	}
 ];
