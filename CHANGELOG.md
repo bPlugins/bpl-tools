@@ -18,6 +18,9 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- New `Admin/Pricing/Base` (`PricingBase`) and `Admin/FeatureCompare/Base` (`FeatureCompareBase`): the same pages for plan data the plugin passes in as `product`. They make no request, so a WordPress.org free build that imports them has no `api.bplugins.com` call, which reviewers flag as phoning home. `Pricing` and `FeatureCompare` work as before: they fetch the data when the page opens and render the Base component.
+- `Admin/OurPlugins` no longer installs or activates plugins. It called the core `/wp/v2/plugins` REST route, which WordPress.org reviewers flag under "Changing Active Plugins". A card's button now links to WordPress's own screens: **View & Install** opens the plugin's details screen (`plugin-install.php?tab=plugin-information`), where WordPress installs it, and **Activate in Plugins** opens the inactive plugins list. The `installing`, `activating`, `success` and `error` states and the `@wordpress/api-fetch` import are gone.
+
 ## 2.1.1 — 2026-12-09
 
 - Immer 11.2.14 (was 11.1.21).

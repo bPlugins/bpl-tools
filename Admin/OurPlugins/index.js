@@ -8,7 +8,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { withSelect } from '@wordpress/data';
-import apiFetch from '@wordpress/api-fetch';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 
@@ -69,57 +68,32 @@ const StarRow = ({ rating = 0 }) => {
 };
 
 /**
- * Single plugin card with self-contained install/activate state.
+ * WordPress's own screens for a plugin. The card only links to them: WordPress installs and activates
+ * the plugin when the user asks it to there, so this component never installs or activates anything.
+ */
+const getPluginLink = (slug, status) => 'installed' === status ?
+	'plugins.php?plugin_status=inactive' :
+	`plugin-install.php?tab=plugin-information&plugin=${encodeURIComponent(slug)}`;
+
+/**
+ * Single plugin card.
  *
  * @param {object} props
- * @param {object} props.plugin		- Plugin data from WordPress.org API
- * @param {string} [props.path]		- Installed plugin path (e.g. 'slug/slug.php')
- * @param {string} props.initStatus	- 'notfound' | 'installed' | 'activated'
+ * @param {object} props.plugin	- Plugin data from WordPress.org API
+ * @param {string} props.status	- 'notfound' | 'installed' | 'activated'
  */
-const PluginCard = ({ plugin, path, initStatus }) => {
+const PluginCard = ({ plugin, status }) => {
 	const { name, slug, icons, short_description, version } = plugin;
-	const [status, setStatus] = useState(initStatus);
-
-	const handleInstall = async () => {
-		setStatus(status === 'installed' ? 'activating' : 'installing');
-		try {
-			if (status === 'installed' && path) {
-				await apiFetch({
-					path: `/wp/v2/plugins/${path}`,
-					method: 'POST',
-					data: { status: 'active' }
-				});
-				setStatus('success');
-				setTimeout(() => setStatus('activated'), 1000);
-				return;
-			}
-			await apiFetch({
-				path: '/wp/v2/plugins',
-				method: 'POST',
-				data: { slug, status: 'active' }
-			});
-			setStatus('success');
-			setTimeout(() => setStatus('activated'), 1000);
-		} catch {
-			setStatus('error');
-			setTimeout(() => setStatus(status === 'installed' ? 'installed' : 'notfound'), 1400);
-		}
-	};
 
 	const label = (() => {
 		switch (status) {
-			case 'activated':
-			case 'success': return __('Activated');
-			case 'installed': return __('Activate');
-			case 'activating': return __('Activating…');
-			case 'installing': return __('Installing…');
-			case 'error': return __('Failed');
-			default: return __('Install & Activate');
+			case 'activated': return __('Active');
+			case 'installed': return __('Activate in Plugins');
+			default: return __('View & Install');
 		}
 	})();
 
-	const isDone = status === 'activated' || status === 'success';
-	const isBusy = status === 'installing' || status === 'activating';
+	const isDone = status === 'activated';
 
 	return <article className='ourPlugCard'>
 		<div className='ourPlugCardTop'>
@@ -156,19 +130,15 @@ const PluginCard = ({ plugin, path, initStatus }) => {
 			</span>
 		</div>
 
-		<Button
-			className={`ourPlugCta status-${status}`}
-			disabled={isDone || isBusy}
-			onClick={handleInstall}
-		>
-			{isBusy && <span className='ourPlugCtaSpinner' />}
-			{label}
-		</Button>
+		{isDone ?
+			<Button className={`ourPlugCta status-${status}`} disabled={true}>{label}</Button> :
+			<Button className={`ourPlugCta status-${status}`} href={getPluginLink(slug, status)}>{label}</Button>}
 	</article>;
 };
 
 /**
- * Fetches and displays other bPlugins products with search, sort, and one-click install/activate.
+ * Fetches and displays other bPlugins products with search and sort. Each card links to WordPress's own
+ * install or Plugins screen.
  *
  * @param {string}		props.slug				- Current plugin slug — excluded from the list
  * @param {string[]}	[props.slugs]			- Override the default slug list
@@ -220,7 +190,7 @@ const OurPlugins = ({ slug, slugs: allSlugs = DEFAULT_SLUGS, installedPlugins })
 		<header className='ourPlugHero'>
 			<span className='ourPlugEyebrow'>{__('Made by bPlugins')}</span>
 			<h1>{__('Discover more plugins from our team')}</h1>
-			<p>{__('Hand-crafted WordPress plugins built with the same care and quality. Install any of them with a single click.')}</p>
+			<p>{__("Hand-crafted WordPress plugins built with the same care and quality. Each one opens on WordPress's own install screen.")}</p>
 		</header>
 
 		<div className='ourPlugToolbar'>
@@ -290,8 +260,8 @@ const OurPlugins = ({ slug, slugs: allSlugs = DEFAULT_SLUGS, installedPlugins })
 				{filteredSorted.map((plugin) => {
 					const installed = installedPlugins?.find((i) => i?.plugin?.includes(plugin.slug)) ?? null;
 					const activated = installed ? installed.status === 'active' : false;
-					const initStatus = activated ? 'activated' : (installed ? 'installed' : 'notfound');
-					return <PluginCard key={plugin.slug} plugin={plugin} path={installed?.plugin} initStatus={initStatus} />;
+					const status = activated ? 'activated' : (installed ? 'installed' : 'notfound');
+					return <PluginCard key={plugin.slug} plugin={plugin} status={status} />;
 				})}
 			</div>
 		}

@@ -1,6 +1,6 @@
 # OurPlugins
 
-Displays a grid of other bPlugins products with install/activate functionality. Fetches plugin data from the WordPress.org API and checks locally installed plugins via the WP core data store.
+Displays a grid of other bPlugins products. Each card links to WordPress's own screens to install or activate the plugin; the component itself never installs or activates anything (WordPress.org guideline: a plugin must not change which plugins are active). Fetches plugin data from the WordPress.org API and checks locally installed plugins via the WP core data store.
 
 ## Import
 
@@ -32,20 +32,12 @@ When `slugs` is not provided, the component shows (excluding the current plugin)
 
 `3d-viewer`, `html5-video-player`, `html5-audio-player`, `pdf-poster`, `document-emberdder`, `advanced-post-block`, `advance-custom-html`, `b-carousel-block`, `b-blocks`, `embed-lottie-player`, `b-slider`
 
-## Install/Activate states
+## Card button
 
-Each plugin card tracks one of these statuses:
+| Status | Button | Opens |
+|---|---|---|
+| `notfound` | View & Install | `plugin-install.php?tab=plugin-information&plugin={slug}`, WordPress's plugin details screen with its own Install Now button |
+| `installed` | Activate in Plugins | `plugins.php?plugin_status=inactive`, where the user activates it |
+| `activated` | Active (no link) | — |
 
-| Status | Button label |
-|---|---|
-| `notfound` | Install & Activate |
-| `installing` | Installing... |
-| `installed` | Activate |
-| `activating` | Activating... |
-| `activated` | Activated |
-| `success` | Activated |
-| `error` | Failed to Install |
-
-## PHP Requirement
-
-The install/activate actions use `wp/v2/plugins` REST endpoints, which require the `install_plugins` and `activate_plugins` capabilities. Admins have these by default.
+The links are relative, so they resolve inside `wp-admin/` from any dashboard page. WordPress checks the user's `install_plugins` and `activate_plugins` capabilities on those screens.
