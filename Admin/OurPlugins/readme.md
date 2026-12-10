@@ -28,7 +28,7 @@ Pass `displayOurPlugins: true` in `dashboardInfo` to show the "Our Plugins" butt
 
 ## The bundled list
 
-`data.js` holds the plugins that are open on WordPress.org (copied from the Plugin Directory on 10 Dec 2026): `3d-viewer`, `html5-video-player`, `pdf-poster`, `document-emberdder`, `advance-custom-html`, `b-carousel-block`, `embed-lottie-player`, `b-slider`. The current plugin is left out. `html5-audio-player`, `advanced-post-block` and `b-blocks` were closed then; add them back (with a 96px WebP icon in `icons/`) once they reopen, since each card links to WordPress's install screen for its slug. `b-slider` is listed although it was closed too; `rating` and `activeInstalls` are optional, and a card hides the ones it doesn't have.
+`data.js` holds the plugins that are open on WordPress.org (copied from the Plugin Directory on 10 Dec 2026): `3d-viewer`, `html5-video-player`, `pdf-poster`, `document-emberdder`, `advance-custom-html`, `b-carousel-block`, `embed-lottie-player`, `b-slider`, `advanced-post-block`. The current plugin is left out. `html5-audio-player` and `b-blocks` were closed then; add them back (with a 96px WebP icon in `icons/`) once they reopen, since each card links to WordPress's install screen for its slug. `b-slider` and `advanced-post-block` are listed although they were closed too; `rating` and `activeInstalls` are optional, and a card hides the ones it doesn't have.
 
 To refresh the stats, copy `rating` and `active_installs` from `https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[author]=bplugins` into `data.js`.
 

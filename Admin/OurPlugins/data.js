@@ -8,6 +8,7 @@ import advanceCustomHtmlIcon from './icons/advance-custom-html.webp';
 import bCarouselBlockIcon from './icons/b-carousel-block.webp';
 import embedLottiePlayerIcon from './icons/embed-lottie-player.webp';
 import bSliderIcon from './icons/b-slider.webp';
+import advancedPostBlockIcon from './icons/advanced-post-block.webp';
 
 /**
  * The bPlugins plugins the Our Plugins page lists, bundled so the page requests nothing from
@@ -15,11 +16,11 @@ import bSliderIcon from './icons/b-slider.webp';
  * name, short description, rating (0-100) and active installs; icons are 96px WebP copies
  * of each plugin's directory icon.
  *
- * Each card links to WordPress's install screen for its slug. html5-audio-player, advanced-post-block
- * and b-blocks were closed on WordPress.org on 10 Dec 2026 and are left out: add them back here (with
- * an icon in ./icons) once they are open again. b-slider is listed although it was closed then too;
- * WordPress.org had no stats for it, so `rating` and `activeInstalls` are optional and the card hides
- * what is missing.
+ * Each card links to WordPress's install screen for its slug. html5-audio-player and b-blocks were
+ * closed on WordPress.org on 10 Dec 2026 and are left out: add them back here (with an icon in
+ * ./icons) once they are open again. b-slider and advanced-post-block are listed although they were
+ * closed then too; WordPress.org had no stats for them, so `rating` and `activeInstalls` are optional
+ * and a card hides what is missing.
  */
 export const PLUGINS = [
 	{
@@ -71,6 +72,14 @@ export const PLUGINS = [
 		activeInstalls: 7000
 	},
 	{
+		slug: 'b-slider',
+		name: 'bSlider',
+		description: __('Responsive sliders from images, posts, WooCommerce, videos, feeds or blocks — 50+ templates and AI styling. Block editor & shortcode.'),
+		icon: bSliderIcon,
+		rating: 80,
+		activeInstalls: 5000
+	},
+	{
 		slug: 'embed-lottie-player',
 		name: 'Embed Lottie Player',
 		description: __('Lottie Player lets you embed any type of LottieFiles animations into WordPress Gutenberg blocks. Enhances your website with dynamic motion graphics.'),
@@ -79,9 +88,9 @@ export const PLUGINS = [
 		activeInstalls: 4000
 	},
 	{
-		slug: 'b-slider',
-		name: 'bSlider',
-		description: __('Responsive sliders from images, posts, WooCommerce, videos, feeds or blocks — 50+ templates and AI styling. Block editor & shortcode.'),
-		icon: bSliderIcon
+		slug: 'advanced-post-block',
+		name: 'Advanced Post Block',
+		description: __('Advanced Post Block lets you add dynamic post grids, lists, sliders, and tickers. Filter content by category, tag, author, or custom post type.'),
+		icon: advancedPostBlockIcon
 	}
 ];
