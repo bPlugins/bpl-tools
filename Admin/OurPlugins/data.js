@@ -7,6 +7,7 @@ import documentEmberdderIcon from './icons/document-emberdder.webp';
 import advanceCustomHtmlIcon from './icons/advance-custom-html.webp';
 import bCarouselBlockIcon from './icons/b-carousel-block.webp';
 import embedLottiePlayerIcon from './icons/embed-lottie-player.webp';
+import bSliderIcon from './icons/b-slider.webp';
 
 /**
  * The bPlugins plugins the Our Plugins page lists, bundled so the page requests nothing from
@@ -14,9 +15,11 @@ import embedLottiePlayerIcon from './icons/embed-lottie-player.webp';
  * name, short description, rating (0-100) and active installs; icons are 96px WebP copies
  * of each plugin's directory icon.
  *
- * Only plugins open on WordPress.org are listed, because each card links to WordPress's install
- * screen for its slug. html5-audio-player, advanced-post-block, b-blocks and b-slider were closed on
- * 10 Dec 2026: add them back here (with an icon in ./icons) once they are open again.
+ * Each card links to WordPress's install screen for its slug. html5-audio-player, advanced-post-block
+ * and b-blocks were closed on WordPress.org on 10 Dec 2026 and are left out: add them back here (with
+ * an icon in ./icons) once they are open again. b-slider is listed although it was closed then too;
+ * WordPress.org had no stats for it, so `rating` and `activeInstalls` are optional and the card hides
+ * what is missing.
  */
 export const PLUGINS = [
 	{
@@ -74,5 +77,11 @@ export const PLUGINS = [
 		icon: embedLottiePlayerIcon,
 		rating: 100,
 		activeInstalls: 4000
+	},
+	{
+		slug: 'b-slider',
+		name: 'bSlider',
+		description: __('Responsive sliders from images, posts, WooCommerce, videos, feeds or blocks — 50+ templates and AI styling. Block editor & shortcode.'),
+		icon: bSliderIcon
 	}
 ];

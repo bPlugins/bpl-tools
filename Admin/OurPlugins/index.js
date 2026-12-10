@@ -76,7 +76,7 @@ const PluginCard = ({ plugin, status }) => {
 
 			<div className='ourPlugCardId'>
 				<h3>{name}</h3>
-				<span className='ourPlugInstalls'>
+				{undefined !== plugin.activeInstalls && <span className='ourPlugInstalls'>
 					<svg viewBox='0 0 24 24' width={13} height={13} fill='none' stroke='currentColor' strokeWidth={2} strokeLinecap='round' strokeLinejoin='round'>
 						<path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2' />
 						<circle cx='9' cy='7' r='4' />
@@ -88,7 +88,7 @@ const PluginCard = ({ plugin, status }) => {
 						__('%s+ active installs'),
 						formatCount(plugin.activeInstalls)
 					)}
-				</span>
+				</span>}
 			</div>
 
 			{isDone && <span className='ourPlugActive'>
@@ -101,12 +101,12 @@ const PluginCard = ({ plugin, status }) => {
 
 		<p className='ourPlugDesc'>{description}</p>
 
-		<div className='ourPlugStats'>
+		{undefined !== plugin.rating && <div className='ourPlugStats'>
 			<span className='ourPlugStat'>
 				<StarRow rating={plugin.rating} />
 				<strong>{((plugin.rating || 0) / 20).toFixed(1)}</strong>
 			</span>
-		</div>
+		</div>}
 
 		{isDone ?
 			<Button className={`ourPlugCta status-${status}`} disabled={true}>{label}</Button> :
