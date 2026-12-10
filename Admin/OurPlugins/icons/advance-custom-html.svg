@@ -1,0 +1,25 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 492 492'>
+	<defs>
+		<linearGradient id='P' gradientUnits='userSpaceOnUse' />
+
+		<linearGradient id='htmlIconGradient' x2='1' href='#P' gradientTransform='matrix(408.717,0,0,408.717,47.226,254.279)'>
+			<stop stop-color='#fa7da2' />
+			<stop offset='1' stop-color='#f75c8b' />
+		</linearGradient>
+
+		<linearGradient id='htmlIconAngelGradient' x2='1' href='#P' gradientTransform='matrix(-83.802,-78.396,26.734,-28.578,393.624,287.81)'>
+			<stop stop-color='#fff' />
+			<stop offset='.22' stop-color='#f3f3f3' />
+			<stop offset='.66' stop-color='#e3e3e3' />
+			<stop offset='.99' stop-color='#ddd' />
+			<stop offset='1' stop-color='#ddd' />
+		</linearGradient>
+	</defs>
+
+	<path fill='url(#htmlIconGradient)' d='m169 0h154c93.3 0 169 75.7 169 169v154c0 93.3-75.7 169-169 169h-154c-93.3 0-169-75.7-169-169v-154c0-93.3 75.7-169 169-169z' />
+	<path fill='#e2e2e2' d='m97.9 190c-7.7 7.7-7.7 20.2 0 28l35.5 35.3 24.4 24.6c7.8 7.7 20.3 7.7 28 0 7.8-7.8 7.8-20.3 0-28l-59.9-59.9c-3.8-3.9-8.9-5.8-14-5.8-5 0-10.1 2-14 5.8' />
+	<path fill='#fff' d='m185.8 130c-7.7-7.7-20.3-7.7-28 0l-59.9 59.9c-7.6 7.6-8.1 19.4-0.8 27.1l0.3 0.4 0.4 0.3c0 0 0 0.1 0.1 0.1 0 0 0 0.1 0.1 0.2l35.4 35.3c-19.1-19.1 6.5-49.4 6.5-49.4l45.9-46c7.8-7.7 7.8-20.2 0-28' />
+	<path fill='url(#htmlIconAngelGradient)' d='m311.4 203.9c-7.7 7.7-7.7 20.3 0 28l59.9 59.9c7.7 7.7 20.3 7.7 28 0 7.7-7.7 7.7-20.3 0-28l-35.5-35.4-24.5-24.5c-3.8-3.8-8.9-5.8-14-5.8-5 0-10.1 2-14 5.8' />
+	<path fill='#fff' d='m311.4 351.8c7.7 7.7 20.3 7.7 28 0l59.9-59.9c7.6-7.6 8.1-19.4 0.8-27.2l-0.3-0.3-0.4-0.4c0 0 0 0-0.2-0.1 0 0 0 0-0.1-0.1l-35.3-35.3c19 19-6.6 49.4-6.6 49.4l-45.9 45.9c-7.7 7.7-7.7 20.3 0 28' />
+	<path fill='#fff' d='m230.4 362.2c-3.6 11.4-15.7 17.8-27.1 14.2-11.5-3.5-17.8-15.7-14.3-27.2l70.2-220.5c3.5-11.4 15.7-17.7 27.2-14.2 11.4 3.6 17.7 15.8 14.2 27.2l-70.1 220.5z' />
+</svg>

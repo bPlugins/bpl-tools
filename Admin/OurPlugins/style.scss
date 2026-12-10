@@ -353,6 +353,7 @@
 			border: 1.5px solid rgba(var(--bpl-dashboard-primary-color-rgb, $primaryColor), .4) !important;
 
 			&:hover:not(:disabled) {
+				color: $primaryColor !important;
 				background: rgba(var(--bpl-dashboard-primary-color-rgb, $primaryColor), .08) !important;
 				border-color: $primaryColor !important;
 				box-shadow: none;

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Carousel Block icon — a carousel viewport conveying image slides with navigation arrows and pagination dots">
+  <title>Carousel Block — slider viewport</title>
+  <defs>
+    <linearGradient id="bcbaTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a76ff"/>
+      <stop offset="1" stop-color="#0a3d8f"/>
+    </linearGradient>
+    <linearGradient id="bcbaCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eaf1fc"/>
+    </linearGradient>
+    <linearGradient id="bcbaSun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc06a"/>
+      <stop offset="1" stop-color="#ff7a00"/>
+    </linearGradient>
+    <radialGradient id="bcbaGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff7a00" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ff7a00" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="bcbaClip"><rect x="0" y="0" width="256" height="256" rx="56"/></clipPath>
+    <clipPath id="bcbaWin"><rect x="0" y="0" width="150" height="120" rx="16"/></clipPath>
+    <style>
+      :root { --bcba: 3.6s; }
+      .bcba-belt { animation: bcbaBelt var(--bcba) cubic-bezier(.7,0,.3,1) infinite; }
+      @keyframes bcbaBelt {
+        0%,22%   { transform: translateX(0); }
+        33%,55%  { transform: translateX(-150px); }
+        66%,88%  { transform: translateX(-300px); }
+        100%     { transform: translateX(-450px); }
+      }
+      .bcba-d0 { animation: bcbaD0 var(--bcba) steps(1,end) infinite; }
+      .bcba-d1 { animation: bcbaD1 var(--bcba) steps(1,end) infinite; }
+      .bcba-d2 { animation: bcbaD2 var(--bcba) steps(1,end) infinite; }
+      @keyframes bcbaD0 { 0%,28% { fill:#ff7a00; } 29%,90% { fill:rgba(255,255,255,.4); } 91%,100% { fill:#ff7a00; } }
+      @keyframes bcbaD1 { 0%,32% { fill:rgba(255,255,255,.4); } 33%,61% { fill:#ff7a00; } 62%,100% { fill:rgba(255,255,255,.4); } }
+      @keyframes bcbaD2 { 0%,65% { fill:rgba(255,255,255,.4); } 66%,90% { fill:#ff7a00; } 91%,100% { fill:rgba(255,255,255,.4); } }
+      .bcba-arL { animation: bcbaArL var(--bcba) ease-in-out infinite; }
+      .bcba-arR { animation: bcbaArR var(--bcba) ease-in-out infinite; }
+      @keyframes bcbaArL { 0%,20% { transform: translateX(0); opacity:.9; } 30% { transform: translateX(-3px); opacity:1; } 40%,100% { transform: translateX(0); opacity:.9; } }
+      @keyframes bcbaArR { 0%,20% { transform: translateX(0); opacity:.9; } 30% { transform: translateX(3px); opacity:1; } 40%,100% { transform: translateX(0); opacity:.9; } }
+      @media (prefers-reduced-motion: reduce) {
+        .bcba-belt,.bcba-d0,.bcba-d1,.bcba-d2,.bcba-arL,.bcba-arR { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#bcbaTile)"/>
+  <g clip-path="url(#bcbaClip)">
+    <circle cx="40" cy="36" r="76" fill="#ffffff" opacity="0.08"/>
+    <circle cx="210" cy="222" r="120" fill="url(#bcbaGlow)"/>
+
+    <!-- carousel viewport -->
+    <g transform="translate(53,58)">
+      <rect x="-5" y="-5" width="160" height="130" rx="20" fill="#082f6e" opacity="0.35"/>
+      <rect x="0" y="0" width="150" height="120" rx="16" fill="url(#bcbaCard)"/>
+      <g clip-path="url(#bcbaWin)">
+        <g class="bcba-belt">
+          <!-- slide 0: landscape -->
+          <g>
+            <rect x="0" y="0" width="150" height="120" fill="#eaf1fc"/>
+            <circle cx="42" cy="40" r="16" fill="url(#bcbaSun)"/>
+            <path d="M0 120 L40 60 L70 92 L96 66 L128 108 L150 88 L150 120 Z" fill="#146ef5"/>
+            <path d="M96 66 L128 108 L96 120 L60 120 Z" fill="#0a3d8f" opacity="0.55"/>
+          </g>
+          <!-- slide 1: gallery -->
+          <g transform="translate(150,0)">
+            <rect x="0" y="0" width="150" height="120" fill="#f2f6fd"/>
+            <rect x="18" y="30" width="34" height="60" rx="7" fill="#146ef5"/>
+            <rect x="58" y="24" width="34" height="72" rx="7" fill="url(#bcbaSun)"/>
+            <rect x="98" y="30" width="34" height="60" rx="7" fill="#146ef5" opacity="0.8"/>
+          </g>
+          <!-- slide 2: content -->
+          <g transform="translate(300,0)">
+            <rect x="0" y="0" width="150" height="120" fill="#eef4fd"/>
+            <circle cx="36" cy="44" r="19" fill="url(#bcbaSun)"/>
+            <rect x="64" y="30" width="62" height="9" rx="4.5" fill="#146ef5"/>
+            <rect x="64" y="47" width="72" height="9" rx="4.5" fill="#146ef5" opacity="0.55"/>
+            <rect x="18" y="82" width="114" height="9" rx="4.5" fill="#0a3d8f" opacity="0.35"/>
+          </g>
+          <!-- dup slide 0 for seamless loop -->
+          <g transform="translate(450,0)">
+            <rect x="0" y="0" width="150" height="120" fill="#eaf1fc"/>
+            <circle cx="42" cy="40" r="16" fill="url(#bcbaSun)"/>
+            <path d="M0 120 L40 60 L70 92 L96 66 L128 108 L150 88 L150 120 Z" fill="#146ef5"/>
+            <path d="M96 66 L128 108 L96 120 L60 120 Z" fill="#0a3d8f" opacity="0.55"/>
+          </g>
+        </g>
+      </g>
+      <rect x="0" y="0" width="150" height="120" rx="16" fill="none" stroke="#0a3d8f" stroke-opacity="0.1" stroke-width="2"/>
+    </g>
+
+    <!-- nav arrows -->
+    <g class="bcba-arL" style="transform-box:fill-box;transform-origin:center;">
+      <circle cx="34" cy="118" r="17" fill="#ffffff" opacity="0.16"/>
+      <path d="M40 108 L28 118 L40 128 Z" fill="#ffffff"/>
+    </g>
+    <g class="bcba-arR" style="transform-box:fill-box;transform-origin:center;">
+      <circle cx="222" cy="118" r="17" fill="#ffffff" opacity="0.16"/>
+      <path d="M216 108 L228 118 L216 128 Z" fill="#ffffff"/>
+    </g>
+
+    <!-- pagination dots -->
+    <circle class="bcba-d0" cx="108" cy="212" r="8" fill="#ff7a00"/>
+    <circle class="bcba-d1" cx="128" cy="212" r="8" fill="rgba(255,255,255,.4)"/>
+    <circle class="bcba-d2" cx="148" cy="212" r="8" fill="rgba(255,255,255,.4)"/>
+  </g>
+</svg>

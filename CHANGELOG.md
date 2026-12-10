@@ -18,7 +18,7 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
-- `Admin/OurPlugins` no longer loads anything from WordPress.org. The plugin list, its stats and the icons are bundled (`Admin/OurPlugins/data.js`, `Admin/OurPlugins/icons/`, about 13 KB of WebP icons), so the page makes no request to another server. Each card shows its active installs under the name, where the version number was, and no longer shows downloads or a version. The list has the seven bPlugins plugins open on WordPress.org plus `b-slider`, `advanced-post-block`, `html5-audio-player` and `b-blocks` (closed for review, listed without stats: `rating` and `activeInstalls` are optional and a card hides what it lacks); `slugs` now picks from that list instead of the old default slug list.
+- `Admin/OurPlugins` no longer loads anything from WordPress.org. The plugin list, its stats and the icons are bundled (`Admin/OurPlugins/data.js`, and SVG icons in `Admin/OurPlugins/icons/` that the build inlines), so the page makes no request to another server. Each card shows its active installs under the name, where the version number was, and no longer shows downloads or a version. The list has the seven bPlugins plugins open on WordPress.org plus `b-slider`, `advanced-post-block`, `html5-audio-player` and `b-blocks` (closed for review, listed without stats: `rating` and `activeInstalls` are optional and a card hides what it lacks); `slugs` now picks from that list instead of the old default slug list.
 
 ## 2.2.0 — 2026-12-10
 

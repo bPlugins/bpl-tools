@@ -1,21 +1,21 @@
 import { __ } from '@wordpress/i18n';
 
-import icon3DViewer from './icons/3d-viewer.webp';
-import html5VideoPlayerIcon from './icons/html5-video-player.webp';
-import pdfPosterIcon from './icons/pdf-poster.webp';
-import documentEmberdderIcon from './icons/document-emberdder.webp';
-import advanceCustomHtmlIcon from './icons/advance-custom-html.webp';
-import bCarouselBlockIcon from './icons/b-carousel-block.webp';
-import embedLottiePlayerIcon from './icons/embed-lottie-player.webp';
-import bSliderIcon from './icons/b-slider.webp';
-import advancedPostBlockIcon from './icons/advanced-post-block.webp';
-import html5AudioPlayerIcon from './icons/html5-audio-player.webp';
-import bBlocksIcon from './icons/b-blocks.webp';
+import icon3DViewer from './icons/3d-viewer.svg';
+import html5VideoPlayerIcon from './icons/html5-video-player.svg';
+import pdfPosterIcon from './icons/pdf-poster.svg';
+import documentEmberdderIcon from './icons/document-emberdder.svg';
+import advanceCustomHtmlIcon from './icons/advance-custom-html.svg';
+import bCarouselBlockIcon from './icons/b-carousel-block.svg';
+import embedLottiePlayerIcon from './icons/embed-lottie-player.svg';
+import bSliderIcon from './icons/b-slider.svg';
+import advancedPostBlockIcon from './icons/advanced-post-block.svg';
+import html5AudioPlayerIcon from './icons/html5-audio-player.svg';
+import bBlocksIcon from './icons/b-blocks.svg';
 
 /**
  * The bPlugins plugins the Our Plugins page lists, bundled so the page requests nothing from
  * WordPress.org or anywhere else. Copied from the WordPress.org Plugin Directory on 10 Dec 2026:
- * name, short description, rating (0-100) and active installs; icons are 96px WebP copies
+ * name, short description, rating (0-100) and active installs; icons are SVG copies
  * of each plugin's directory icon.
  *
  * Each card links to WordPress's install screen for its slug. b-slider, advanced-post-block,
@@ -48,12 +48,20 @@ export const PLUGINS = [
 		activeInstalls: 20000
 	},
 	{
-		slug: 'document-emberdder',
-		name: 'Document Embedder',
-		description: __('Embed PDF, Word, Excel & PowerPoint in WordPress. PDF viewer, 3D flipbook and document library with Gutenberg block & Elementor widget.'),
-		icon: documentEmberdderIcon,
-		rating: 98,
-		activeInstalls: 9000
+		slug: 'advanced-post-block',
+		name: 'Advanced Post Block',
+		description: __('Advanced Post Block lets you add dynamic post grids, lists, sliders, and tickers. Filter content by category, tag, author, or custom post type.'),
+		icon: advancedPostBlockIcon,
+		rating: 84,
+		activeInstalls: 10000
+	},
+	{
+		slug: 'html5-audio-player',
+		name: 'HTML5 Audio Player',
+		description: __('Maximize your WordPress site\'s potential with our versatile HTML5 Audio Player plugin. Seamlessly play .mp3, .wav, .ogg, and more audio files.'),
+		icon: html5AudioPlayerIcon,
+		rating: 92,
+		activeInstalls: 10000
 	},
 	{
 		slug: 'advance-custom-html',
@@ -62,6 +70,14 @@ export const PLUGINS = [
 		icon: advanceCustomHtmlIcon,
 		rating: 50,
 		activeInstalls: 10000
+	},
+	{
+		slug: 'document-emberdder',
+		name: 'Document Embedder',
+		description: __('Embed PDF, Word, Excel & PowerPoint in WordPress. PDF viewer, 3D flipbook and document library with Gutenberg block & Elementor widget.'),
+		icon: documentEmberdderIcon,
+		rating: 98,
+		activeInstalls: 9000
 	},
 	{
 		slug: 'b-carousel-block',
@@ -88,21 +104,11 @@ export const PLUGINS = [
 		activeInstalls: 4000
 	},
 	{
-		slug: 'advanced-post-block',
-		name: 'Advanced Post Block',
-		description: __('Advanced Post Block lets you add dynamic post grids, lists, sliders, and tickers. Filter content by category, tag, author, or custom post type.'),
-		icon: advancedPostBlockIcon
-	},
-	{
-		slug: 'html5-audio-player',
-		name: 'HTML5 Audio Player',
-		description: __('Maximize your WordPress site\'s potential with our versatile HTML5 Audio Player plugin. Seamlessly play .mp3, .wav, .ogg, and more audio files.'),
-		icon: html5AudioPlayerIcon
-	},
-	{
 		slug: 'b-blocks',
 		name: 'bBlocks',
 		description: __('bBlocks enhances the Gutenberg editor with over 60 custom blocks for layout, content, and design, turning it into a powerful WordPress page builder.'),
-		icon: bBlocksIcon
+		icon: bBlocksIcon,
+		rating: 100,
+		activeInstalls: 800
 	}
 ];
