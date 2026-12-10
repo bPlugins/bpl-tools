@@ -240,6 +240,20 @@
 			overflow: hidden;
 			text-overflow: ellipsis;
 		}
+
+		.ourPlugInstalls {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			font-size: 12px;
+			font-weight: 500;
+			color: rgba($contentColor, .75);
+			white-space: nowrap;
+
+			svg {
+				flex-shrink: 0;
+			}
+		}
 	}
 
 	.ourPlugActive {
