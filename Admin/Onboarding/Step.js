@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 
 import Video, { resolveVideo } from './Video';
 import Field from './fields';
-import { checkIcon, lockIcon, chevronLeftIcon, chevronRightIcon, externalIcon } from '../utils/icons';
+import { checkIcon, chevronLeftIcon, chevronRightIcon, externalIcon } from '../utils/icons';
 
 /**
  * One wizard screen: heading, optional video, bullets, fields, tips, footer.
@@ -60,15 +60,15 @@ const Step = (props) => {
 			</ul>}
 
 			{features.length > 0 && <ul className='stepFeatures'>
-				{features.map((feature, i) => <li key={i} className={`featureRow ${feature.locked ? 'locked' : ''}`}>
+				{features.map((feature, i) => <li key={i} className={`featureRow ${feature.muted ? 'isMuted' : ''}`}>
 					<span className='featureIcon' aria-hidden='true'>
-						{feature.locked ? lockIcon : checkIcon}
+						{feature.icon || checkIcon}
 					</span>
 
 					<div className='featureBody'>
 						<h4 className='featureTitle'>
 							<span dangerouslySetInnerHTML={{ __html: feature.title }} />
-							{feature.badge && <span className={`featureBadge ${feature.locked ? 'isPro' : 'isIncluded'}`}>
+							{feature.badge && <span className={`featureBadge ${feature.muted ? 'isFilled' : 'isIncluded'}`}>
 								{feature.badge}
 							</span>}
 						</h4>

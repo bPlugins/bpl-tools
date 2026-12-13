@@ -90,12 +90,12 @@ Both are omitted by default, so nothing extra is sent unless you ask for it.
 
 ### Feature tour (`features`)
 
-A "here's what you get" screen. Rows marked `locked` get a padlock instead of a tick and a filled badge, which pairs naturally with `secondaryAction` as the upgrade route.
+A "here's what you get" screen. Each row shows a tick, or its own `icon`. A row marked `muted` gets a grey icon and a filled badge. The component has no idea of plans or locks, so a WordPress.org build that never passes them ships no lock UI; a Pro build can pass `muted: true` with a padlock `icon` (`lockIcon` from `Admin/utils/icons`) and pair it with `secondaryAction` as the upgrade route.
 
 ```js
 features: [
     { title: 'YouTube & Vimeo', badge: 'Included', description: 'Embed from any major source.' },
-    { title: 'Video Chapters',  badge: 'Pro', locked: true, description: 'Clickable timestamp markers.' }
+    { title: 'Video Chapters',  badge: 'Pro', muted: true, icon: lockIcon, description: 'Clickable timestamp markers.' } // Pro build only
 ]
 ```
 

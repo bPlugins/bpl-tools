@@ -465,7 +465,7 @@ $onbMuted: #667085;
 		}
 	}
 
-	.featureRow.locked .featureIcon {
+	.featureRow.isMuted .featureIcon {
 		background: #f2f4f7;
 		color: $onbMuted;
 	}
@@ -500,7 +500,7 @@ $onbMuted: #667085;
 			color: var(--onb-primary);
 		}
 
-		&.isPro {
+		&.isFilled {
 			background: var(--onb-primary);
 			color: #fff;
 		}
