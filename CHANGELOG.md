@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- `TemplateLibrary`: `consent` takes `tracking` (default `true`). `tracking: false` hides the "Templates you import or favorite" row of the Connect screen, for a plugin that never reports imports or favorites (b-blocks 2.2.0 passes it). Existing plugins are unchanged.
+
 ## 3.0.0 — 2026-12-13
 
 - **Breaking:** `Admin/Onboarding` feature rows no longer take `locked`. A row now takes `icon` (default: tick) and `muted` (grey icon and a filled badge; classes `isMuted` / `isFilled` instead of `locked` / `isPro`). The component no longer bundles a padlock, so a WordPress.org build that never passes one ships no lock UI (guideline 5). Pro builds pass `muted: true, icon: lockIcon` (from `Admin/utils/icons`) for the rows they used to mark `locked`.

@@ -4,7 +4,8 @@
 	* Nothing is requested from the server while this is on screen: every fetch in the library waits
 	* for the connection (see `consent` in ../index.js). The icons are inline SVG for the same reason.
 	*
-	* @props consent (required): { host, canGrant, termsUrl, privacyUrl } (Object)
+	* @props consent (required): { host, canGrant, termsUrl, privacyUrl, tracking } (Object). `tracking` (default true):
+	*   false hides the "Templates you import or favorite" row, for a plugin that never reports imports or favorites
 	* @props onConsent (required): Connects (true) or disconnects (false) (Function)
 	* @props consentBusy (optional): Whether the choice is being saved (Boolean)
 	* @props consentError (optional): Message when saving failed (String)
@@ -26,15 +27,15 @@ const shieldIcon = <svg {...svgProps}><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 
 const lockIcon = <svg {...svgProps}><rect x='4' y='11' width='16' height='10' rx='2' /><path d='M8 11V7a4 4 0 0 1 8 0v4' /></svg>;
 
 const Consent = ({ consent, onConsent, consentBusy, consentError }) => {
-	const { host = 'templates.bplugins.com', canGrant, termsUrl, privacyUrl } = consent;
+	const { host = 'templates.bplugins.com', canGrant, termsUrl, privacyUrl, tracking = true } = consent;
 
 	const sent = [
 		{ icon: plugIcon, label: __('Plugin name and version') },
 		{ icon: layersIcon, label: __('Template type, category and results page') },
 		{ icon: searchIcon, label: __('Your search keywords') },
-		{ icon: heartIcon, label: __('Templates you import or favorite'), tag: __('Only with usage tracking') },
+		tracking && { icon: heartIcon, label: __('Templates you import or favorite'), tag: __('Only with usage tracking') },
 		{ icon: imageIcon, label: __('Thumbnails, loaded in your browser'), note: __('The server sees your IP address, as any website does.') }
-	];
+	].filter(Boolean);
 
 	return <div className='modalBodyCanvas'>
 		<div className='templatesConsent'>

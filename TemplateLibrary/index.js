@@ -23,7 +23,7 @@ import useFavoriteTemplates from './hooks/useFavoriteTemplates';
  * @param {string}		props.modalTitle			- Modal header title (e.g. "Templates Library")
  * @param {string}		props.nonce					- WordPress nonce for AJAX
  * @param {Function}		props.canImport				- (template) => boolean: whether the template can be imported. Default: the plugin's PHP sent its content (original_content). Otherwise its button links to pricingUrl
- * @param {object}		props.consent				- Makes the library wait for consent before it contacts the template server: { granted, canGrant, ajaxAction, host, termsUrl, privacyUrl }. `ajaxAction` receives { _wpnonce, allow: '1'|'0' } and answers { granted }. Omit to load without asking
+ * @param {object}		props.consent				- Makes the library wait for consent before it contacts the template server: { granted, canGrant, ajaxAction, host, termsUrl, privacyUrl, tracking }. `tracking: false` hides the "Templates you import or favorite" row of the Connect screen, for a plugin that never reports them. `ajaxAction` receives { _wpnonce, allow: '1'|'0' } and answers { granted }. Omit to load without asking
  * @param {object}		props.textDomain			- i18n text domain
  * @param {string}		props.ajaxActionMain		- AJAX action for categories (default: 'prefix_templates_main')
  * @param {string}		props.ajaxActionTemplates	- AJAX action for templates (default: 'prefix_templates')

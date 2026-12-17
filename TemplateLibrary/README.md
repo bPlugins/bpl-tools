@@ -243,7 +243,9 @@ The code to save, read and print it is in [Quick Start](#quick-start) steps 3 an
 sent before connecting; what is shared while browsing (plugin name and version, template type,
 category and results page, search keywords, imported or favorited templates only with usage
 tracking on, thumbnails loaded in the browser); what is never shared (site address, content);
-the Terms and Privacy links; and how to disconnect. Keep it in step with the plugin's PHP and
+the Terms and Privacy links; and how to disconnect. A plugin that never reports imports or
+favorites (no usage tracking at all) passes `tracking: false` in `consent`, which hides that row.
+Keep it in step with the plugin's PHP and
 with the "External services" section of its readme.txt. Its icons are inline SVG, so the screen
 itself loads nothing from outside.
 
