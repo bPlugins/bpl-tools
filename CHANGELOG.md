@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 3.0.1 — 2026-12-17
+
 - `TemplateLibrary`: `consent` takes `tracking` (default `true`). `tracking: false` hides the "Templates you import or favorite" row of the Connect screen, for a plugin that never reports imports or favorites (b-blocks 2.2.0 passes it). Existing plugins are unchanged.
 
 ## 3.0.0 — 2026-12-13
