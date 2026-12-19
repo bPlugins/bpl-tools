@@ -153,6 +153,10 @@ svg.bPlBlockIcon {
 			&:focus {
 				color: $primaryColor;
 				box-shadow: none;
+
+				&::before {
+					background: none;
+				}
 			}
 		}
 
