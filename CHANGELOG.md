@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 3.1.1 — 2026-12-19
+
 - `.bPlTabPanel` (Components/style.scss): a hovered or focused tab button no longer gets the `::before` background that WordPress components add, so the tabs keep only their own highlight.
 
 ## 3.1.0 — 2026-12-19
