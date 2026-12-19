@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- `.bPlTabPanel` (Components/style.scss): a hovered or focused tab button no longer gets the `::before` background that WordPress components add, so the tabs keep only their own highlight.
+
 ## 3.1.0 — 2026-12-19
 
 - New `Advanced/Free` (`AdvancedFree`): the Advanced panel for WordPress.org free builds. It takes the same props as `Advanced` except `isPremium`, and leaves out Motion, Floating, Position, Transform, Mask and the video background, so a free bundle has no premium flag and no hidden Pro panel code (guideline 5). Saved values of those sections are untouched, and `generateCSS` / `style.js` still apply them. b-blocks 2.2.1 uses it.
