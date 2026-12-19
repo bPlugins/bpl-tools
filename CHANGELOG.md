@@ -18,6 +18,10 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- New `Advanced/Free` (`AdvancedFree`): the Advanced panel for WordPress.org free builds. It takes the same props as `Advanced` except `isPremium`, and leaves out Motion, Floating, Position, Transform, Mask and the video background, so a free bundle has no premium flag and no hidden Pro panel code (guideline 5). Saved values of those sections are untouched, and `generateCSS` / `style.js` still apply them. b-blocks 2.2.1 uses it.
+- New `Admin/Blocks/Free` (`BlocksFree`) and `Admin/Blocks/CardFree` (`BlocksCardFree`): the block manager and its overview card without `isPremium`, the Pro badge, the "Get Pro" link or `ProModal`. Same props as `Blocks` / `BlocksCard` otherwise; `CardFree` also takes `visibleCount` (default 9). They share the new `Admin/Blocks/useBlockToggles` hook and `Admin/Blocks/BlockFree` row.
+- `Advanced` (`index.js`), `Admin/Blocks` (`index.js`), `Card.js` and `Block.js` are unchanged, so Pro builds and other plugins build as before.
+
 ## 3.0.1 — 2026-12-17
 
 - `TemplateLibrary`: `consent` takes `tracking` (default `true`). `tracking: false` hides the "Templates you import or favorite" row of the Connect screen, for a plugin that never reports imports or favorites (b-blocks 2.2.0 passes it). Existing plugins are unchanged.

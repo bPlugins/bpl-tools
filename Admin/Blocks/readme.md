@@ -96,3 +96,16 @@ import blocks from './utils/blocks';
 	} 
 />
 ```
+
+### Free builds (`Free`, `CardFree`)
+
+A WordPress.org free build imports the free variants. They take the same props, minus `isPremium` and `ProModal`, and bundle no Pro badge, "Get Pro" link or modal. A block's `isPremium` key is ignored, so list only blocks the free plugin has.
+
+```js
+import BlocksFree from 'bpl-tools/Admin/Blocks/Free';
+import BlocksCardFree from 'bpl-tools/Admin/Blocks/CardFree';
+
+<BlocksCardFree allBlocks={overviewBlocks} seeAllLink='#/blocks' visibleCount={9} disabledBlocks={disabledBlocks} status={savingStatus} onChange={handleBlocksChange} />
+
+<BlocksFree pageTitle='All Blocks' allBlocks={blocks} disabledBlocks={disabledBlocks} status={savingStatus} onChange={handleBlocksChange} />
+```
