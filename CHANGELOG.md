@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 3.1.2 — 2026-12-20
+
 - `package.json`: removed `react-sortable-hoc`. Nothing imports it, and its React 16/17 peer range made a plain `npm install` fail with ERESOLVE, so a plugin readme's build steps can now be followed word for word.
 - `utils/getCSS.js`: `getShadowCSS`, `getMultiShadowCSS`, `getSeparatorCSS`, `getMaskCSS` and `getOverlayCSS` clean every saved value with `sanitizeCSSValue`, so a value can no longer end its declaration or rule and restyle the page. Mask `size.type` and `repeat` and the overlay `filter` property only take their listed values; the overlay's filter amounts and `zIndex` must be numbers. An unknown mask shape prints no mask instead of throwing, and a mask with no shape type uses Circle, as the control shows. Valid saved values give the same CSS as before.
 - `Advanced/generateCSS.js`: `overflow` takes only `auto`, `hidden`, `visible`, `scroll` or `clip`, and the background, border and transform transition times must be numbers (otherwise their defaults).
