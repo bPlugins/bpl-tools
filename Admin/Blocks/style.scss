@@ -12,7 +12,7 @@
 	font-size: 14px;
 	font-weight: 500;
 	z-index: 1000;
-	animation: toastSlideInUp .3s ease-out;
+	animation: bPlToastSlideInUp .3s ease-out;
 	box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
 
 	&.loading {
@@ -62,7 +62,7 @@
 	}
 }
 
-@keyframes toastSlideInUp {
+@keyframes bPlToastSlideInUp {
 	from {
 		opacity: 0;
 		transform: translateY(20px);
@@ -226,13 +226,6 @@
 			padding: 0 11px;
 			z-index: 999;
 			font-weight: 500;
-		}
-
-		.blockProBadge {
-			color: $whiteColor;
-			background: #f2a80b;
-			left: auto;
-			right: 20px;
 		}
 
 		.blockRequiredBadge {

@@ -13,10 +13,11 @@ document.addEventListener('DOMContentLoaded', () => {
 				const advanced = JSON.parse(dataAdvanced);
 				const { animation } = advanced;
 
-				if (animation && animation?.type) {
+				// AOS is loaded by the plugin only where it is needed; without it there is nothing to start.
+				if (animation?.type && 'function' === typeof window.AOS?.init) {
 					setTimeout(() => {
-						window['AOS'].init();
-					}, []);
+						window.AOS.init();
+					}, 0);
 				}
 
 				const newCSS = generateCSS(element.id, advanced);

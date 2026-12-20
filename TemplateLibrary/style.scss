@@ -104,9 +104,9 @@ $proColor: #2563eb;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-		animation: slideUp 0.3s ease-out;
+		animation: bPlTemplatesSlideUp 0.3s ease-out;
 
-		@keyframes slideUp {
+		@keyframes bPlTemplatesSlideUp {
 			from {
 				transform: translateY(20px);
 				opacity: 0;
@@ -891,23 +891,6 @@ $proColor: #2563eb;
 			}
 		}
 
-		/* Pro badge */
-		.templateProBadge {
-			position: absolute;
-			top: 10px;
-			left: 10px;
-			z-index: 3;
-			display: inline-flex;
-			align-items: center;
-			gap: 4px;
-			padding: 3px 10px;
-			font-size: 11px;
-			font-weight: 700;
-			letter-spacing: 0.02em;
-			color: #fff;
-			border-radius: 20px;
-		}
-
 		/* Top-right actions: Preview link + Favorite — revealed on card hover */
 		.templateActions {
 			position: absolute;
@@ -1262,11 +1245,6 @@ $proColor: #2563eb;
 			color: $proColor;
 			background: rgba($proColor, 0.16);
 		}
-	}
-
-	.template .templateProBadge {
-		background: $proColor;
-		box-shadow: 0 2px 6px rgba($proColor, 0.4);
 	}
 
 	.template .templateFooter .templateImportBtn.toPricing {

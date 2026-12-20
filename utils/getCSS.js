@@ -108,20 +108,33 @@ export const getIconCSS = (icon, isSize = true, isColor = true) => {
 	return styles;
 }
 
+// A number from a saved value, or the fallback when it is empty or not a number.
+const cssNumber = (value, fallback) => {
+	const number = Number(value);
+
+	return (isExist(value) && Number.isFinite(number)) ? number : fallback;
+}
+
+// A saved keyword only when it is one of the allowed values, otherwise the fallback.
+const oneOf = (value, allowed, fallback = '') => allowed.includes(value) ? value : fallback;
+
+// One shadow (box or text) with every part cleaned, so a saved value can't leave the declaration.
+const shadowValue = (shadow, type, defColor) => {
+	const { hOffset = '0px', vOffset = '0px', blur = '0px', spreed = '0px', color = defColor, isInset = false } = shadow || {};
+
+	const offsetBlur = `${sanitizeCSSValue(hOffset)} ${sanitizeCSSValue(vOffset)} ${sanitizeCSSValue(blur)}`;
+
+	return 'text' === type ?
+		`${offsetBlur} ${sanitizeCSSValue(color)}` :
+		`${offsetBlur} ${sanitizeCSSValue(spreed)} ${sanitizeCSSValue(color)} ${isInset ? 'inset' : ''}`;
+}
+
 export const getMultiShadowCSS = (value, type = 'box') => {
-	let styles = '';
+	if (!Array.isArray(value)) {
+		return '';
+	}
 
-	value?.map((item, index) => {
-		const { hOffset = '0px', vOffset = '0px', blur = '0px', spreed = '0px', color = '#e7f0fe', isInset = false } = item || {};
-
-		const inset = isInset ? 'inset' : '';
-		const offsetBlur = `${hOffset} ${vOffset} ${blur}`;
-		const isComa = index + 1 >= value.length ? '' : ', ';
-
-		styles += 'text' === type ? `${offsetBlur} ${color}${isComa}` : `${offsetBlur} ${spreed} ${color} ${inset}${isComa}`;
-	});
-
-	return styles || '';
+	return value.map(item => shadowValue(item, type, '#e7f0fe')).join(', ');
 }
 
 export const getSeparatorCSS = (separator) => {
@@ -129,22 +142,13 @@ export const getSeparatorCSS = (separator) => {
 
 	const styles = `
 		${isValidCSS('width', width)}
-		${0 === parseInt(height) ? '' : `border-top: ${height} ${style} ${color};`}
+		${0 === parseInt(height) ? '' : `border-top: ${sanitizeCSSValue(height)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)};`}
 	`;
 
 	return styles;
 }
 
-export const getShadowCSS = (shadow, type = 'box') => {
-	const { hOffset = '0px', vOffset = '0px', blur = '0px', spreed = '0px', color = '#7090b0', isInset = false } = shadow || {};
-
-	const inset = isInset ? 'inset' : '';
-	const offsetBlur = `${hOffset} ${vOffset} ${blur}`;
-
-	const styles = 'text' === type ? `${offsetBlur} ${color}` : `${offsetBlur} ${spreed} ${color} ${inset}`;
-
-	return styles || 'none';
-}
+export const getShadowCSS = (shadow, type = 'box') => shadowValue(shadow, type, '#7090b0') || 'none';
 
 export const getSpaceCSS = (space) => {
 	const { side = 2, vertical = '0px', horizontal = '0px', top = '0px', right = '0px', bottom = '0px', left = '0px' } = space || {};
@@ -343,10 +347,13 @@ export const getAdvBGCSS = (background, selector, isHover = false) => {
 export const getOverlayCSS = (overlay, selector, isHover = false) => {
 	const { isEnabled, colors, opacity = 1, blend, filter = '', blur = 0, brightness = 100, contrast = 100, saturation = 100, hue = 0, position = { top: 0, right: 0, bottom: 0, left: 0 }, zIndex = -1 } = overlay || {};
 
-	const filterCSSValue = `${100 !== brightness ? `brightness(${brightness}%)` : ''} ${100 !== contrast ? `contrast(${contrast}%)` : ''} ${100 !== saturation ? `saturate(${saturation}%)` : ''} ${0 !== blur ? `blur(${blur}px)` : ''} ${0 !== hue ? `hue-rotate(${hue}deg)` : ''}`;
-	const filterCSS = `${filter}: ${filter ? filterCSSValue : ''}; -webkit-${filter}: ${filter ? filterCSSValue : ''};`;
+	const filterName = oneOf(filter, ['filter', 'backdrop-filter']);
+	const [b, c, s, bl, h] = [cssNumber(brightness, 100), cssNumber(contrast, 100), cssNumber(saturation, 100), cssNumber(blur, 0), cssNumber(hue, 0)];
+	const filterCSSValue = `${100 !== b ? `brightness(${b}%)` : ''} ${100 !== c ? `contrast(${c}%)` : ''} ${100 !== s ? `saturate(${s}%)` : ''} ${0 !== bl ? `blur(${bl}px)` : ''} ${0 !== h ? `hue-rotate(${h}deg)` : ''}`;
+	const filterCSS = filterName ? `${filterName}: ${filterCSSValue}; -webkit-${filterName}: ${filterCSSValue};` : '';
 
 	const sl = isHover ? `${selector}:hover::after` : `${selector}::after`;
+	const side = (value) => sanitizeCSSValue(isExist(value) ? value : 0) || 0;
 
 	return isEnabled ? `
 		${selector}{
@@ -356,11 +363,11 @@ export const getOverlayCSS = (overlay, selector, isHover = false) => {
 		${selector}::after{
 			content: '';
 			position: absolute;
-			top:${isExist(position.top) ? position.top : 0};
-			right:${isExist(position.right) ? position.right : 0};
-			bottom:${isExist(position.bottom) ? position.bottom : 0};
-			left:${isExist(position.left) ? position.left : 0};
-			z-index:${zIndex};
+			top:${side(position?.top)};
+			right:${side(position?.right)};
+			bottom:${side(position?.bottom)};
+			left:${side(position?.left)};
+			z-index:${cssNumber(zIndex, -1)};
 		}
 		${getAdvBGCSS(colors, sl, false)}
 		${sl}{
@@ -441,14 +448,25 @@ export const getMaskCSS = (mask) => {
 	const svgShape = [{ svg: circle, type: 'circle' }, { svg: flower, type: 'flower' }, { svg: sketch, type: 'sketch' }, { svg: triangle, type: 'triangle' }, { svg: blob, type: 'blob' }, { svg: hexagon, type: 'hexagon' },];
 
 	const getShape = (type) => svgShape.find((e) => e.type === type);
-	return isMask ?
-		`-webkit-mask-image: ${shape.type === 'custom' ? safeCSSUrl(shape.url) : `url(${getShape(shape.type).svg})`};
-		-webkit-mask-size: ${size.type === 'custom' ? size.scale : size.type};
-		${position.type === 'custom' ?
+	// No type yet means Circle, the first option the Mask control shows.
+	const shapeType = shape?.type || 'circle';
+	const shapeSvg = 'custom' === shapeType ? null : getShape(shapeType)?.svg;
+
+	// An unknown shape prints no mask instead of throwing.
+	if (!isMask || ('custom' !== shapeType && !shapeSvg)) {
+		return '';
+	}
+
+	const sizeType = oneOf(size?.type, ['contain', 'cover', 'custom', 'auto'], 'contain');
+	const maskSize = 'custom' === sizeType ? (sanitizeCSSValue(size?.scale) || '100%') : sizeType;
+	const maskRepeat = oneOf(repeat, ['no-repeat', 'repeat', 'repeat-x', 'repeat-y', 'round', 'space'], 'no-repeat');
+
+	return `-webkit-mask-image: ${'custom' === shapeType ? safeCSSUrl(shape.url) : `url(${shapeSvg})`};
+		-webkit-mask-size: ${maskSize};
+		${position?.type === 'custom' ?
 			`${isValidCSS('-webkit-mask-position-x', position.x)}
 			${isValidCSS('-webkit-mask-position-y', position.y)}` :
-			`${isValidCSS('-webkit-mask-position', position.type)}`
+			`${isValidCSS('-webkit-mask-position', position?.type)}`
 		}
-		${size.type !== 'cover' ? `-webkit-mask-repeat: ${repeat};` : ''}` :
-		'';
+		${sizeType !== 'cover' ? `-webkit-mask-repeat: ${maskRepeat};` : ''}`;
 }

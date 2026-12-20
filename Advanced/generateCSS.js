@@ -519,7 +519,7 @@ const borderShadowCSS = (borderShadow) => {
 const visibilityCSS = (visibility) => {
 	const { zIndex, overflow } = visibility || {};
 
-	const overflowCSS = overflow ? `overflow: ${overflow};` : '';
+	const overflowCSS = ['auto', 'hidden', 'visible', 'scroll', 'clip'].includes(overflow) ? `overflow: ${overflow};` : '';
 	const zIndexCSS = device => `${isValidCSS('z-index', zIndex?.[device])} ${isValidCSS('position', isExist(zIndex?.[device]) ? 'relative' : '')}`
 
 	return {
@@ -544,9 +544,12 @@ const responsiveCSS = (responsive, isBackend) => {
 }
 
 const transitionCSS = (background, borderShadow, transform) => {
-	const { transition: bgT = 0.4 } = background || {};
-	const { transition: bsT = 0.4 } = borderShadow || {};
-	const { transition: tfT = 200 } = transform || {};
+	// Saved timings are numbers; anything else falls back to the default.
+	const time = (value, fallback) => (isExist(value) && Number.isFinite(Number(value))) ? Number(value) : fallback;
+
+	const bgT = time(background?.transition, 0.4);
+	const bsT = time(borderShadow?.transition, 0.4);
+	const tfT = time(transform?.transition, 200);
 
 	return `transition: background ${bgT}s, border ${bsT}s, border-radius ${bsT}s, box-shadow ${bsT}s, transform ${tfT}ms ease-in-out;`
 }

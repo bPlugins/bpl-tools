@@ -13,6 +13,9 @@ import { __ } from '@wordpress/i18n';
 
 import { demoIcon, docsIcon } from '../../utils/icons';
 
+// The Pro badge style ships only with this (Pro) block row, not with the free BlockFree.
+import './pro.scss';
+
 const Block = ({ block, isPremium, disableBlockName, handleCheckboxChange, isSaving, isLinks = true }) => {
 	const { name, title, icon, demo, docs, badge = '', required = false } = block;
 	const isBlockPremium = !isPremium && block.isPremium;
