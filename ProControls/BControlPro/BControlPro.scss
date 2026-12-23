@@ -1,17 +1,15 @@
 $primaryColor: #146EF5;
 
+// FormTokenField ignores className, so its label is not inside .bplProIdentifier: the token-field
+// label gets the Pro tag styles by name, and only for our own classes.
 .bplProIdentifier,
 .components-form-token-field__label {
-	.labelPro {
+	.bPlLabelPro {
 		font-size: 0.85em;
 		padding: 0px 5px;
 		border-radius: 5px;
 		color: #fff;
 		background-color: $primaryColor;
-	}
-
-	.components-input-control__container {
-		opacity: 0.75;
 	}
 
 	.bplOpacity75 {
@@ -20,7 +18,10 @@ $primaryColor: #146EF5;
 		align-items: center;
 		gap: 6px;
 	}
+}
 
+.bplProIdentifier {
+	.components-input-control__container,
 	.components-form-toggle {
 		opacity: 0.75;
 	}
@@ -38,7 +39,7 @@ $primaryColor: #146EF5;
 	.bPlLabel,
 	.components-input-control__label,
 	.components-form-token-field__label {
-		.labelPro {
+		.bPlLabelPro {
 			margin-left: auto;
 		}
 	}

@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props label: 'Shadow' (String)
  * @props value: [{hOffset, vOffset, blur, spreed, color, isInset}] (Array)
  * @props onChange: (Function)
@@ -59,7 +59,7 @@ const ShadowControl = props => {
 	const { hOffset = '', vOffset = '', blur = '', spreed = '', color = '', isInset = false } = shadow[activeIndex] || {};
 
 	return <PanelRow className={`bPlDropdown ${className}`}>
-		<Label className='mt5'>{label}</Label>
+		<Label className='bPlMT5'>{label}</Label>
 
 		<Dropdown className='bPlDropdownContainer' contentClassName='bPlDropdownPopover' popoverProps={{ placement: 'bottom-end' }}
 			renderToggle={({ isOpen, onToggle }) => <Button icon='edit' onClick={() => { onToggle(), setActiveIndex(0) }} aria-expanded={isOpen} />}
@@ -95,7 +95,7 @@ const ShadowControl = props => {
 
 					{'box' === type && <ToggleControl label={__('Shadow Inset?')} checked={isInset} onChange={val => updateShadow('isInset', val)} __nextHasNoMarginBottom />}
 
-					<PanelRow className='itemAction mt20'>
+					<PanelRow className='itemAction bPlMT20'>
 						{1 < shadow?.length && <Button className='removeItem' label={__('Remove')} onClick={removeShadow}><Dashicon icon='no' />{__('Remove')}</Button>}
 
 						<Button className='duplicateItem' label={__('Duplicate')} onClick={duplicateShadow}>{gearIcon}{__('Duplicate')}</Button>

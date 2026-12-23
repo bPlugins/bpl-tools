@@ -51,7 +51,7 @@ const Changelog = (props) => {
 
 		{loadMoreLabel && <>
 			<br />
-			<Button className='mt20' target='_blank' rel='noopener noreferrer' href={`https://wordpress.org/plugins/${slug}/#developers`}>{loadMoreLabel}</Button>
+			<Button className='bPlMT20' target='_blank' rel='noopener noreferrer' href={`https://wordpress.org/plugins/${slug}/#developers`}>{loadMoreLabel}</Button>
 		</>}
 	</div>
 };

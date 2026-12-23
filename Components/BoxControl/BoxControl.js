@@ -57,7 +57,7 @@ const BoxControl = (props) => {
 	}
 
 	return <div style={{ ...style }} className={`bPlBoxControl ${className}`}>
-		{label && <Label className='mb5'>{label}</Label>}
+		{label && <Label className='bPlMB5'>{label}</Label>}
 
 		<div className={`sides ${sides && sides.includes('horizontal', 'vertical') ? 'gap' : ''}`}>
 			{unitSides.map((val, i) => <div className='bplUnitControlWrapper' key={i}>

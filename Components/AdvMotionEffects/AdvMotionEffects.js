@@ -24,7 +24,7 @@ const AdvMotionEffects = ({ motion, onChange = () => { }, device }) => {
 
                 <RangeControl label='Speed' step={0.1} min={0} max={10} value={vertical?.speed} onChange={val => onChange({ ...motion, vertical: { ...motion?.vertical, speed: val } })} />
 
-                <Label className='mt10 mb10'>ViewPort</Label>
+                <Label className='bPlMT10 bPlMB10'>ViewPort</Label>
 
                 <RangeControl label='Bottom (%)' value={vertical?.bottom} onChange={val => onChange({ ...motion, vertical: { ...motion?.vertical, bottom: val } })} />
 
@@ -38,7 +38,7 @@ const AdvMotionEffects = ({ motion, onChange = () => { }, device }) => {
 
                 <RangeControl label='Speed' step={0.1} min={0} max={10} value={horizontal?.speed} onChange={val => onChange({ ...motion, horizontal: { ...motion?.horizontal, speed: val } })} />
 
-                <Label className='mt10 mb10'>ViewPort</Label>
+                <Label className='bPlMT10 bPlMB10'>ViewPort</Label>
                 <RangeControl label='Bottom (%)' value={horizontal?.bottom} onChange={val => onChange({ ...motion, horizontal: { ...motion?.horizontal, bottom: val } })} />
                 <RangeControl label='Top (%)' value={horizontal?.top} onChange={val => onChange({ ...motion, horizontal: { ...horizontal, top: val } })} />
 
@@ -50,7 +50,7 @@ const AdvMotionEffects = ({ motion, onChange = () => { }, device }) => {
 
                 <RangeControl label='Level' step={0.1} min={0} max={10} value={transparency?.level} onChange={val => onChange({ ...motion, transparency: { ...transparency, level: val } })} />
 
-                <Label className='mt10 mb10'>ViewPort</Label>
+                <Label className='bPlMT10 bPlMB10'>ViewPort</Label>
                 <RangeControl label='Bottom (%)' value={transparency?.bottom} onChange={val => onChange({ ...motion, transparency: { ...transparency, bottom: val } })} />
                 <RangeControl label='Top (%)' value={transparency?.top} onChange={val => onChange({ ...motion, transparency: { ...transparency, top: val } })} />
 
@@ -62,7 +62,7 @@ const AdvMotionEffects = ({ motion, onChange = () => { }, device }) => {
 
                 <RangeControl label='Level' step={0.1} min={0} max={10} value={blur?.level} onChange={val => onChange({ ...motion, blur: { ...blur, level: val } })} />
 
-                <Label className='mb10 mt10'>ViewPort</Label>
+                <Label className='bPlMB10 bPlMT10'>ViewPort</Label>
                 <RangeControl label='Bottom (%)' value={blur?.bottom} onChange={val => onChange({ ...motion, blur: { ...blur, bottom: val } })} />
                 <RangeControl label='Top (%)' value={blur?.top} onChange={val => onChange({ ...motion, blur: { ...blur, top: val } })} />
 
@@ -74,7 +74,7 @@ const AdvMotionEffects = ({ motion, onChange = () => { }, device }) => {
 
                 <RangeControl label='Level' step={0.1} min={0} max={10} value={rotate?.level} onChange={val => onChange({ ...motion, rotate: { ...rotate, level: val } })} />
 
-                <Label className='mt10 mb10'>ViewPort</Label>
+                <Label className='bPlMT10 bPlMB10'>ViewPort</Label>
                 <RangeControl label='Bottom (%)' value={rotate?.bottom} onChange={val => onChange({ ...motion, rotate: { ...rotate, bottom: val } })} />
                 <RangeControl label='Top (%)' value={rotate?.top} onChange={val => onChange({ ...motion, rotate: { ...rotate, top: val } })} />
 
@@ -87,22 +87,22 @@ const AdvMotionEffects = ({ motion, onChange = () => { }, device }) => {
 
                 <RangeControl label='Speed' step={0.1} min={0} max={10} value={scale?.level} onChange={val => onChange({ ...motion, scale: { ...scale, level: val } })} />
 
-                <Label className='mb10 mt10'>ViewPort</Label>
+                <Label className='bPlMB10 bPlMT10'>ViewPort</Label>
                 <RangeControl label='Bottom (%)' value={scale?.bottom} onChange={val => onChange({ ...motion, scale: { ...scale, bottom: val } })} />
                 <RangeControl label='Top (%)' value={scale?.top} onChange={val => onChange({ ...motion, scale: { ...scale, top: val } })} />
 
 
             </CustomPopover>
 
-            <SelectControl className='mt10' label='Effects Relative To' labelPosition='edge' value={effectsRelativeTo} options={[{ label: 'Entire Page', value: 'entire-page' }, { label: 'Viewport', value: 'viewport' }]} onChange={val => onChange({ ...motion, effectsRelativeTo: val })} />
+            <SelectControl className='bPlMT10' label='Effects Relative To' labelPosition='edge' value={effectsRelativeTo} options={[{ label: 'Entire Page', value: 'entire-page' }, { label: 'Viewport', value: 'viewport' }]} onChange={val => onChange({ ...motion, effectsRelativeTo: val })} />
 
-            <Label className='mt5'>Apply Effect On</Label>
+            <Label className='bPlMT5'>Apply Effect On</Label>
             <SelectTokenField options={[{ label: 'Desktop', value: 'desktop' }, { label: 'Tablet Portrait', value: 'tablet-portrait' }, { label: 'Mobile Portrait', value: 'mobile-portrait' }]} value={effectOn} defaultValue={['desktop', 'tablet-portrait', 'mobile-portrait']} onChange={val => onChange({ ...motion, effectOn: val })} />
 
         </>
         }
 
-        <hr className='mt10 mb10' />
+        <hr className='bPlMT10 bPlMB10' />
         <ToggleControl label='Mouse Effects' value={isMouseEffect} checked={isMouseEffect} onChange={val => onChange({ ...motion, isMouseEffect: val })} />
 
         {isMouseEffect && <>
@@ -125,10 +125,10 @@ const AdvMotionEffects = ({ motion, onChange = () => { }, device }) => {
 
         </>}
 
-        <hr className='mt10 mb10' />
+        <hr className='bPlMT10 bPlMB10' />
         <Flex>
 
-            <Label className='mb5'><Flex>Sticky <Device /></Flex></Label>
+            <Label className='bPlMB5'><Flex>Sticky <Device /></Flex></Label>
 
             <SelectControl options={[{ label: 'None', value: '' }, { label: 'Top', value: 'top' }, { label: 'Bottom', value: 'bottom' }]} value={sticky?.[device]} onChange={val => onChange({ ...motion, sticky: { ...sticky, [device]: val } })} />
 

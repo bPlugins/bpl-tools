@@ -47,7 +47,7 @@ const Gradient = (props) => {
 	}, [value, value]);
 
 	return <>
-		<BButtonGroup className='mt10' label={__('Gradient Type')} value={type} onChange={(val) => onChange({ ...value, type: val })} options={[
+		<BButtonGroup className='bPlMT10' label={__('Gradient Type')} value={type} onChange={(val) => onChange({ ...value, type: val })} options={[
 			{ label: __('Linear'), value: 'linear' },
 			{ label: __('Radial'), value: 'radial' }
 		]} />

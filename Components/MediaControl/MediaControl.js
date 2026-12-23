@@ -20,7 +20,7 @@ export const InlineMediaUpload = props => {
 	const { className, label = '', value, types = ['image'], onChange, placeholder = __('Enter URL') } = props;
 
 	return <div className={className}>
-		{label && <Label className='mb5'>{label}</Label>}
+		{label && <Label className='bPlMB5'>{label}</Label>}
 
 		<PanelRow className={`bPlInlineMediaUpload`}>
 			<TextControl value={value} onChange={val => onChange(val)} placeholder={placeholder} />
@@ -64,7 +64,7 @@ export const InlineDetailMediaUpload = props => {
 	const { className, label = '', value = {}, types = ['image'], onChange, placeholder = __('Enter URL') } = props;
 
 	return <div className={className}>
-		{label && <Label className='mb5'>{label}</Label>}
+		{label && <Label className='bPlMB5'>{label}</Label>}
 
 		<PanelRow className={`bPlInlineMediaUpload`}>
 			<TextControl value={value?.url} onChange={url => onChange({ id: null, url, alt: '', title: '', caption: '' })} placeholder={placeholder} />

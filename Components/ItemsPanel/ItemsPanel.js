@@ -92,7 +92,7 @@ const ItemsPanel = (properties) => {
 
 		{'sortable' === design && <Sortable {...props} />}
 
-		<Flex justify='center' className='addItem mt15'>
+		<Flex justify='center' className='addItem bPlMT15'>
 			<Button variant='primary' label={sprintf( /* translators: %s: Item label, e.g. Slide. */ __('Add New %s'), itemLabel)} onClick={addNewItem}>
 				<Dashicon icon='plus' />
 				{sprintf( /* translators: %s: Item label, e.g. Slide. */ __('Add New %s'), itemLabel)}
@@ -102,7 +102,7 @@ const ItemsPanel = (properties) => {
 };
 export default ItemsPanel;
 
-const ItemAction = ({ items, index, duplicateItem, removeItem }) => <PanelRow className='itemAction mt20 mb15'>
+const ItemAction = ({ items, index, duplicateItem, removeItem }) => <PanelRow className='itemAction bPlMT20 bPlMB15'>
 	<Button className='duplicateItem' label={__('Duplicate')} onClick={e => duplicateItem(e, index)}>
 		{copyIcon}{__('Duplicate')}
 	</Button>

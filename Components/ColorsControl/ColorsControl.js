@@ -65,7 +65,7 @@ const ColorDropdown = ({ getValue, setValue, getDefault, getFallback, gradients,
 	renderContent={() => <>
 		<ColorControl label={__('Color:')} value={getValue('color')} onChange={val => setValue('color', val)} defaultColor={getDefault('color')} fallback={getFallback('color')} />
 
-		<PanelRow className='mt20'>
+		<PanelRow className='bPlMT20'>
 			<Label className=''>{__('Background:')}</Label>
 			<BtnGroup value={getValue('bgType')} onChange={val => setValue('bgType', val)} options={bgTypes} size='small' />
 		</PanelRow>

@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props label: 'Separator' (String)
  * @props separator: { width, height, style, color } (Object)
  * @props onChange: (Function)
@@ -27,7 +27,7 @@ const SeparatorControl = props => {
 	const resetValue = property => <Button icon='image-rotate' className='bPlResetVal' onClick={() => setDefault(property)} />
 
 	return <PanelRow className={`bPlDropdown ${className}`}>
-		<Label className='mt5'>{label}</Label>
+		<Label className='bPlMT5'>{label}</Label>
 
 		<Dropdown className='bPlDropdownContainer' contentClassName='bPlDropdownPopover' popoverProps={{ placement: 'bottom-end' }}
 			renderToggle={({ isOpen, onToggle }) => <Button icon='edit' onClick={onToggle} aria-expanded={isOpen} />}

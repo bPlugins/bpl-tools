@@ -1,7 +1,6 @@
 $primaryColor: #146EF5;
-$prefix: "radioControl";
 
-.#{$prefix}RadioControlPro {
+.bPlRadioControlPro {
 	width: 100%;
 
 	.bplProIdentifier {
@@ -21,24 +20,24 @@ $prefix: "radioControl";
 		width: 100%;
 	}
 
-	.#{$prefix}labelContainer {
+	.radioControlLabelContainer {
 		display: flex;
 		gap: 5px;
 	}
 
-	.#{$prefix}labelPro {
+	.radioControlLabelPro {
 		padding: 0px 5px;
 		border-radius: 5px;
 		color: #fff;
 		background-color: $primaryColor;
 	}
 
-	.#{$prefix}bplOpacity75 {
+	.radioControlOpacity75 {
 		opacity: 0.75;
 		white-space: nowrap;
 	}
 
-	.#{$prefix}bplOpacity50 {
+	.radioControlOpacity50 {
 		opacity: 0.50;
 	}
 }

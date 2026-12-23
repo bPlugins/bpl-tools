@@ -51,7 +51,7 @@ const Background = props => {
 	};
 
 	return <PanelRow className={`bPlDropdown ${className}`}>
-		<Label className='mb5'>{label}</Label>
+		<Label className='bPlMB5'>{label}</Label>
 
 		<Dropdown className='bPlDropdownContainer' contentClassName='bPlDropdownPopover' popoverProps={{ placement: 'bottom-end' }}
 			renderToggle={({ isOpen, onToggle }) => <Button icon='edit' onClick={onToggle} aria-expanded={isOpen} />}
@@ -74,14 +74,14 @@ const Background = props => {
 				</PanelRow>
 
 				{'solid' === getValue('type') && isSolid && <>
-					<ColorControl className='mt20' label={__('Color:')} value={getValue('color')} onChange={val => setValue('color', val)} defaultColor={getDefault('color')} />
-					<Flex justify='flex-end' className='mt10'><Button variant='tertiary' onClick={() => setDefault('color')}>{__('Clear')}</Button></Flex>
+					<ColorControl className='bPlMT20' label={__('Color:')} value={getValue('color')} onChange={val => setValue('color', val)} defaultColor={getDefault('color')} />
+					<Flex justify='flex-end' className='bPlMT10'><Button variant='tertiary' onClick={() => setDefault('color')}>{__('Clear')}</Button></Flex>
 				</>}
 
-				{'gradient' === getValue('type') && isGradient && <Gradient className='mt20' value={getValue('gradient')} onChange={val => setValue('gradient', val)} gradients={gradients} />}
+				{'gradient' === getValue('type') && isGradient && <Gradient className='bPlMT20' value={getValue('gradient')} onChange={val => setValue('gradient', val)} gradients={gradients} />}
 
 				{'image' === getValue('type') && isImage && <>
-					<Label className='mb5'>{__('Image')}</Label>
+					<Label className='bPlMB5'>{__('Image')}</Label>
 					<InlineDetailMediaUpload types={['image']} value={getValue('image')} onChange={val => setValue('image', val)} />
 
 					<PanelRow>
@@ -108,9 +108,9 @@ const Background = props => {
 						{resetValue('size')}
 					</PanelRow>
 
-					<ColorControl className='mt20' label={__('Overlay Color:')} value={getValue('overlayColor')} onChange={val => setValue('overlayColor', val)} defaultColor={getDefault('overlayColor')} />
+					<ColorControl className='bPlMT20' label={__('Overlay Color:')} value={getValue('overlayColor')} onChange={val => setValue('overlayColor', val)} defaultColor={getDefault('overlayColor')} />
 
-					<Flex justify='flex-end' className='mt10'><Button variant='tertiary' onClick={clearImageSettings}>{__('Clear')}</Button></Flex>
+					<Flex justify='flex-end' className='bPlMT10'><Button variant='tertiary' onClick={clearImageSettings}>{__('Clear')}</Button></Flex>
 				</>}
 			</>}
 		/>

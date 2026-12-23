@@ -16,9 +16,9 @@ const Responsive = ({ responsive, onChange }) => {
 	return <PanelBody className='bPlPanelBody' title={__('Responsive Control')} initialOpen={false}>
 		<ToggleControl label={__('Hide on Desktop')} checked={desktop} onChange={val => onChange(updateData(responsive, val, 'desktop'))} __nextHasNoMarginBottom />
 
-		<ToggleControl className='mt15' label={__('Hide on Tablet')} checked={tablet} onChange={val => onChange(updateData(responsive, val, 'tablet'))} __nextHasNoMarginBottom />
+		<ToggleControl className='bPlMT15' label={__('Hide on Tablet')} checked={tablet} onChange={val => onChange(updateData(responsive, val, 'tablet'))} __nextHasNoMarginBottom />
 
-		<ToggleControl className='mt15' label={__('Hide on Mobile')} checked={mobile} onChange={val => onChange(updateData(responsive, val, 'mobile'))} __nextHasNoMarginBottom />
+		<ToggleControl className='bPlMT15' label={__('Hide on Mobile')} checked={mobile} onChange={val => onChange(updateData(responsive, val, 'mobile'))} __nextHasNoMarginBottom />
 	</PanelBody>
 }
 export default Responsive;

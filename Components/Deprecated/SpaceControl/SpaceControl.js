@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props label (optional): 'Space' (String)
  * @props space (required): {side, vertical, horizontal, top, right, bottom, left} (Object)
  * @props onChange (required): (Function)

@@ -24,15 +24,6 @@ svg.bPlBlockIcon {
 }
 
 // Block Align
-.edit-post-visual-editor .editor-styles-wrapper {
-	max-width: inherit !important;
-}
-
-.block-editor-block-list__block[data-align='full'],
-.wp-block[data-align='full'] {
-	max-width: 100% !important;
-}
-
 // .block-editor-block-list__block[data-align='wide']{
 // 	max-width: 1400px !important;
 // 	width: 100% !important;
@@ -96,9 +87,9 @@ svg.bPlBlockIcon {
 // 	width: 100%!important;
 // }
 
-// Common CSS
-@each $prop, $prefix in (gap: gap, margin-top: mt, margin-bottom: mb, margin-left: ml, margin-right: mr) {
-	$values: if($prefix ==gap, (0, 3, 5, 10, 15, 20, 35), (0, 3, 5, 10, 15, 20, 30, 35));
+// Spacing helpers: .bPlGap*, .bPlMT*, .bPlMB*, .bPlML*, .bPlMR*
+@each $prop, $prefix in (gap: bPlGap, margin-top: bPlMT, margin-bottom: bPlMB, margin-left: bPlML, margin-right: bPlMR) {
+	$values: if($prefix == bPlGap, (0, 3, 5, 10, 15, 20, 35), (0, 3, 5, 10, 15, 20, 30, 35));
 
 	@each $value in $values {
 		.#{$prefix}#{$value} {
@@ -215,10 +206,6 @@ svg.bPlBlockIcon {
 			}
 		}
 	}
-}
-
-.components-button.has-icon .dashicon {
-	margin: 0;
 }
 
 // Toolbar

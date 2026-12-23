@@ -28,7 +28,7 @@ const FrontShortCode = ({ postType, shortCode, currentPostType }) => {
 	}
 
 	return postType === currentPostType && <div className='bPlFrontShortCode'>
-		<Label className='mb5'>{__('Copy the shortcode and use it anywhere.')}</Label>
+		<Label className='bPlMB5'>{__('Copy the shortcode and use it anywhere.')}</Label>
 
 		<div className='bPlFrontShortCodeInput'>
 			<input onClick={handleCopyShortCode} value={shortCode} />

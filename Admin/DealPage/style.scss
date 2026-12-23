@@ -10,7 +10,7 @@
 	@return $shadows;
 }
 
-@keyframes dealFloat {
+@keyframes bPlDealFloat {
 
 	0%,
 	100% {
@@ -304,7 +304,7 @@
 		position: relative;
 		transform: perspective(900px) rotateY(-16deg) rotateX(8deg) rotate(-6deg);
 		transform-origin: 50% 60%;
-		animation: dealFloat 6s ease-in-out infinite;
+		animation: bPlDealFloat 6s ease-in-out infinite;
 	}
 
 	// An image in place of the drawn number: already 3D, so it is shown flat and only floats.
@@ -451,7 +451,7 @@
 		border-radius: 50%;
 		background: radial-gradient(circle at 32% 28%, #cfd6ff 0%, #6f7bff 34%, #2a1a9c 78%, #150a5e 100%);
 		box-shadow: -4px 8px 12px rgba(3, 0, 24, .5);
-		animation: dealFloat 7s ease-in-out infinite;
+		animation: bPlDealFloat 7s ease-in-out infinite;
 
 		&.isOne {
 			top: 30%;

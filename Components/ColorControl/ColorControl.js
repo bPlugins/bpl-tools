@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props label: 'Color' (String)
  * @props value: value of color (String)
  * @props defaultColor: default color for reset color

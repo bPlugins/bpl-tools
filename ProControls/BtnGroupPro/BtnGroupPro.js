@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props value (String)
  * @props onChange: (Function)
  * @return Value (String)

@@ -75,7 +75,9 @@
 }
 
 // ── Block grid ─────────────────────────────────────────────────────────────────
-.dashboardBlocks {
+// Scoped to the full-page manager and the overview card. :where() keeps the specificity of a single
+// class, so card.scss can still override the grid.
+:where(.bPlDashboardBlocks, .bPlDashboardBlocksCard) .dashboardBlocks {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 24px;

@@ -23,7 +23,7 @@
 // 	const itemTitle = items?.[index]?.[title] || '';
 
 // 	return <div key={index} className='bPlSortablePanelItem'>
-// 		<div className='itemsPanelHeader mt10'>
+// 		<div className='itemsPanelHeader bPlMT10'>
 // 			<DragHandle />
 
 // 			<div className='panel-header-title'>
@@ -147,7 +147,7 @@ const SortableItem = ({
 
 	return (
 		<div ref={setNodeRef} style={style} className="bPlSortablePanelItem">
-			<div className="itemsPanelHeader mt10" {...listeners}>
+			<div className="itemsPanelHeader bPlMT10" {...listeners}>
 				<DragHandle listeners={listeners} />
 				<div className="panel-header-title">
 					<div

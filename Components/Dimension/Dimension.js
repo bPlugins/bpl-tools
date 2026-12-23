@@ -24,27 +24,27 @@ const Dimension = ({ dimension, onChange, title = __('Dimension'), enabled, devi
 	// const isAlignShow = enabled.includes('width') || enabled.includes('minWidth') || enabled.includes('maxWidth');
 
 	return <PanelBody className='bPlPanelBody' title={title}>
-		{isEnabled('width') && <Flex className='mb5' gap='20px'>
+		{isEnabled('width') && <Flex className='bPlMB5' gap='20px'>
 			<Flex className='flex1' gap='2px'> <Label className=''>{__('Width')}</Label> <Device /> </Flex>
 			<UnitControl className='flex1' label="" labelPosition='edge' value={width?.width?.[device]} onChange={val => onChange(updateData(dimension, val, 'width', 'width', device))} />
 		</Flex>}
 
-		{isEnabled('minWidth') && <Flex className='mb5' gap='20px'>
+		{isEnabled('minWidth') && <Flex className='bPlMB5' gap='20px'>
 			<Flex className='flex1'> <Label className=''>{__('Min Width')}</Label> <Device style={{ marginLeft: "auto" }} /> </Flex>
 			<UnitControl className='flex1' label="" labelPosition='edge' value={width?.min?.[device]} onChange={val => onChange(updateData(dimension, val, 'width', 'min', device))} />
 		</Flex>}
 
-		{isEnabled('maxWidth') && <Flex className='mb15' gap='20px'>
+		{isEnabled('maxWidth') && <Flex className='bPlMB15' gap='20px'>
 			<Flex className='flex1'> <Label className=''>{__('Max Width')}</Label> <Device /> </Flex>
 			<UnitControl className='flex1' label="" labelPosition='edge' value={width?.max?.[device]} onChange={val => onChange(updateData(dimension, val, 'width', 'max', device))} />
 		</Flex>}
 
-		{isEnabled('height') && <Flex className='mb5' gap='20px'>
+		{isEnabled('height') && <Flex className='bPlMB5' gap='20px'>
 			<Flex className='flex1'> <Label className=''>{__('Height')}</Label> <Device /> </Flex>
 			<UnitControl className='flex1' label="" labelPosition='edge' value={height?.height?.[device]} onChange={val => onChange(updateData(dimension, val, 'height', 'height', device))} />
 		</Flex>}
 
-		{isEnabled('minHeight') && <Flex className='mb5' gap='20px'>
+		{isEnabled('minHeight') && <Flex className='bPlMB5' gap='20px'>
 			<Flex className='flex1'> <Label className=''>{__('Min Height')}</Label> <Device /> </Flex>
 			<UnitControl className='flex1' label="" labelPosition='edge' value={height?.min?.[device]} onChange={val => onChange(updateData(dimension, val, 'height', 'min', device))} />
 		</Flex>}
@@ -55,12 +55,12 @@ const Dimension = ({ dimension, onChange, title = __('Dimension'), enabled, devi
 		</Flex>}
 
 		{isEnabled('padding') && <>
-			<PanelRow className='mb5'> <Label className=''>{__('Padding')}</Label> <Device /> </PanelRow>
+			<PanelRow className='bPlMB5'> <Label className=''>{__('Padding')}</Label> <Device /> </PanelRow>
 			<BoxControl values={padding[device]} onChange={val => onChange(updateData(dimension, val, 'padding', device))} />
 		</>}
 
 		{isEnabled('margin') && <>
-			<PanelRow className='mt20 mb5'> <Label className=''>{__('Margin')}</Label> <Device /> </PanelRow>
+			<PanelRow className='bPlMT20 bPlMB5'> <Label className=''>{__('Margin')}</Label> <Device /> </PanelRow>
 			<BoxControl values={margin[device]} onChange={val => onChange(updateData(dimension, val, 'margin', device))} />
 		</>}
 	</PanelBody>

@@ -18,6 +18,13 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- **Breaking:** the spacing helpers in `Components/style.scss` are prefixed: `gap*` → `bPlGap*`, `mt*` → `bPlMT*`, `mb*` → `bPlMB*`, `ml*` → `bPlML*`, `mr*` → `bPlMR*` (same values: 0, 3, 5, 10, 15, 20, 30, 35). Every bpl-tools component uses the new names. A plugin that writes `className='mt20'` in its own code loses that spacing until it switches to `bPlMT20`.
+- `Components/style.scss`: removed the editor-wide rules `.edit-post-visual-editor .editor-styles-wrapper { max-width: inherit }`, `.wp-block[data-align='full'] { max-width: 100% }` and `.components-button.has-icon .dashicon { margin: 0 }`. They changed every block and icon button in the editor, not only ours.
+- Generic class names are scoped or prefixed (camelCase): `Admin/Blocks` `.dashboardBlocks` now sits under `:where(.bPlDashboardBlocks, .bPlDashboardBlocksCard)` (same specificity); `PanelSelectControl` `anchor-list-admin-panel` → `bPlAnchorListAdminPanel`, `anchor-admin-panel-list(-plus-icon)` → `anchorAdminPanelList(PlusIcon)`, `popover-anchor-admin-panel` → `bPlPopoverAnchorAdminPanel`; `SolidBackground` `panel-custom-color-control-container` → `bPlPanelCustomColorControlContainer`; deprecated `ImageControl` `editImageHolder` → `bPlEditImageHolder`; `RadioControlPro` `radioControlRadioControlPro` → `bPlRadioControlPro`, label classes → `radioControlLabelContainer`, `radioControlLabelPro`, `radioControlOpacity75/50`.
+- **Breaking:** `BControlPro`'s Pro tag class `labelPro` → `bPlLabelPro`. Its styles no longer reach every core token-field label: only `.bPlLabelPro` and `.bplOpacity75` inside `.components-form-token-field__label` are styled, and the input/toggle dimming applies inside `.bplProIdentifier` only. A plugin that prints its own `<span className='labelPro'>` and relies on our pill style must switch to `bPlLabelPro`.
+- `Admin/DealPage`: keyframes `dealFloat` → `bPlDealFloat`.
+- Removed `docs/` (`dashboard-implementation-guide.html`, `migration-guide.html`); the component readmes and this changelog are the documentation.
+
 ## 3.1.2 — 2026-12-20
 
 - `package.json`: removed `react-sortable-hoc`. Nothing imports it, and its React 16/17 peer range made a plain `npm install` fail with ERESOLVE, so a plugin readme's build steps can now be followed word for word.

@@ -16,7 +16,7 @@ const Mask = ({ mask, onChange }) => {
 	const { isMask = false, shape = {}, size = {}, position = {}, repeat = 'no-repeat' } = mask || {}
 
 	return <PanelBody className='bPlPanelBody' title={__('Mask')} initialOpen={false}>
-		<ToggleControl className='mb10' label={__('Mask')} checked={isMask} value={isMask} onChange={val => onChange({ ...mask, isMask: val })} __nextHasNoMarginBottom />
+		<ToggleControl className='bPlMB10' label={__('Mask')} checked={isMask} value={isMask} onChange={val => onChange({ ...mask, isMask: val })} __nextHasNoMarginBottom />
 
 		{isMask && <>
 			<PanelRow>
@@ -24,9 +24,9 @@ const Mask = ({ mask, onChange }) => {
 				<SelectControl options={shapeOptions} value={shape.type} onChange={val => onChange({ ...mask, shape: { ...mask.shape, type: val } })} />
 			</PanelRow>
 
-			{shape.type === 'custom' && <MediaArea className='mt10' types={['image/svg+xml']} value={{ url: shape.url }} onChange={val => onChange({ ...mask, shape: { ...mask.shape, url: val.url } })} />}
+			{shape.type === 'custom' && <MediaArea className='bPlMT10' types={['image/svg+xml']} value={{ url: shape.url }} onChange={val => onChange({ ...mask, shape: { ...mask.shape, url: val.url } })} />}
 
-			<PanelRow className='mt10'>
+			<PanelRow className='bPlMT10'>
 				<Label className=''>{__('Size')}</Label>
 				<SelectControl options={sizeOptions} value={size.type} onChange={val => onChange({ ...mask, size: { ...mask.size, type: val } })} />
 			</PanelRow>
@@ -39,9 +39,9 @@ const Mask = ({ mask, onChange }) => {
 			</PanelRow>
 
 			{position.type === 'custom' && <>
-				<UnitControl className='mt10' label={__('Position X')} labelPosition='edge' min={-1000} max={1000} value={position.x} onChange={val => onChange({ ...mask, position: { ...mask.position, x: val } })} />
+				<UnitControl className='bPlMT10' label={__('Position X')} labelPosition='edge' min={-1000} max={1000} value={position.x} onChange={val => onChange({ ...mask, position: { ...mask.position, x: val } })} />
 
-				<UnitControl className='mt10' label={__('Position Y')} labelPosition='edge' min={-1000} max={1000} value={position.y} onChange={val => onChange({ ...mask, position: { ...mask.position, y: val } })} />
+				<UnitControl className='bPlMT10' label={__('Position Y')} labelPosition='edge' min={-1000} max={1000} value={position.y} onChange={val => onChange({ ...mask, position: { ...mask.position, y: val } })} />
 			</>}
 
 			{size.type !== 'cover' && <PanelRow>

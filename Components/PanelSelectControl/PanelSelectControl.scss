@@ -1,4 +1,4 @@
-.anchor-list-admin-panel {
+.bPlAnchorListAdminPanel {
 	height: 34px;
 	border: 1px solid #ccc;
 	display: flex;
@@ -8,7 +8,7 @@
 	margin-top: 0;
 }
 
-.anchor-list-admin-panel .anchor-admin-panel-list {
+.bPlAnchorListAdminPanel .anchorAdminPanelList {
 	background: #515962;
 	color: white;
 	line-height: 1.2;
@@ -24,43 +24,43 @@
 	margin: 0;
 }
 
-.anchor-list-admin-panel .anchor-admin-panel-list .deleteIcon {
+.bPlAnchorListAdminPanel .anchorAdminPanelList .deleteIcon {
 	font-size: 12px;
 	cursor: pointer;
 }
 
-.anchor-list-admin-panel .anchor-admin-panel-list-plus-icon {
+.bPlAnchorListAdminPanel .anchorAdminPanelListPlusIcon {
 	display: flex;
 	align-items: center;
 	margin: 0;
 	margin-bottom: 2px;
 }
 
-.anchor-list-admin-panel .anchor-admin-panel-list-plus-icon .squirePlusIcon {
+.bPlAnchorListAdminPanel .anchorAdminPanelListPlusIcon .squirePlusIcon {
 	font-size: 17px;
 	color: #515962;
 	cursor: pointer;
 }
 
-.anchor-list-admin-panel input[type='search'] {
+.bPlAnchorListAdminPanel input[type='search'] {
 	border: none;
 	outline: none;
 	width: 100%;
 }
 
-.anchor-list-admin-panel input[type='search']:focus {
+.bPlAnchorListAdminPanel input[type='search']:focus {
 	box-shadow: none;
 }
 
-.popover-anchor-admin-panel {
+.bPlPopoverAnchorAdminPanel {
 	width: 246px;
 }
 
-.popover-anchor-admin-panel .components-popover__content {
+.bPlPopoverAnchorAdminPanel .components-popover__content {
 	width: 100%;
 }
 
-.popover-anchor-admin-panel p {
+.bPlPopoverAnchorAdminPanel p {
 	margin: 0;
 	padding: 2px 4px;
 	cursor: pointer;
@@ -68,6 +68,6 @@
 	text-transform: capitalize;
 }
 
-.popover-anchor-admin-panel .isActiveTag {
+.bPlPopoverAnchorAdminPanel .isActiveTag {
 	background-color: #d5d8dc;
 }

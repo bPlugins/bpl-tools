@@ -23,14 +23,14 @@ const Visibility = ({ visibility, onChange, enabled, device }) => {
 
 	return <PanelBody className='bPlPanelBody' title={__('Visibility')} initialOpen={false}>
 		{isEnabled('zIndex') && <>
-			<PanelRow className='mb5'>
+			<PanelRow className='bPlMB5'>
 				<Label className=''>{__('Z Index')}</Label>
 				<Device />
 			</PanelRow>
 			<NumberControl value={zIndex[device]} onChange={val => onChange(updateData(visibility, val, 'zIndex', device))} />
 		</>}
 
-		{isEnabled('overflow') && <SelectControl className='mt20' label={__('Overflow')} labelPosition='left' value={overflow} onChange={val => onChange(updateData(visibility, val, 'overflow'))} options={overflows} />}
+		{isEnabled('overflow') && <SelectControl className='bPlMT20' label={__('Overflow')} labelPosition='left' value={overflow} onChange={val => onChange(updateData(visibility, val, 'overflow'))} options={overflows} />}
 	</PanelBody>
 }
 export default withSelect((select) => {

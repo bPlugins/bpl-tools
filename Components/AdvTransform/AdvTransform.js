@@ -21,7 +21,7 @@ const AdvTransform = ({ value = {}, onChange = () => { }, device }) => {
 	return <>
 		<CustomPopover value={rotate} onClick={(val) => onChange({ ...value, rotate: val })} icon='edit' label={__('Rotate')} resetValues={rotateResetValue}>
 			<PanelRow>
-				<Label className='mt0'>{__('Rotate (deg)')}</Label>
+				<Label className='bPlMT0'>{__('Rotate (deg)')}</Label>
 				<Device />
 			</PanelRow>
 
@@ -31,14 +31,14 @@ const AdvTransform = ({ value = {}, onChange = () => { }, device }) => {
 
 			{rotate?.threeDRotate && <>
 				<PanelRow>
-					<Label className='mt0'>{__('Rotate X (deg)')}</Label>
+					<Label className='bPlMT0'>{__('Rotate X (deg)')}</Label>
 					<Device />
 				</PanelRow>
 
 				<RangeControl className='bPlPanelBody' value={rotate?.[device]?.x} min={-360} max={360} onChange={(val) => onChange({ ...value, rotate: { ...value.rotate, [device]: { ...value.rotate[device], x: val } } })} />
 
 				<PanelRow>
-					<Label className='mt0'>{__('Rotate Y (deg)')}</Label>
+					<Label className='bPlMT0'>{__('Rotate Y (deg)')}</Label>
 					<Device />
 				</PanelRow>
 
@@ -48,13 +48,13 @@ const AdvTransform = ({ value = {}, onChange = () => { }, device }) => {
 
 
 		<CustomPopover value={offset} resetValues={offsetResetValue} onClick={(val) => onChange({ ...value, offset: val })} className='bPlPanelBody' icon='edit' label={__('Offset')}>
-			<PanelRow> <Label className='mt0'>{__('Offset X')}</Label> <Device />
+			<PanelRow> <Label className='bPlMT0'>{__('Offset X')}</Label> <Device />
 			</PanelRow>
 
 			<UnitControl value={offset?.[device]?.x} min={-1000} max={1000} onChange={(val) => onChange({ ...value, offset: { ...value.offset, [device]: { ...value.offset[device], x: val } } })} />
 
 			<PanelRow>
-				<Label className='mt0'>{__('Offset Y')}</Label>
+				<Label className='bPlMT0'>{__('Offset Y')}</Label>
 				<Device />
 			</PanelRow>
 
@@ -67,7 +67,7 @@ const AdvTransform = ({ value = {}, onChange = () => { }, device }) => {
 
 			{scale?.isProportion ? <>
 				<PanelRow>
-					<Label className='mt0'>{__('Scale')}</Label>
+					<Label className='bPlMT0'>{__('Scale')}</Label>
 					<Device />
 				</PanelRow>
 
@@ -75,14 +75,14 @@ const AdvTransform = ({ value = {}, onChange = () => { }, device }) => {
 			</> :
 				<>
 					<PanelRow>
-						<Label className='mt0'>{__('Scale X')}</Label>
+						<Label className='bPlMT0'>{__('Scale X')}</Label>
 						<Device />
 					</PanelRow>
 
 					<RangeControl className='bPlPanelBody' value={scale?.[device]?.x} step={0.1} min={0} max={5} onChange={(val) => onChange({ ...value, scale: { ...value.scale, [device]: { ...value.scale[device], x: val } } })} />
 
 					<PanelRow>
-						<Label className='mt0'>{__('Scale Y')}</Label>
+						<Label className='bPlMT0'>{__('Scale Y')}</Label>
 						<Device />
 					</PanelRow>
 
@@ -93,14 +93,14 @@ const AdvTransform = ({ value = {}, onChange = () => { }, device }) => {
 
 		<CustomPopover value={skew} resetValues={skewResetValue} onClick={(val) => onChange({ ...value, skew: val })} icon='edit' label={__('Skew')}>
 			<PanelRow>
-				<Label className='mt0'>{__('Skew X (deg)')}</Label>
+				<Label className='bPlMT0'>{__('Skew X (deg)')}</Label>
 				<Device />
 			</PanelRow>
 
 			<RangeControl className='bPlPanelBody' defaultValue={0} min={-360} max={360} value={skew?.[device]?.x} onChange={(val) => onChange({ ...value, skew: { ...value.skew, [device]: { ...value.skew[device], x: val } } })} />
 
 			<PanelRow>
-				<Label className='mt0'>{__('Skew Y (deg)')}</Label>
+				<Label className='bPlMT0'>{__('Skew Y (deg)')}</Label>
 				<Device />
 			</PanelRow>
 

@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props label (optional): 'Select Icon' (String)
  * @props value (required): { class, fontSize, color } (Object)
  * @props onChange (required): (Function)
@@ -42,7 +42,7 @@ const IconControl = props => {
 
 	return <>
 		<PanelRow className={`bPlIconTitle ${className}`}>
-			<Label className='mt0 mb0'>{label}</Label>
+			<Label className='bPlMT0 bPlMB0'>{label}</Label>
 
 			<Tooltip text={generateTitle(value.class)} placement='top' position='top'>
 				<i className={value.class} />
@@ -71,7 +71,7 @@ const IconControl = props => {
 		</>}
 
 		{isColor && <>
-			<PanelRow className='mt20'>
+			<PanelRow className='bPlMT20'>
 				<Label className=''>{__('Color Type:')}</Label>
 				<BtnGroup value={getValue('colorType')} onChange={val => setValue('colorType', val)} options={bgTypes} size='small' />
 			</PanelRow>

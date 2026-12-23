@@ -4,7 +4,7 @@ A customizable notice component used to display alerts, warnings, and informatio
 
 ## Props
 
-- `className` (String): Additional CSS classes. Default: `'mt10'`.
+- `className` (String): Additional CSS classes. Default: `'bPlMT10'`.
 - `status` (String): The status/type of the notice (`'info'`, `'success'`, `'warning'`, `'danger'`). Default: `'info'`.
 - `isIcon` (Boolean): Whether to display the corresponding status icon. Default: `false`.
 - `children` (Node): The content to be displayed inside the notice.

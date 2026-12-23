@@ -51,7 +51,7 @@ const SelectPureControl = props => {
 	}, [JSON.stringify(value), JSON.stringify(options)]);
 
 	return label ? <div className={className}>
-		<Label className='mb5'>{label}</Label>
+		<Label className='bPlMB5'>{label}</Label>
 
 		<div ref={selectPureEl}></div>
 	</div> : <div className={className} ref={selectPureEl}></div>;

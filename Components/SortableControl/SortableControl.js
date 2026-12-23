@@ -78,7 +78,7 @@ const SortableControl = ({
 
 	return (
 		<div className={`bplSortableList ${className}`}>
-			<Label className="mb5">{label}</Label>
+			<Label className="bPlMB5">{label}</Label>
 
 			<DndContext
 				sensors={sensors}

@@ -26,7 +26,7 @@ const BorderShadow = ({ borderShadow, onChange, enabled }) => {
 				{isEnabled('border') && <>
 					<BorderBoxControl label={__('Borders')} value={borderShadow?.[tab.name]?.border} onChange={val => onChange(updateData(borderShadow, val, tab.name, 'border'))} />
 
-					<PanelRow className='mt20 mb5'>
+					<PanelRow className='bPlMT20 bPlMB5'>
 						<Label className=''>{__('Border Radius')}</Label>
 					</PanelRow>
 					<BoxControl values={borderShadow?.[tab.name]?.radius} onChange={val => onChange(updateData(borderShadow, val, tab.name, 'radius'))} />
@@ -36,12 +36,12 @@ const BorderShadow = ({ borderShadow, onChange, enabled }) => {
 			</>}
 
 			{'hover' === tab.name && <>
-				<RangeControl className='mt10 mb10' label={__('Hover Transition')} value={borderShadow?.transition || 0.4} onChange={val => onChange(updateData(borderShadow, val, 'transition'))} min={0} max={10} step={0.05} />
+				<RangeControl className='bPlMT10 bPlMB10' label={__('Hover Transition')} value={borderShadow?.transition || 0.4} onChange={val => onChange(updateData(borderShadow, val, 'transition'))} min={0} max={10} step={0.05} />
 
 				{isEnabled('border') && <>
-					<BorderBoxControl className='mt20' label={__('Borders')} value={borderShadow?.[tab.name]?.border} onChange={val => onChange(updateData(borderShadow, val, tab.name, 'border'))} />
+					<BorderBoxControl className='bPlMT20' label={__('Borders')} value={borderShadow?.[tab.name]?.border} onChange={val => onChange(updateData(borderShadow, val, tab.name, 'border'))} />
 
-					<PanelRow className='mt20 mb5'>
+					<PanelRow className='bPlMT20 bPlMB5'>
 						<Label className=''>{__('Border Radius')}</Label>
 					</PanelRow>
 					<BoxControl values={borderShadow?.[tab.name]?.radius} onChange={val => onChange(updateData(borderShadow, val, tab.name, 'radius'))} />

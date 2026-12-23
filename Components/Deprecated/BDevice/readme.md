@@ -39,7 +39,7 @@ const [device, setDevice] = useState('desktop');
 
 return <>
 	<PanelRow>
-		<Label className='mb5'>{__('Columns:', 'text-domain')}</Label>
+		<Label className='bPlMB5'>{__('Columns:', 'text-domain')}</Label>
 		<BDevice device={device} onChange={val => setDevice(val)} />
 	</PanelRow>
 	<RangeControl value={columns[device]} onChange={val => setAttributes({ columns: { ...columns, [device]: val } })} min={1} max={6} step={1} beforeIcon='grid-view' />

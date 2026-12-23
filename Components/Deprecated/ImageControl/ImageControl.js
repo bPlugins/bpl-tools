@@ -24,9 +24,9 @@ export const ImageHolderControl = props => {
 	const onImageSelect = ({ id, url, alt, title }) => onChange({ ...value, id, url, alt, title });
 
 	return <div className={className}>
-		<Label className='mb5'>{label}</Label>
+		<Label className='bPlMB5'>{label}</Label>
 
-		<div className='editImageHolder'>
+		<div className='bPlEditImageHolder'>
 			<div className='mediaControl'>
 				<MediaUpload allowedTypes={['image']} value={value?.id} onSelect={onImageSelect} render={({ open }) =>
 					!value.url ? <div className='btnControl'>
@@ -57,7 +57,7 @@ export const ChangeImageData = withSelect((select, props) => {
 
 	return <div className={className}>
 		{value?.url && !isBlobURL(value?.url) && <>
-			<Label className='mb5'>{__('Alt Text (Alternative Text):')}</Label>
+			<Label className='bPlMB5'>{__('Alt Text (Alternative Text):')}</Label>
 			<TextControl value={value?.alt} onChange={val => setValue('alt', val)} />
 		</>}
 

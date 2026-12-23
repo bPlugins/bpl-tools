@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props label: 'Border Settings' (String)
  * @props border: { width, style, color, side, radius } (Object)
  * @props onChange: (Function)
@@ -65,7 +65,7 @@ const BorderControl = props => {
 	];
 
 	return <PanelRow className={`bPlDropdown ${className}`}>
-		<Label className='mt5'>{label}</Label>
+		<Label className='bPlMT5'>{label}</Label>
 
 		<Dropdown className='bPlDropdownContainer' contentClassName='bPlDropdownPopover' popoverProps={{ placement: 'bottom-end' }}
 			renderToggle={({ isOpen, onToggle }) => <Button icon='edit' onClick={onToggle} aria-expanded={isOpen} />}
@@ -89,7 +89,7 @@ const BorderControl = props => {
 					{value?.side && value?.side !== getDefault('side') && resetValue('side')}
 				</PanelRow>
 
-				<div className='bPlBoxControl mt20'>
+				<div className='bPlBoxControl bPlMT20'>
 					<Label className=''>{__('Radius:')}</Label>
 
 					<div className='sides'>

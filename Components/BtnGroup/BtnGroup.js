@@ -1,7 +1,7 @@
 /**
  * Button Group Component
  * @param {Object} props
- * @param {string} [props.className] - Additional CSS class for styling (e.g. 'mt20')
+ * @param {string} [props.className] - Additional CSS class for styling (e.g. 'bPlMT20')
  * @param {string} [props.label=''] - Label text to display above the button group
  * @param {string} [props.labelPosition='left'] - Layout position of the label
  * @param {string} props.value - Currently selected button value

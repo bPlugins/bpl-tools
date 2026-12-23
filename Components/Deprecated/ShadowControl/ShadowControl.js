@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props label: 'Box Shadow' (String)
  * @props shadow: { hOffset, vOffset, blur, spreed, color, isInset } (Object)
  * @props onChange: (Function)
@@ -27,7 +27,7 @@ const ShadowControl = props => {
 	const resetValue = property => <Button icon='image-rotate' className='bPlResetVal' onClick={() => setDefault(property)} />
 
 	return <PanelRow className={`bPlDropdown ${className}`}>
-		<Label className='mt5'>{label}</Label>
+		<Label className='bPlMT5'>{label}</Label>
 
 		<Dropdown className='bPlDropdownContainer' contentClassName='bPlDropdownPopover' popoverProps={{ placement: 'bottom-end' }}
 			renderToggle={({ isOpen, onToggle }) => <Button icon='edit' onClick={onToggle} aria-expanded={isOpen} />}
@@ -55,7 +55,7 @@ const ShadowControl = props => {
 
 				<ColorControl label={__('Color:')} value={getValue('color')} onChange={val => setValue('color', val)} defaultColor={getDefault('color')} />
 
-				{'box' === type && <ToggleControl className='mt20' label={__('Shadow Inset?')} checked={getValue('isInset')} onChange={val => setValue('isInset', val)} __nextHasNoMarginBottom />}
+				{'box' === type && <ToggleControl className='bPlMT20' label={__('Shadow Inset?')} checked={getValue('isInset')} onChange={val => setValue('isInset', val)} __nextHasNoMarginBottom />}
 			</>}
 		/>
 	</PanelRow>

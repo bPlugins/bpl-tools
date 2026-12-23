@@ -1,5 +1,5 @@
 /**
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props label (optional): 'Typography' (String)
  * @props typography (required): {fontFamily, fontWeight, fontSize, fontStyle, textTransform, textDecoration, lineHeight, letterSpace} (Object)
  * @props onChange (required): (Function)
@@ -99,8 +99,8 @@ const Typography = props => {
 					</PanelRow>
 
 					{fontNote
-						? hasFontFamily && <p className='mt10 bPlTypoFontNote'>{fontNote}</p>
-						: <ToggleControl className='mt10' label={__('Load Google Font')} checked={getValue('isUploadFont')} onChange={val => setValue('isUploadFont', val)} __nextHasNoMarginBottom />}
+						? hasFontFamily && <p className='bPlMT10 bPlTypoFontNote'>{fontNote}</p>
+						: <ToggleControl className='bPlMT10' label={__('Load Google Font')} checked={getValue('isUploadFont')} onChange={val => setValue('isUploadFont', val)} __nextHasNoMarginBottom />}
 				</> : <PanelRow>
 					<Label className=''>{__('Weight:')}</Label>
 					<SelectControl value={getValue('fontWeight') || ''} onChange={val => setValue('fontWeight', val)} options={fontWeights()} />
@@ -108,7 +108,7 @@ const Typography = props => {
 
 
 				{/* Font Size */}
-				<Flex className='mt20'>
+				<Flex className='bPlMT20'>
 					<Label className=''>{__('Font Size:')}</Label>
 
 					<BDevice device={device} onChange={val => setDevice(val)} />
@@ -117,33 +117,33 @@ const Typography = props => {
 				</Flex>
 
 				{/* Font Style */}
-				<PanelRow className='mt20'>
+				<PanelRow className='bPlMT20'>
 					<Label className=''>{__('Font Style:')}</Label>
 					<SelectControl value={getValue('fontStyle') || ''} onChange={val => setValue('fontStyle', val)} options={fontStyles} />
 					{resetValue('fontStyle')}
 				</PanelRow>
 
 				{/* Text Transform */}
-				<PanelRow className='mt20'>
-					<Label className='mt5'>{__('Text Transform:')}</Label>
+				<PanelRow className='bPlMT20'>
+					<Label className='bPlMT5'>{__('Text Transform:')}</Label>
 					<BtnGroup value={getValue('textTransform')} onChange={val => setValue('textTransform', val)} options={textTransforms} isTextIcon={true} />
 				</PanelRow>
 
 				{/* Text Decoration */}
-				<PanelRow className='mt20'>
+				<PanelRow className='bPlMT20'>
 					<Label className=''>{__('Text Decoration:')}</Label>
 					<SelectControl value={getValue('textDecoration') || ''} onChange={val => setValue('textDecoration', val)} options={textDecorations} />
 					{resetValue('textDecoration')}
 				</PanelRow>
 
 				{/* Line Height */}
-				<PanelRow className='mt20'>
+				<PanelRow className='bPlMT20'>
 					<UnitControl label={__('Line Height:')} labelPosition='left' value={getValue('lineHeight')} onChange={val => setValue('lineHeight', val)} units={[pxUnit(24), perUnit(135), emUnit(2), remUnit(2)]} isResetValueOnUnitChange={true} />
 					{resetValue('lineHeight')}
 				</PanelRow>
 
 				{/* Letter Spacing */}
-				<PanelRow className='mt20'>
+				<PanelRow className='bPlMT20'>
 					<UnitControl label={__('Letter Spacing:')} labelPosition='left' value={getValue('letterSpace')} onChange={val => setValue('letterSpace', val)} units={[pxUnit(), emUnit(), remUnit()]} />
 					{resetValue('letterSpace')}
 				</PanelRow>
