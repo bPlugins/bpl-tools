@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 4.0.0 — 2026-12-23
+
 - **Breaking:** the spacing helpers in `Components/style.scss` are prefixed: `gap*` → `bPlGap*`, `mt*` → `bPlMT*`, `mb*` → `bPlMB*`, `ml*` → `bPlML*`, `mr*` → `bPlMR*` (same values: 0, 3, 5, 10, 15, 20, 30, 35). Every bpl-tools component uses the new names. A plugin that writes `className='mt20'` in its own code loses that spacing until it switches to `bPlMT20`.
 - `Components/style.scss`: removed the editor-wide rules `.edit-post-visual-editor .editor-styles-wrapper { max-width: inherit }`, `.wp-block[data-align='full'] { max-width: 100% }` and `.components-button.has-icon .dashicon { margin: 0 }`. They changed every block and icon button in the editor, not only ours.
 - Generic class names are scoped or prefixed (camelCase): `Admin/Blocks` `.dashboardBlocks` now sits under `:where(.bPlDashboardBlocks, .bPlDashboardBlocksCard)` (same specificity); `PanelSelectControl` `anchor-list-admin-panel` → `bPlAnchorListAdminPanel`, `anchor-admin-panel-list(-plus-icon)` → `anchorAdminPanelList(PlusIcon)`, `popover-anchor-admin-panel` → `bPlPopoverAnchorAdminPanel`; `SolidBackground` `panel-custom-color-control-container` → `bPlPanelCustomColorControlContainer`; deprecated `ImageControl` `editImageHolder` → `bPlEditImageHolder`; `RadioControlPro` `radioControlRadioControlPro` → `bPlRadioControlPro`, label classes → `radioControlLabelContainer`, `radioControlLabelPro`, `radioControlOpacity75/50`.
