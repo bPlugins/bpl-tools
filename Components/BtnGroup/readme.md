@@ -1,6 +1,6 @@
 # BtnGroup
 
-BtnGroup is used to use button group like radio option.
+BtnGroup is a group of buttons that works like a radio option. It is a WordPress `ToggleGroupControl` (`ButtonGroup` is deprecated): text options use `ToggleGroupControlOption`, icon options (`isIcon`) use `ToggleGroupControlOptionIcon`. Clicking the selected option again sets `defaultValue`.
 
 
 ## Table of contents
@@ -108,7 +108,7 @@ If want to use text as icon set it true. And use text in icon property of option
 
 ### size
 
-If want to use small size button group use `small` value.
+No longer has any effect: a `ToggleGroupControl` has one size (40px high). Kept so older calls still work.
 
 - Type: `String`
 - Required: No

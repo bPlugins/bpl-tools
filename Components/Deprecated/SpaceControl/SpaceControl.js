@@ -7,7 +7,7 @@
  */
 
 import { __ } from '@wordpress/i18n';
-import { PanelRow, __experimentalUnitControl as UnitControl, Button, Tooltip, Dashicon } from '@wordpress/components';
+import { PanelRow, __experimentalUnitControl as UnitControl, Button, Dashicon, __experimentalToggleGroupControl as ToggleGroupControl, __experimentalToggleGroupControlOption as ToggleGroupControlOption } from '@wordpress/components';
 
 import './SpaceControl.scss';
 import Label from '../../Label/Label';
@@ -74,22 +74,18 @@ const SpaceControl = props => {
 		<PanelRow>
 			<Label className=''>{label}</Label>
 
-			<div role='group' className='components-button-group bPlBtnGroup'>
-				<Tooltip text={__('Vertical, Horizontal')} placement='top' position='top'>
-					<Button className='side2' size='small' isPrimary={2 === getValue('side')} aria-pressed={2 === getValue('side')} onClick={() => onChange({ ...value, ['side']: 2, ['vertical']: `${(getIntVal('top') + getIntVal('bottom')) / 2}px`, ['horizontal']: `${(getIntVal('left') + getIntVal('right')) / 2}px` })}>
-						<span className='scrollIcon'>{scrollIcon}</span>
-						<span className='sideScrollIcon'>{scrollIcon}</span>
-					</Button>
-				</Tooltip>
-				<Tooltip text={__('Top, Right, Bottom, Left')} placement='top' position='top'>
-					<Button size='small' isPrimary={4 === getValue('side')} aria-pressed={4 === getValue('side')} onClick={() => onChange({ ...value, ['side']: 4, ['top']: getValue('vertical'), ['right']: getValue('horizontal'), ['bottom']: getValue('vertical'), ['left']: getValue('horizontal') })}>
-						<Dashicon icon='arrow-up-alt' />
-						<Dashicon icon='arrow-right-alt' />
-						<Dashicon icon='arrow-down-alt' />
-						<Dashicon icon='arrow-left-alt' />
-					</Button>
-				</Tooltip>
-			</div>
+			<ToggleGroupControl className='bPlBtnGroup' label={__('Sides')} hideLabelFromVision value={getValue('side')} onChange={val => 2 === val ? onChange({ ...value, ['side']: 2, ['vertical']: `${(getIntVal('top') + getIntVal('bottom')) / 2}px`, ['horizontal']: `${(getIntVal('left') + getIntVal('right')) / 2}px` }) : 4 === val ? onChange({ ...value, ['side']: 4, ['top']: getValue('vertical'), ['right']: getValue('horizontal'), ['bottom']: getValue('vertical'), ['left']: getValue('horizontal') }) : null} __next40pxDefaultSize __nextHasNoMarginBottom>
+				<ToggleGroupControlOption className='side2' value={2} aria-label={__('Vertical, Horizontal')} showTooltip label={<>
+					<span className='scrollIcon'>{scrollIcon}</span>
+					<span className='sideScrollIcon'>{scrollIcon}</span>
+				</>} />
+				<ToggleGroupControlOption value={4} aria-label={__('Top, Right, Bottom, Left')} showTooltip label={<>
+					<Dashicon icon='arrow-up-alt' />
+					<Dashicon icon='arrow-right-alt' />
+					<Dashicon icon='arrow-down-alt' />
+					<Dashicon icon='arrow-left-alt' />
+				</>} />
+			</ToggleGroupControl>
 
 			{!triCompare(value, defaults, defaultVal) && <Button icon='image-rotate' className='bPlResetVal' onClick={() => {
 				const obj = { side: getDefault('side'), vertical: getDefault('vertical'), horizontal: getDefault('horizontal'), top: getDefault('top'), right: getDefault('right'), bottom: getDefault('bottom'), left: getDefault('left') }

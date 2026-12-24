@@ -18,6 +18,7 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- `Components/BtnGroup` and `Components/Deprecated/SpaceControl` are now WordPress `ToggleGroupControl`s, because `ButtonGroup` is deprecated. Text options use `ToggleGroupControlOption` and icon options use `ToggleGroupControlOptionIcon`. BtnGroup keeps its props and its `(value, def)` onChange; clicking the selected option again still gives `defaultValue`. Its `size` prop no longer has an effect: the group is 40px high. The old `.bPlBtnGroup .components-button` styles stay for plugins that still build their own button group.
 - `Components/AdvBackground`: no Video tab: video backgrounds are Pro only, and bpl-tools-pro keeps them. The `isVideo` prop and the `video` value are gone, and `getAdvBGCSS` no longer adds a `<video>` element for `type: 'video'`. A block saved with a video background shows no background, and its settings open on the Color tab. No plugin built on bpl-tools showed the tab, because `Advanced` always passed `isVideo={false}`.
 
 ## 3.2.0 — 2026-12-24
