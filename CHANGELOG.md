@@ -43,19 +43,21 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - `package-lock.json` is committed (it was ignored), so `npm ci` installs the dependency versions this release was built with.
 - `Typography`: changing a setting no longer throws when the saved value is `[]` (a block.json default of `{}` reaches the editor as `[]`).
 - Template Library favorites: the hearts stay disabled until the saved favorites have loaded, saves run one after another from the full list, and a failed load shows an error with Try again (before, a click while loading or after a failure could overwrite the saved favorites).
-- Template Library: a failed Load More keeps the templates already shown and offers Try again under the list; the Favorites tab shows its loading error with Try again instead of "No Templates Found!!".
+- Template Library: a failed Load More keeps the templates already shown and offers Try again under the list; the Favorites tab shows its loading error with Try again instead of "No Templates Found!!", shows a spinner while the saved favorites load, and clears the error once no favorite is left to load.
+- Template Library: when only the categories fail, the sidebar shows the error with Try again, and the templates and Load More stay. The Modal and Sidebar take `mainError` and `retryMain`.
 - Animations: duration and delay are converted from seconds to milliseconds (`1` was 1 ms), a missing duration is 400 ms, and the Animation panel's default duration is 0.4 s. New `secondsToMs()` in `utils/common`.
-- Animation preview in the editor finds the block inside the editor iframe, plays it when it is in view, and plays it again only when the animation settings change. New `getEditorDocuments()` and `queryEditorElement()` in `utils/common`.
+- Animation preview in the editor finds the block inside the editor iframe, plays it while any part of it is on the screen (so a block taller than the canvas shows), and plays it again only when the animation settings change. A setting that rewrites the block's classes (Columns, Layout) no longer hides it, and Animation "None" removes the preview. New `getEditorDocuments()` and `queryEditorElement()` in `utils/common`.
 - A border width or separator height below 1 (`0.5px`, `0.3em`) is printed; it was read as 0 and left out.
-- `isValidCSS` prints a numeric 0 (opacity 0, z-index 0) instead of nothing.
+- `isValidCSS` prints a numeric 0 (opacity 0, z-index 0) instead of nothing. Z-index 0 also gets `position: relative`, so it works.
+- `getIconCSS`: an icon size of 0 prints `font-size: 0px` (it kept the inherited size); an empty size prints none.
 - `useWPOptionQuery`: a failed load (403, network) ends loading and sets `isError` with the server's message; it waited forever before.
-- `ItemsPanel`: Duplicate places the copy right after the original, opens it, and gives it a new `id` / `_key` (a string id keeps the original as its prefix; a number id becomes the highest + 1).
-- `ItemsPanel`: removing an item keeps the open item open (removing the open one opens the one before it), in every design.
+- `ItemsPanel`: Duplicate places the copy right after the original and opens it, in every design. A text `id` or `_key` gets a new value with the original as its prefix; a number `id` is copied unchanged, because Document Library and Image Gallery keep the file's Media Library id there.
+- `ItemsPanel`: removing an item keeps the open item open. In the sortable and single designs, removing the open item opens the one before it, and a list whose items are all closed stays closed. In `design='all'` the open panels move with their items, and removing one opens no other.
 - `BorderShadow`, `Advanced` background: a transition of 0 shows 0 in the slider (it showed 0.4).
 - `IconControl`: a size or other value of 0 shows 0 instead of the default.
 - `AdvBackground`: drawing the tabs no longer saves; only choosing a different tab does.
 - `MediaControl`: typing an image address no longer warns about a controlled/uncontrolled input.
-- `Background`: a saved Size of Default (`''`) shows Default, not the block's default size.
+- `Background`: a saved Attachment, Repeat or Size of Default (`''`) shows Default, not the block's default.
 
 - `Components/BtnGroup` and `Components/Deprecated/SpaceControl` are now WordPress `ToggleGroupControl`s, because `ButtonGroup` is deprecated. Text options use `ToggleGroupControlOption` and icon options use `ToggleGroupControlOptionIcon`. BtnGroup keeps its props and its `(value, def)` onChange; clicking the selected option again still gives `defaultValue`. Its `size` prop no longer has an effect: the group is 40px high. The old `.bPlBtnGroup .components-button` styles stay for plugins that still build their own button group.
 - `Components/AdvBackground`: no Video tab: video backgrounds are Pro only, and bpl-tools-pro keeps them. The `isVideo` prop and the `video` value are gone, and `getAdvBGCSS` no longer adds a `<video>` element for `type: 'video'`. A block saved with a video background shows no background, and its settings open on the Color tab. No plugin built on bpl-tools showed the tab, because `Advanced` always passed `isVideo={false}`.

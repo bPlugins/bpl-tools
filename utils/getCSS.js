@@ -96,7 +96,7 @@ export const getIconCSS = (icon, isSize = true, isColor = true) => {
 		`color: transparent; background-image: ${gradient}; -webkit-background-clip: text; background-clip: text;` : isValidCSS('color', color);
 
 	const styles = `
-		${!fontSize || !isSize ? '' : isValidCSS('font-size', fontSize ? `${fontSize}px` : '')}
+		${[undefined, null, ''].includes(fontSize) || !isSize ? '' : isValidCSS('font-size', `${fontSize}px`)}
 		${isColor ? colorCSS : ''}
 	`;
 

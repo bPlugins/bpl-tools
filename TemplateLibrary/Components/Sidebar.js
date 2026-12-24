@@ -3,6 +3,8 @@
 	*
 	* @props main (optional): Taxonomy/category data keyed by type (Object)
 	* @props mainLoading (optional): Whether category data is loading (Boolean)
+	* @props mainError (optional): Why the categories could not be loaded (String)
+	* @props retryMain (optional): Loads the categories again (Function)
 	* @props setTemplates (required): Templates list setter (Function)
 	* @props type (optional): Active template type ('patterns' or 'pages') (String)
 	* @props category (optional): Active category name (String)
@@ -27,6 +29,8 @@ import { searchIcon } from '../../utils/icons';
 const Sidebar = ({
 	main,
 	mainLoading,
+	mainError = '',
+	retryMain,
 	setTemplates,
 	type,
 	category,
@@ -132,6 +136,11 @@ const Sidebar = ({
 		</div>}
 
 		<div className='sidebarHeading'>{__('Categories')}</div>
+
+		{mainError && !mainLoading && <div className='sidebarCategoriesError' role='alert'>
+			<p>{mainError}</p>
+			{retryMain && <button type='button' onClick={retryMain}>{__('Try again')}</button>}
+		</div>}
 
 		<div className='sidebarCategories'>
 			{mainLoading ? <div className='bPlPlaceCenter'>

@@ -25,8 +25,10 @@ const useFavoriteTemplates = (nonce, ajaxAction, favorites, enabled) => {
 		const missing = ['patterns', 'pages'].some((t) =>
 			(favorites[t] || []).some((id) => !have.has(`${t}-${id}`)));
 
+		// Nothing to fetch (every favorite is cached, or none is left): no error either
 		if (!missing) {
 			setIsLoading(false);
+			setError('');
 			return undefined;
 		}
 

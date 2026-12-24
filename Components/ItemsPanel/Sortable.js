@@ -84,7 +84,7 @@
 // export default Sortable;
 
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
 	DndContext,
@@ -180,7 +180,15 @@ const Sortable = (props) => {
 	const items = attributes ? attributes[arrKey] : value;
 
 	const [active, setActive] = useState(activeIndex ?? 0);
-	useEffect(() => setActive(activeIndex ?? 0), [activeIndex]);
+
+	// An activeIndex this list set itself (after a remove or a copy) is already applied here; only a
+	// change from the block opens an item. So a closed list stays closed when an earlier item is removed.
+	const ownIndex = useRef();
+	useEffect(() => {
+		const own = undefined !== ownIndex.current && ownIndex.current === activeIndex;
+		ownIndex.current = undefined;
+		if (!own) setActive(activeIndex ?? 0);
+	}, [activeIndex]);
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
@@ -189,7 +197,7 @@ const Sortable = (props) => {
 	// After a removal the open item stays open: it moves up one when an earlier item goes, and only
 	// when it is the removed item does the one before it open.
 	const removeItem = (e, index) => {
-		props.removeItem(e, index);
+		ownIndex.current = props.removeItem(e, index);
 
 		if (null === active || undefined === active) return;
 		if (index < active) {
@@ -197,6 +205,15 @@ const Sortable = (props) => {
 		} else if (index === active) {
 			setActive(0 === index ? 0 : index - 1);
 		}
+	};
+
+	// The copy goes right after the original and opens. A block's own handleCopy decides for itself.
+	const duplicateItem = (e, index) => {
+		const copyIndex = props.duplicateItem(e, index);
+		if ('number' !== typeof copyIndex) return;
+
+		ownIndex.current = copyIndex;
+		setActive(copyIndex);
 	};
 
 	const handleDragEnd = ({ active: dragged, over }) => {
@@ -218,6 +235,7 @@ const Sortable = (props) => {
 
 		if (newActive !== active) {
 			setActive(newActive);
+			ownIndex.current = newActive;
 			props.setActiveIndex?.(newActive);
 		}
 	};
@@ -243,6 +261,7 @@ const Sortable = (props) => {
 							setActive={setActive}
 							{...props}
 							removeItem={removeItem}
+							duplicateItem={duplicateItem}
 						/>
 					))}
 				</div>

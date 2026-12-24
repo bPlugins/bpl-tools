@@ -202,11 +202,15 @@ const TemplateLibrary = ({
 				templates: isFavorites ? favVisible : templates,
 				setTemplates,
 				totalCount,
-				templatesLoading: isFavorites ? favLoading : templatesLoading,
-				templatesError: isFavorites ? (favoritesError || favError) : (listError || mainError),
-				// "Try again" asks for what failed: the saved favorites, the favorite templates, the
-				// list (the same page, for Load More) or the categories.
-				retryTemplates: isFavorites ? (favoritesError ? retryFavorites : retryFavTemplates) : (listError ? retryList : retryMain),
+				// Favorites are loading until the saved favorites have loaded too (not "No Templates Found!!")
+				templatesLoading: isFavorites ? (favLoading || (!favoritesReady && !favoritesError)) : templatesLoading,
+				templatesError: isFavorites ? (favoritesError || favError) : listError,
+				// "Try again" asks for what failed: the saved favorites, the favorite templates, or the
+				// list (the same page, for Load More).
+				retryTemplates: isFavorites ? (favoritesError ? retryFavorites : retryFavTemplates) : retryList,
+				// The categories failing leaves the list and Load More alone: the sidebar says so.
+				mainError: isFavorites ? '' : mainError,
+				retryMain,
 				types,
 				type,
 				refetchTemplates,

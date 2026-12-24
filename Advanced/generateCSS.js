@@ -1,4 +1,4 @@
-import { isExist, queryEditorElement, secondsToMs } from '../utils/common';
+import { queryEditorElement, secondsToMs } from '../utils/common';
 import { deskBreakpoint, mobileBreakpoint, tabBreakpoint, tabOnlyBreakpoint } from '../utils/data';
 import { getAdvBGCSS, getBorderBoxCSS, getBoxCSS, getMultiShadowCSS, getOverlayCSS, isValidCSS } from '../utils/getCSS';
 
@@ -43,7 +43,9 @@ const visibilityCSS = (visibility) => {
 	const { zIndex, overflow } = visibility || {};
 
 	const overflowCSS = ['auto', 'hidden', 'visible', 'scroll', 'clip'].includes(overflow) ? `overflow: ${overflow};` : '';
-	const zIndexCSS = device => `${isValidCSS('z-index', zIndex?.[device])} ${isValidCSS('position', isExist(zIndex?.[device]) ? 'relative' : '')}`
+	// z-index needs a position to work; 0 is a value here, so it gets one too
+	const hasZIndex = device => ![undefined, null, ''].includes(zIndex?.[device]);
+	const zIndexCSS = device => `${isValidCSS('z-index', zIndex?.[device])} ${isValidCSS('position', hasZIndex(device) ? 'relative' : '')}`
 
 	return {
 		desktop: zIndexCSS('desktop') + overflowCSS,
@@ -86,53 +88,96 @@ const transitionCSS = (background, borderShadow) => {
 // 		element.setAttribute('data-aos-delay', animation.delay || 0);
 // 	}
 // }
-// Editor preview state per block element: whether it is in view, and the animation last applied.
+// Editor preview state per block element: whether it is in view, the animation last applied, and the
+// observers that keep it playing.
 const animationPreviews = new WeakMap();
+
+const win = element => element?.ownerDocument?.defaultView || window;
+
+// Animation "None" in the editor: the block drops what the preview set on it
+const clearAnimationPreview = (element) => {
+	const preview = animationPreviews.get(element);
+	if (!preview) return;
+
+	preview.observer?.disconnect();
+	preview.classObserver?.disconnect();
+	win(element)?.clearTimeout?.(preview.timer);
+	animationPreviews.delete(element);
+
+	['data-aos', 'data-aos-duration', 'data-aos-delay'].forEach(attr => element.removeAttribute(attr));
+	element.classList.remove('aos-init', 'aos-animate');
+};
 
 export const animationFn = (animation, id, isBackend) => {
 	const selector = isBackend ? `#${id} > div` : `#${id}`;
 	// In the editor the block is drawn inside the editor's iframe, not in the admin page.
 	const element = isBackend ? queryEditorElement(selector) : document.querySelector(selector);
-	if (element && animation && animation.type) {
-		const win = element.ownerDocument?.defaultView || window;
+	if (!element) return;
 
-		// The Animation control saves seconds; AOS reads milliseconds (default 0.4 s)
-		element.setAttribute('data-aos', animation.type);
-		element.setAttribute('data-aos-duration', secondsToMs(animation.duration, 400));
-		element.setAttribute('data-aos-delay', secondsToMs(animation.delay, 0));
+	if (!animation?.type) {
+		isBackend && clearAnimationPreview(element);
+		return;
+	}
 
-		if (!element.classList.contains('aos-init')) {
-			element.classList.add('aos-init');
-			win?.AOS?.init?.();
-		}
+	const view = win(element);
 
-		if (isBackend) {
-			let preview = animationPreviews.get(element);
+	// The Animation control saves seconds; AOS reads milliseconds (default 0.4 s)
+	element.setAttribute('data-aos', animation.type);
+	element.setAttribute('data-aos-duration', secondsToMs(animation.duration, 400));
+	element.setAttribute('data-aos-delay', secondsToMs(animation.delay, 0));
 
-			// One observer per element, however often the block re-renders
-			if (!preview && win.IntersectionObserver) {
-				preview = { inView: false, key: '' };
-				animationPreviews.set(element, preview);
+	if (!element.classList.contains('aos-init')) {
+		element.classList.add('aos-init');
+		view?.AOS?.init?.();
+	}
 
-				new win.IntersectionObserver((entries) => {
-					entries.forEach(entry => {
-						preview.inView = entry.intersectionRatio > 0.5;
-						element.classList.toggle('aos-animate', preview.inView);
-					});
-				}, { threshold: [0.5] }).observe(element);
-			}
+	if (!isBackend) return;
 
-			// A changed type, duration or delay plays again, so the user sees the new animation.
-			const key = [animation.type, animation.duration, animation.delay].join('|');
-			if (preview && preview.key !== key) {
-				const replay = '' !== preview.key && preview.inView;
-				preview.key = key;
+	let preview = animationPreviews.get(element);
 
-				if (replay) {
-					element.classList.remove('aos-animate');
-					win.setTimeout(() => preview.inView && element.classList.add('aos-animate'), 50);
+	// One set of observers per element, however often the block re-renders
+	if (!preview && view.IntersectionObserver) {
+		preview = { inView: false, key: '', replaying: false, timer: 0 };
+		animationPreviews.set(element, preview);
+
+		// In view as soon as any part of the block is on the screen (as bblocks-reveal.js does on the
+		// page), so a block taller than the canvas still shows.
+		preview.observer = new view.IntersectionObserver((entries) => {
+			entries.forEach(entry => {
+				preview.inView = entry.isIntersecting;
+				element.classList.toggle('aos-animate', preview.inView);
+			});
+		}, { threshold: 0 });
+		preview.observer.observe(element);
+
+		// React writes the whole class attribute again when a setting changes the block's classes
+		// (Columns, Layout…), which drops aos-init and aos-animate. Put them back before the browser
+		// paints, so the block stays visible and does not play again.
+		if (view.MutationObserver) {
+			preview.classObserver = new view.MutationObserver(() => {
+				if (!element.classList.contains('aos-init')) element.classList.add('aos-init');
+				if (preview.inView && !preview.replaying && !element.classList.contains('aos-animate')) {
+					element.classList.add('aos-animate');
 				}
-			}
+			});
+			preview.classObserver.observe(element, { attributes: true, attributeFilter: ['class'] });
+		}
+	}
+
+	// A changed type, duration or delay plays again, so the user sees the new animation.
+	const key = [animation.type, animation.duration, animation.delay].join('|');
+	if (preview && preview.key !== key) {
+		const replay = '' !== preview.key && preview.inView;
+		preview.key = key;
+
+		if (replay) {
+			preview.replaying = true;
+			element.classList.remove('aos-animate');
+			view.clearTimeout(preview.timer);
+			preview.timer = view.setTimeout(() => {
+				preview.replaying = false;
+				preview.inView && element.classList.add('aos-animate');
+			}, 50);
 		}
 	}
 };
