@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 3.2.0 — 2026-12-24
+
 - `Components/style.scss`: the button groups (`BtnGroup`, `BtnGroupPro`, `SpaceControl`), now `ToggleGroupControl`s, get the old BtnGroup look again in panels and popups: the selected option is blue with white text or icon, the others are dark, and hovering one turns it orange with white text. The old `.components-button` rules stay for plugins that still build their own button group.
 - `BtnGroup`, `BButtonGroup`: clicking the selected option no longer saves an empty value. The click clears the choice only when the control is given a `defaultValue` (it then sets that value); without one it does nothing. `Typography`'s text transform passes `defaultValue=''`, so it can still be cleared. Plugins that rely on click-to-clear elsewhere should pass `defaultValue`.
 - `Deprecated/SpaceControl`: going from 4 sides to 2 keeps the units (1em and 3em give 2em; with different units the first side is kept). A click on the active side mode changes nothing.
@@ -38,8 +40,7 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - `sanitizeHTML` drops a `style` attribute that would load something (`url()`, `image-set()`, CSS escapes…). New `cssLoadsResource()` in `utils/common`; `sanitizeCSSValue` uses it and now also refuses `src()`.
 - Dashboard header: "Upgrade Pro" uses an arrow icon instead of a padlock.
 - Removed unused CSS: the video modal (`.bPlVideoModal*` and its two keyframes; dashboard videos open on YouTube) and `.bPlInspectorInfo .onSale`.
-
-## 3.2.0 — 2026-12-24
+- `package-lock.json` is committed (it was ignored), so `npm ci` installs the dependency versions this release was built with.
 
 - `Components/BtnGroup` and `Components/Deprecated/SpaceControl` are now WordPress `ToggleGroupControl`s, because `ButtonGroup` is deprecated. Text options use `ToggleGroupControlOption` and icon options use `ToggleGroupControlOptionIcon`. BtnGroup keeps its props and its `(value, def)` onChange; clicking the selected option again still gives `defaultValue`. Its `size` prop no longer has an effect: the group is 40px high. The old `.bPlBtnGroup .components-button` styles stay for plugins that still build their own button group.
 - `Components/AdvBackground`: no Video tab: video backgrounds are Pro only, and bpl-tools-pro keeps them. The `isVideo` prop and the `video` value are gone, and `getAdvBGCSS` no longer adds a `<video>` element for `type: 'video'`. A block saved with a video background shows no background, and its settings open on the Color tab. No plugin built on bpl-tools showed the tab, because `Advanced` always passed `isVideo={false}`.
