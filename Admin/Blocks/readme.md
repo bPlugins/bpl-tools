@@ -71,8 +71,7 @@ export default [
 	{
 		name: `${pluginSlug}/content-ticker`,
 		title: 'Content Ticker',
-		status: 'published',
-		isPremium: true
+		status: 'published'
 	}
 ];
 ```
@@ -97,15 +96,15 @@ import blocks from './utils/blocks';
 />
 ```
 
-### Free builds (`Free`, `CardFree`)
+### Overview card (`Card`)
 
-A WordPress.org free build imports the free variants. They take the same props, minus `isPremium` and `ProModal`, and bundle no Pro badge, "Get Pro" link or modal. A block's `isPremium` key is ignored, so list only blocks the free plugin has.
+`BlocksCard` shows the first blocks on the dashboard overview, with a link to the full list. It takes the same props as `Blocks`, plus `cardTitle`, `seeAllLink` and `visibleCount` (default 9). List only blocks the plugin has: there is no Pro badge or "Get Pro" link.
 
 ```js
-import BlocksFree from 'bpl-tools/Admin/Blocks/Free';
-import BlocksCardFree from 'bpl-tools/Admin/Blocks/CardFree';
+import Blocks from 'bpl-tools/Admin/Blocks';
+import BlocksCard from 'bpl-tools/Admin/Blocks/Card';
 
-<BlocksCardFree allBlocks={overviewBlocks} seeAllLink='#/blocks' visibleCount={9} disabledBlocks={disabledBlocks} status={savingStatus} onChange={handleBlocksChange} />
+<BlocksCard allBlocks={overviewBlocks} seeAllLink='#/blocks' visibleCount={9} disabledBlocks={disabledBlocks} status={savingStatus} onChange={handleBlocksChange} />
 
-<BlocksFree pageTitle='All Blocks' allBlocks={blocks} disabledBlocks={disabledBlocks} status={savingStatus} onChange={handleBlocksChange} />
+<Blocks pageTitle='All Blocks' allBlocks={blocks} disabledBlocks={disabledBlocks} status={savingStatus} onChange={handleBlocksChange} />
 ```

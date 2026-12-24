@@ -1,23 +1,19 @@
-/**
-	* Overview Component: ./Base with the plan badge and upgrade link chosen by isPremium.
-	*
-	* @props isPremium (required): whether the plugin is premium (Boolean)
-	* Every other prop: see ./Base. A free plugin imports ./Free instead, which needs no flag.
-	*/
-
 import { __ } from '@wordpress/i18n';
 
 import OverviewBase from './Base';
-import FreeOverview from './Free';
-import { crownIcon } from '../../utils/icons';
+import { crownIcon, arrowRightIcon } from '../../utils/icons';
 
-import './pro.scss';
-
-const Overview = ({ isPremium, ...props }) => isPremium ? <OverviewBase
+/**
+ * Overview: the Free Plan badge and a link to the dashboard's Pricing tab.
+ * Takes the same props as ./Base, without the slots.
+ */
+const Overview = (props) => <OverviewBase
 	{...props}
-	planBadge={<span className='planBadge isPro'>
+	planBadge={<span className='planBadge isFree'>{__('Free Plan')}</span>}
+	upgradeLink={<a className='ghostBtn' href='#pricing'>
 		{crownIcon}
-		{__('Pro Plan')}
-	</span>}
-/> : <FreeOverview {...props} />;
+		{__('Upgrade to Pro')}
+		{arrowRightIcon}
+	</a>}
+/>;
 export default Overview;

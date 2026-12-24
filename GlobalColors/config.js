@@ -12,8 +12,7 @@ import { dispatch } from '@wordpress/data';
 
 export const THEME_PREFIX = '--wp--preset--color--';
 
-// extension: what a plugin's Pro edition adds to the palette (see Pro/index.js). Empty in a free build.
-const config = { enabled: false, prefix: '', title: '', icon: 'art', upgradeUrl: '', hasSidebar: false, extension: null };
+const config = { enabled: false, prefix: '', title: '', icon: 'art', upgradeUrl: '', hasSidebar: false };
 
 export const setConfig = values => Object.assign(config, values);
 export const getConfig = () => config;

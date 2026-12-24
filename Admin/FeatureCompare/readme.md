@@ -1,6 +1,6 @@
 # FeatureCompare
 
-Side-by-side Free vs Pro comparison table. Fetches live plan data from the bPlugins API (or takes it as a prop, see `FeatureCompareBase` below), renders plan price cards, a searchable feature breakdown table, and a Pro CTA banner. Checkout is launched via the Freemius JS overlay.
+Side-by-side Free vs Pro comparison table for plan data the plugin bundles (`product`). It renders plan price cards, a searchable feature breakdown table, and a Pro CTA banner. The buy buttons open the Freemius hosted checkout in a new tab. The page makes no request of its own.
 
 ## Import
 
@@ -12,21 +12,14 @@ import FeatureCompare from 'bpl-tools/Admin/FeatureCompare';
 
 ```js
 import FeatureCompare from '../../../../bpl-tools/Admin/FeatureCompare';
-
-// Hide route for premium users
-{!isPremium && <Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} {...props} />} />}
-```
-
-## Without a request (WordPress.org builds)
-
-`FeatureCompare` fetches the plan data from `api.bplugins.com` as soon as the page opens. WordPress.org reviewers treat that as phoning home ("Collecting User Data Without Opt-In Consent"), so a free plugin on WordPress.org imports `FeatureCompareBase` and passes the data itself. `FeatureCompareBase` takes the same props plus `product`, and its code makes no request, so the plugin's build contains no `api.bplugins.com` call.
-
-```js
-import FeatureCompareBase from '../../../../bpl-tools/Admin/FeatureCompare/Base';
 import { productInfo } from '../utils/data';
 
-<Route path='feature-comparison' element={<FeatureCompareBase plans={['free', 'pro']} product={productInfo} {...props} />} />
+<Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} product={productInfo} {...props} />} />
 ```
+
+## Plan data (`product`)
+
+WordPress.org reviewers treat a request to `api.bplugins.com` on page load as phoning home ("Collecting User Data Without Opt-In Consent"), so the plugin bundles the plan data and passes it as `product`.
 
 `productInfo` is a copy of `https://api.bplugins.com/wp-json/bpl/v1/products/{id}` kept in the plugin's `data.js`, with only what the page reads: `{ id, plans: [{ id, name, title, description, pricing, features: [{ title }] }] }`. Refresh it when the plans or prices change. The checkout always shows the real price.
 
@@ -34,15 +27,16 @@ import { productInfo } from '../utils/data';
 
 | Prop | Type | Required | Description |
 |---|---|---|---|
+| `product` | object | yes | The bundled plan data, `productInfo` above. Without `product.id` the page renders nothing |
 | `plans` | string[] | yes | Plan names to compare — must match the `name` field from the Freemius product (typically `['free', 'pro']`) |
-| `freemius` | object | yes | `{product_id, public_key}` from `dashboardInfo` — spread via `{...props}` |
+| `freemius` | object | yes | `{product_id}` from `dashboardInfo` — spread via `{...props}` |
 | `hero` | object | — | Override hero section: `{eyebrow?, title?, description?}` |
 | `ctaBanner` | object | — | Override bottom CTA: `{title?, description?, ctaLabel?}` |
 | `planDescriptions` | object | — | Override plan taglines: `{free?, pro?}` |
 
-## Data Fetching
+## Data
 
-On mount, fetches `https://api.bplugins.com/wp-json/bpl/v1/products/{product_id}`. Features are merged across visible plans and sorted so free features appear before Pro-only ones. If the request fails the component renders nothing.
+Features are merged across the visible plans and sorted so free features appear before Pro-only ones.
 
 ## Features
 

@@ -1,7 +1,7 @@
 /**
 	* useBlockToggles Hook
 	*
-	* Shared state for the free block lists (Free.js, CardFree.js): the disabled-block names, the saving flag and
+	* Shared state for the block lists (index.js, Card.js): the disabled-block names, the saving flag and
 	* the toast that follows the parent's save status.
 	*
 	* @param disabledBlocks (required): names of currently disabled blocks (Array)

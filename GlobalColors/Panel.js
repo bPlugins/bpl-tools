@@ -1,9 +1,6 @@
 /**
  * The plugin's colour panel: where an administrator edits the palette.
  * Everyone else sees it read-only.
- *
- * A plugin's Pro edition adds its own sections through the extension it passes to
- * enableGlobalColors() (see Pro/index.js). A free build has no such sections and no code for them.
  */
 import { __ } from '@wordpress/i18n';
 import { useDispatch, useSelect } from '@wordpress/data';
@@ -28,8 +25,7 @@ const GlobalColorsPanel = () => {
 	const { setPalette, save, discard } = useDispatch(getStore());
 
 	const { colors } = palette;
-	const { extension, upgradeUrl } = getConfig();
-	const Sections = extension?.Sections;
+	const { upgradeUrl } = getConfig();
 
 	const setColor = (slug, color) => setPalette({ ...palette, colors: { ...colors, [slug]: color } });
 
@@ -55,9 +51,7 @@ const GlobalColorsPanel = () => {
 			</div>
 		</div>
 
-		{Sections && <Sections palette={palette} setPalette={setPalette} canEdit={canEdit} />}
-
-		{!Sections && upgradeUrl && <p className='bPlGCHelp'>
+		{upgradeUrl && <p className='bPlGCHelp'>
 			{__('Ready-made palettes, saved palettes and custom colors are part of the Pro plugin.')} <a href={upgradeUrl} target='_blank' rel='noopener noreferrer'>{__('Learn more')}</a>
 		</p>}
 

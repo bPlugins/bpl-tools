@@ -59,16 +59,7 @@ can edit posts can use it.
    \XYZ\GlobalColors::init();
    ```
 
-   The free plugin and the Pro plugin each have their own copy of this file, and they are not the
-   same: the free one knows the eight roles and nothing else. Copy the Pro plugin's file for a Pro
-   edition; it also validates, stores and prints custom colours and saved palettes, and reads the
-   licence through its filter:
-
-   ```php
-   add_filter( 'xyz_global_colors_premium', function ( $isPremium ) {
-       return $isPremium || MyPlugin::isPremium();
-   } );
-   ```
+   The free plugin's file knows the eight roles and nothing else.
 
 2. Opt in from the editor entry, before `registerBlockType`, with the same prefix:
 
@@ -81,14 +72,8 @@ can edit posts can use it.
    `title` names the sidebar and the swatch group in every colour picker; `icon` is the plugin's SVG
    icon (sized to 24px) or a dashicon name.
 
-   A Pro edition also passes its extension. It is the only import of the `Pro/` folder, so a free
-   build holds none of that code:
-
-   ```js
-   import globalColorsPro from '../../bpl-tools/GlobalColors/Pro';
-
-   enableGlobalColors({ prefix: 'xyz', title, icon: pluginIcon, upgradeUrl: pricingUrl, extension: globalColorsPro });
-   ```
+   With `upgradeUrl`, the panel shows one line saying ready-made palettes, saved palettes and custom
+   colours are part of the Pro plugin, with a link.
 
 3. **Audit colours that reach a script.** A chart, canvas, QR code or animation library cannot read
    `var(...)`. For each such option either keep the classic picker:
@@ -183,43 +168,15 @@ colour on the page that is not a palette colour.
   and each plugin has its own data store, sidebar and palette. A reference to another plugin's
   palette is treated as a plain colour.
 
-## Ready-made palettes
-
-Indigo (the default), Forest, Clay, Ocean, Rose, Slate, Crimson, Arctic, Lavender, Dawn, Teal, Olive,
-Mocha, Midnight, Plum, Saffron and Mono, in `PRESETS` in `Pro/presets.js` (Pro only). Several are based on popular open
-palettes (Nord, Catppuccin Latte, Rosé Pine Dawn, Tailwind CSS); the source is noted next to each.
-Every one passes WCAG AA (4.5:1) for On Primary on Primary and Secondary, Primary on white, and Text and
-Muted on white and on Surface. Check a new palette against those pairs before adding it.
-
 ## Free and Pro
 
-| | Free | Pro |
-|---|---|---|
-| The eight roles, Palette tab, theme swatches that stay linked | Yes | Yes |
-| Ready-made palettes (17) | | Yes |
-| My palettes: save the current colours under a name (up to 20) | | Yes |
-| Custom colours | | Yes |
+This copy of bpl-tools holds the free palette only: the eight roles, the Palette tab and the theme
+swatches that stay linked. Ready-made palettes, saved palettes and custom colours are Pro features;
+they live in `bpl-tools-pro` (`GlobalColors/Pro`), not here. WordPress.org does not allow a feature
+that ships in the free plugin and waits for a licence (Plugin Directory guideline 5).
 
-The Pro features are not in a free plugin at all, in either language. WordPress.org does not allow
-a feature that ships in the free plugin and waits for a licence (Plugin Directory guideline 5), so:
-
-- **JavaScript:** everything Pro is in `Pro/` (the panel sections, the ready-made palettes, the slug
-  helpers, their styles). The rest of this folder reaches it only through the `extension` a Pro
-  plugin passes to `enableGlobalColors()`: `Sections` (the panel sections), `colors` (extra colours
-  next to the roles) and `toSaved` (extra fields saved with the palette). Never import `Pro/` from a
-  shared file or from a free plugin.
-- **PHP:** the free plugin's `GlobalColors.php` validates, stores and prints the role colours only.
-  The Pro plugin's own copy adds custom colours and saved palettes.
-- The free panel shows one line saying those features are part of the Pro plugin, with a link.
-
-In the Pro plugin, a site without an active licence sees the Pro sections read-only, and the saved
-custom colours and palettes are kept as they are, so a lapsed licence never removes a colour that
-blocks use. The free plugin leaves whatever the Pro plugin stored under the palette untouched, so
-switching to the free plugin and back loses nothing; it just does not read it.
-
-Saved palettes are stored in the same option (`palettes`: slug, name and a colour for every role) and
-are never printed: only the colours in use become variables. Keep `MAX_PALETTES` in `Pro/presets.js`
-and the Pro plugin's PHP class in sync.
+The free plugin leaves whatever the Pro plugin stored under the palette untouched, so switching to the
+free plugin and back loses nothing; it just does not read it.
 
 ## Not built yet
 

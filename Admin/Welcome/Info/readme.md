@@ -2,7 +2,7 @@
 
 Help cards row shown at the bottom of the Welcome page. Provides links to support, community, feature requests, and a plugin review.
 
-Rendered automatically by `<Welcome>` — for free users it appears below the ProAds panel; for premium users it replaces ProAds. Use directly only when you need to embed it elsewhere.
+Rendered automatically by `<Welcome>`, next to the Changelog. Use directly only when you need to embed it elsewhere.
 
 ## Import
 

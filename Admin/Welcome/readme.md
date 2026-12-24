@@ -1,6 +1,6 @@
 # Welcome
 
-Full welcome page — composes Overview, GettingStarted, Changelog, ProAds/Info into a single layout.
+Full welcome page — composes Overview, GettingStarted, Changelog and Info into a single layout.
 
 ## Import
 
@@ -8,23 +8,10 @@ Full welcome page — composes Overview, GettingStarted, Changelog, ProAds/Info 
 import Welcome from 'bpl-tools/Admin/Welcome';
 
 // Named sub-component exports
-import { Overview, GettingStarted, Changelog, ProAds, Info } from 'bpl-tools/Admin/Welcome';
+import { Overview, GettingStarted, Changelog, Info } from 'bpl-tools/Admin/Welcome';
 ```
 
-### Free plugins (WordPress.org builds)
-
-Import `Welcome/Free` instead. It takes the same props without `isPremium`, shows the Free Plan
-overview (`Overview/Free`) and the help cards, and has no ProAds panel. A free plugin that imports
-only the `Free` files ships no Pro plan code and no Pro ad panel, which the WordPress.org guideline
-checks (`.github/compliance/guidelines.py trialware`) require.
-
-```js
-import FreeWelcome from 'bpl-tools/Admin/Welcome/Free';
-
-<FreeWelcome {...props} {...welcomeInfo(adminUrl)} />
-```
-
-`Overview/Base` is the overview without a plan: pass `planBadge` and `upgradeLink` nodes.
+The overview shows the Free Plan badge and an "Upgrade to Pro" link to the Pricing tab. `Overview/Base` is the overview without them: pass your own `planBadge` and `upgradeLink` nodes.
 
 ## Usage
 
@@ -45,9 +32,8 @@ import { welcomeInfo } from '../utils/data';
 | `name` | string | yes | Plugin name shown in the hero heading |
 | `version` | string | yes | Plugin version |
 | `description` | string | yes | Tagline shown in the hero card |
-| `isPremium` | boolean | yes | Controls ProAds vs Info panel and Upgrade button visibility |
 | `slug` | string | yes | WordPress.org slug — used for review link and changelog "read more" |
-| `media` | object | yes | `{logo, banner, thumbnail, proThumbnail?, video?, isYoutube?}` |
+| `media` | object | yes | `{logo, banner, thumbnail, video?, isYoutube?}` |
 | `pages` | object | yes | `{org?, docs?, pricing?, landing?, featureRequest?}` |
 | `startButton` | object | — | `{label, url}` — primary CTA in the hero card |
 | `keywords` | string[] | — | Chip labels shown below the tagline (e.g. `['Grid', 'Masonry']`) |
@@ -56,9 +42,8 @@ import { welcomeInfo } from '../utils/data';
 | `changelogs` | object[] | — | `[{version, type, list}]` — omit to hide the Changelog panel |
 | `changelogsLimit` | number | — | How many changelog entries to show initially (default 5) |
 | `changelogsReadMoreLabel` | string | — | "Read more" button label; omit to hide the button |
-| `proFeatures` | string[] | — | Bullet list inside ProAds (shown to free users only) |
 | `helpItems` | object[] | — | Override Info panel cards. Each: `{image?, titleIcon?, title, description, link, linkText}` |
-| `freemius` | object | — | `{product_id, plan_id, public_key}` — passed through to sub-components |
+| `freemius` | object | — | `{product_id, plan_id}` — passed through to sub-components |
 
 ## Layout
 
@@ -73,11 +58,8 @@ import { welcomeInfo } from '../utils/data';
 ├─────────────────────────────────────────────┤
 │ contentRow                                  │
 │  ┌──────────────────┐  ┌──────────────────┐ │
-│  │ Changelog        │  │ ProAds (free)    │ │
-│  │                  │  │ Info (premium)   │ │
+│  │ Changelog        │  │ Info             │ │
 │  └──────────────────┘  └──────────────────┘ │
-├─────────────────────────────────────────────┤
-│ Info (free users — also shown below grid)   │
 └─────────────────────────────────────────────┘
 ```
 

@@ -55,9 +55,8 @@ const actions = {
 		const option = serverData()?.option || `${getConfig().prefix}_color_palette`;
 		const optionKey = serverData()?.optionKey || '';
 		const current = storeSelect.getPalette();
-		// Only the fields the REST schema knows; anything else would be refused. The role colours,
-		// plus whatever the plugin's extension saves with them.
-		const palette = { colors: current.colors, ...(getConfig().extension?.toSaved?.(current) || {}) };
+		// Only the fields the REST schema knows; anything else would be refused: the role colours.
+		const palette = { colors: current.colors };
 
 		dispatch({ type: 'SAVE_START' });
 		try {

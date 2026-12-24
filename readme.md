@@ -6,6 +6,8 @@
 
 If you are a user of any bPlugins block (Advanced Post Block, B Blocks, Content Slider, Countdown Time, Chart Block, 3D Viewer, etc.), this repository is the source of the admin dashboard and editor controls you see inside those plugins.
 
+This repository holds only the code of the free (WordPress.org) plugins: no Pro controls, no licence checks and no `isPremium` branches. The Pro plugins use a separate project, `bpl-tools-pro`.
+
 ---
 
 ## Table of Contents
@@ -116,10 +118,9 @@ This library does **not** ship a PHP file of its own — it is purely a frontend
 
 ```
 bpl-tools/
-├── Admin/			# Dashboard React components (Header, Blocks, Demos, Pricing, Activation, FeatureCompare, OurPlugins, etc.)
-├── Advanced/		# Advanced block controls (Background, Transform, BorderShadow, Animation, Mask, Visibility, ...)
+├── Admin/			# Dashboard React components (Header, Welcome, Blocks, Demos, Pricing, FeatureCompare, OurPlugins, etc.)
+├── Advanced/		# Advanced block controls (Background, BorderShadow, Animation, Visibility, Responsive, CustomCSS)
 ├── Components/		# Gutenberg editor controls (Dimension, Device, ColorControl, Typography, BoxControl, Badge, ...)
-├── ProControls/	# Premium-only controls (gated behind license checks)
 ├── TemplateLibrary/# Template picker shown inside the editor and the dashboard
 ├── hooks/			# Reusable React hooks
 ├── utils/			# Pure helpers (icons, formatters, data transforms)
@@ -174,12 +175,11 @@ A consumer plugin renders an empty DOM node from PHP and mounts a React app into
 import { createRoot } from 'react-dom/client';
 import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 
-import Header from '../../../../bpl-tools/Admin/Header';
-import Overview from '../../../../bpl-tools/Admin/Overview';
+import Welcome from '../../../../bpl-tools/Admin/Welcome';
 import Blocks from '../../../../bpl-tools/Admin/Blocks';
 import Demos from '../../../../bpl-tools/Admin/Demos';
 import Pricing from '../../../../bpl-tools/Admin/Pricing';
-import Activation from '../../../../bpl-tools/Admin/Activation';
+import { pricingInfo, productInfo } from './utils/data';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const el = document.getElementById('myPluginDashboard');
@@ -188,11 +188,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	createRoot(el).render(
 		<Router>
 			<Routes>
-				<Route path="/" element={<Overview {...info} />} />
+				<Route path="/" element={<Welcome {...info} />} />
 				<Route path="/blocks" element={<Blocks {...info} />} />
 				<Route path="/demos" element={<Demos {...info} />} />
-				<Route path="/pricing" element={<Pricing {...info} />} />
-				<Route path="/activation" element={<Activation {...info} />} />
+				<Route path="/pricing" element={<Pricing {...info} pricingInfo={pricingInfo} product={productInfo} />} />
 			</Routes>
 		</Router>
 	);
@@ -247,55 +246,24 @@ Browse [hooks/](./hooks/) and [utils/](./utils/) for the full surface — each f
 
 ## External Requests & Why They Are Made
 
-Transparency about network activity is important — both for plugin reviewers and for end users. Requests 1–5 below are made **only from inside the WordPress admin area**, and only when the user actually opens the page that needs the data. Requests 6 and 7 come from the block editor, and Google Fonts also from the public site. Both are off until an administrator turns them on.
+Transparency about network activity is important — both for plugin reviewers and for end users. `bpl-tools` makes no request when a dashboard page opens: the plugin bundles its plan data, and the "Our Plugins" list and icons are bundled in `Admin/OurPlugins`. A buy button opens the Freemius checkout only when it is clicked (1). Images the plugin passes in are loaded by the browser (2). Google Fonts (3) and the Template Library (4) are off until an administrator turns them on.
 
-### 1. `GET https://api.bplugins.com/wp-json/bpl/v1/products/{pluginId}`
+### 1. Freemius hosted checkout — `https://checkout.freemius.com`
 
-- **Used by:** [`Admin/Pricing/index.js`](./Admin/Pricing/index.js#L32), [`Admin/FeatureCompare/index.js`](./Admin/FeatureCompare/index.js#L27)
-- **When:** Fired in a `useEffect` the first time the user opens the **Pricing** or **Feature Comparison** tab of the dashboard, and re-fired only if the `pluginId` prop changes.
-- **What is sent:** Only the public `pluginId` in the URL path. No site URL, no admin email, no user identifier, no nonce, no request body.
-- **What is received:** A JSON document describing the product's plans, license tiers, monthly / annual / lifetime pricing, and the feature list for each plan.
-- **Why this exists:**
-	1. Pricing and feature lists change frequently (promos, new tiers, regional discounts). Hard-coding them inside every plugin would require us to ship a new release of every plugin every time a price changes — and to leave users on outdated information until they update.
-	2. Keeping the source of truth on `api.bplugins.com` lets the dashboard always show the **current** prices and feature list without the user having to update the plugin.
-	3. The dashboard is admin-only, so this request never runs for site visitors and has no performance impact on the public site.
-- **Endpoint type:** Public, read-only WordPress REST route. No authentication required. Returns JSON.
-- **Failure behavior:** If the request fails the component renders nothing — the rest of the dashboard keeps working normally. The error is logged to the browser console for the site owner; nothing is sent back to our servers.
-
-### 2. `GET https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[author]=bplugins&...`
-
-- **Used by:** [`Admin/OurPlugins/index.js`](./Admin/OurPlugins/index.js#L117)
-- **When:** Fired when the user opens the **Our Plugins** tab of the dashboard.
-- **What is sent:** A fixed query for plugins authored by `bplugins` on the official WordPress.org plugin directory. No site information is transmitted.
-- **What is received:** The list of bPlugins products published on WordPress.org with their icons, names, short descriptions, ratings, and install counts.
-- **Why this exists:** The "Our Plugins" tab cross-promotes the rest of our free plugins. Fetching the list live from WordPress.org ensures the displayed install counts, ratings, and version numbers are always up-to-date and that newly published plugins automatically appear without us having to ship an update of every other plugin.
-- **Endpoint type:** Public, unauthenticated WordPress.org Plugin Directory API. Returns JSON.
-
-### 3. Freemius hosted checkout — `https://checkout.freemius.com`
-
-- **Used by:** the buy buttons in `Admin/Pricing`, `Admin/MultiPlanPricing`, `Admin/FeatureCompare`, `Admin/DealPage` and `Admin/FSCheckoutButton`, all built with [`Admin/utils/checkout.js`](./Admin/utils/checkout.js).
+- **Used by:** the buy buttons in `Admin/Pricing` and `Admin/FeatureCompare`, built with [`Admin/utils/checkout.js`](./Admin/utils/checkout.js).
 - **When:** **Only when the user clicks a buy button.** Each one is a plain link (`target="_blank"`) to `https://checkout.freemius.com/product/{productId}/plan/{planId}/?billing_cycle=…&licenses=…`. No Freemius script ships in bpl-tools and nothing loads in the dashboard before that click.
 - **What it does:** Opens Freemius's checkout page in a new tab. The payment form, processing and receipt are all on Freemius's site; `bpl-tools` never sees or stores payment data. The link carries the plan, licence count, billing cycle and any coupon; it carries no site address, logo or user data.
-- **Why this exists:** Freemius is the licensing and payment provider used by the premium versions of our plugins.
-- **Removable:** Plugins that do not offer a premium upgrade simply do not render these components.
+- **Why this exists:** Freemius is the payment provider for the Pro versions of our plugins.
+- **Removable:** Plugins that do not offer a Pro upgrade simply do not render these components.
 
-### 4. License activation — `https://api.freemius.com/*`
-
-- **Used by:** The `Activation` page, via the Freemius SDK that is loaded by the **host plugin** (not by `bpl-tools` itself).
-- **When:** Only when the user clicks **Activate** / **Deactivate** for a license they already purchased.
-- **What is sent:** The license key the user entered, plus the data Freemius needs to validate it (site URL, plugin version). This is governed entirely by the Freemius SDK in the host plugin.
-- **Why this exists:** It validates the user's premium license against Freemius's servers and unlocks the pro features locally.
-
-### 5. Static images and demo iframes
+### 2. Static images
 
 | Resource | Loaded by | Purpose |
 |---|---|---|
-| `https://bplugins.com/wp-content/themes/b-technologies/assets/images/products/*.png` | `Demos`, `OurPlugins`, `Pricing`, `Welcome` | Product thumbnails and screenshots shown on the dashboard. |
-| `https://ps.w.org/<plugin-slug>/assets/*` | `Header`, `Overview` | The plugin's official WordPress.org icon and banner image (served from the WP.org CDN). |
-| `https://*.bplugins.com/demo/*` | `Demos` tab | Live demo pages embedded inside an `<iframe>` so the user can preview the block before installing it. Loaded only after the user clicks a specific demo. |
-| `https://www.youtube.com/embed/*` | `Welcome` / `Overview` | Embeds the plugin's intro video, **only** if the consumer plugin sets `media.video` in its `dashboardInfo`. Standard YouTube embed. |
+| `https://bplugins.com/wp-content/themes/b-technologies/assets/images/products/*.png` | `Demos`, `Welcome` | Product thumbnails and screenshots shown on the dashboard, when the plugin passes these URLs. |
+| `https://ps.w.org/<plugin-slug>/assets/*` | `Header`, `Welcome` | The plugin's official WordPress.org icon and banner image (served from the WP.org CDN), when the plugin passes these URLs. |
 
-### 6. Google Fonts — `https://fonts.googleapis.com`, `https://fonts.gstatic.com`
+### 3. Google Fonts — `https://fonts.googleapis.com`, `https://fonts.gstatic.com`
 
 - **Used by:** [`utils/getCSS.js`](./utils/getCSS.js) (`getTypoCSS().googleFontLink`), printed by the consumer plugin's block styles for a font chosen in [`Components/Typography`](./Components/Typography/readme.md).
 - **When:** **Never by default.** `getTypoCSS()` builds the `@import` only after the consumer plugin calls `setGoogleFonts()` ([`utils/googleFonts.js`](./utils/googleFonts.js)), and only for a font other than Default. Plugins on WordPress.org call it with their "Load Google Fonts" setting, which an administrator has to turn on. While it is off, Typography shows a note instead of the "Load Google Font" toggle.
@@ -304,7 +272,7 @@ Transparency about network activity is important — both for plugin reviewers a
 - **Removable:** Leave the setting off (or never call `setGoogleFonts()`). The chosen `font-family` still applies, using the font if the theme or the visitor's device has it.
 - **Setup for plugin developers:** [Google Fonts off until an administrator turns them on](./Components/Typography/readme.md#google-fonts-off-until-an-administrator-turns-them-on).
 
-### 7. Template Library — `https://templates.bplugins.com`
+### 4. Template Library — `https://templates.bplugins.com`
 
 - **Used by:** [`TemplateLibrary/`](./TemplateLibrary/README.md), in the block editor and the dashboard.
 - **When:** Only after an administrator clicks **Connect** on the library's Connect screen. Until then the library makes no request at all; the Connect screen's icons are inline. Disconnect is at the bottom of the library's sidebar.
@@ -319,7 +287,7 @@ Transparency about network activity is important — both for plugin reviewers a
 - It does **not** transmit the site URL, admin email, posts, pages, comments, or any user content anywhere.
 - It does **not** insert HTML from these responses into the page. Text from them is rendered with [`SafeHTML`](./Components/SafeHTML/readme.md) as React elements (simple inline formatting only), and their URLs must be `http(s)`.
 - It does **not** fetch or execute remote JavaScript at runtime, and bundles no third-party checkout script: buy buttons are plain links to the Freemius hosted checkout.
-- None of the API requests above run on the public-facing site. Requests 1–5 fire only inside the WordPress admin dashboard, on the tab that needs the data, and the Template Library only in the editor and dashboard after Connect. The one exception is a Google Font, after an administrator turns Google Fonts on (6).
+- None of the requests above run on the public-facing site. The checkout opens only from a buy button in the dashboard, and the Template Library runs only in the editor and dashboard after Connect. The one exception is a Google Font, after an administrator turns Google Fonts on (3).
 
 Any usage tracking that exists in a consumer plugin (e.g. the Freemius opt-in dialog in Advanced Post Block) is implemented in **that plugin**, not here, and is always opt-in.
 
@@ -327,7 +295,7 @@ Any usage tracking that exists in a consumer plugin (e.g. the Freemius opt-in di
 
 ## Privacy
 
-`bpl-tools` itself stores nothing in the database and sets no cookies. The only data it touches is the props passed into its components by the consumer plugin (plugin name, version, license status, etc.). When a control writes data it does so via the standard Gutenberg `setAttributes` API into the post the user is editing — exactly the same as any other Gutenberg block control.
+`bpl-tools` itself stores nothing in the database and sets no cookies. The only data it touches is the props passed into its components by the consumer plugin (plugin name, version, etc.). When a control writes data it does so via the standard Gutenberg `setAttributes` API into the post the user is editing — exactly the same as any other Gutenberg block control.
 
 ---
 
@@ -379,7 +347,7 @@ Issues and pull requests are welcome. Because this library is consumed by many p
 1. **Backwards compatibility matters.** A breaking change here can break every bPlugins product at once. If you must change a component's API, add a new component or a new prop rather than modifying existing behavior.
 2. **No new dependencies without discussion.** Every byte added here ships inside every consumer plugin.
 3. **Keep components presentational.** Business logic belongs in the consumer plugin, not in `bpl-tools`.
-4. **Keep modules free of import-time side effects.** `package.json` marks only stylesheets and the `Components` and `ProControls` barrels as having side effects, so webpack drops any other bpl-tools file a plugin doesn't use by name. If a file has to do work when it is imported, add it to `sideEffects`. If a barrel `index.js` imports a stylesheet, add the barrel.
+4. **Keep modules free of import-time side effects.** `package.json` marks only stylesheets and the `Components` barrel as having side effects, so webpack drops any other bpl-tools file a plugin doesn't use by name. If a file has to do work when it is imported, add it to `sideEffects`. If a barrel `index.js` imports a stylesheet, add the barrel.
 5. **Never put content from another server into `dangerouslySetInnerHTML`.** Feature names, plugin descriptions, template labels and anything else fetched at runtime are rendered with [`SafeHTML`](./Components/SafeHTML/readme.md), which builds React elements instead of injecting HTML. URLs from another server go through `sanitizeURL()` before they reach an `href` or `src`. `dangerouslySetInnerHTML` is only for markup bundled in the plugin's build.
 6. **Every SVG string goes through `sanitizeSVG()` before `dangerouslySetInnerHTML`.** This applies to saved block attributes, plugin data, the bundled icon sets and the plugin's own constants. Write `dangerouslySetInnerHTML={{ __html: sanitizeSVG(svg) }}`, never `{{ __html: svg }}`, so nobody has to work out where a string came from. All 4,354 icons in `Components/IconLibrary/icons/` survive it unchanged. Icons written as JSX (`<svg>…</svg>`) need nothing.
 7. **Run `npm run lint` before submitting.**

@@ -4,6 +4,8 @@ Hero card — the main identity card at the top of the Welcome page. Shows plugi
 
 Rendered automatically by `<Welcome>`. Use it directly only if you need the hero card in isolation.
 
+It shows the "Free Plan" badge and an "Upgrade to Pro" link to `#pricing`. `Overview/Base` is the same card without them: pass `planBadge` and `upgradeLink` nodes.
+
 ## Import
 
 ```js
@@ -19,7 +21,6 @@ import Overview from 'bpl-tools/Admin/Welcome/Overview';
 | `name` | string | yes | Plugin name |
 | `version` | string | yes | Version string — displayed as `v{version}` |
 | `description` | string | yes | Tagline paragraph. If `currentUser` is available, prefixed with "Hi {firstName}, …" |
-| `isPremium` | boolean | yes | Switches badge between "Free Plan" / "Pro Plan" and shows/hides Upgrade CTA |
 | `media` | object | — | `{thumbnail?, video?, isYoutube?}` |
 | `pages` | object | — | `{landing?}` — enables "View Demos" button |
 | `startButton` | object | — | `{label, url}` — primary action button |

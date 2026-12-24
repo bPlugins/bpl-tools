@@ -14,7 +14,6 @@
 	* @props setActiveIndex (optional): (Function)
 	* @props design (optional): 'single' | 'all' (String)
 	* @props title (optional): '' (String)
-	* @props premiumProps (optional): Props for premium features (Object)
 	* @props minItem (optional): 1 (Number)
 	* @props handleCopy (optional): (Function)
 	* @props handleDelete (optional): (Function)
@@ -28,7 +27,7 @@ import { copyIcon } from '../../utils/icons';
 import Sortable from './Sortable';
 
 const ItemsPanel = (properties) => {
-	const { value, onChange, attributes, setAttributes, clientId, arrKey, newItem, ItemSettings, itemLabel = __('Item'), activeIndex, setActiveIndex, design = 'single', title = '', premiumProps, minItem = 1, handleCopy, handleDelete, handleAdd, ...restProps } = properties;
+	const { value, onChange, attributes, setAttributes, clientId, arrKey, newItem, ItemSettings, itemLabel = __('Item'), activeIndex, setActiveIndex, design = 'single', title = '', minItem = 1, handleCopy, handleDelete, handleAdd, ...restProps } = properties;
 	const items = attributes ? attributes[arrKey] : value;
 	const addNewItem = () => {
 		const newValue = [...items, newItem];
@@ -69,9 +68,9 @@ const ItemsPanel = (properties) => {
 		setActiveIndex && setActiveIndex(0 === index ? 0 : index - 1);
 	}
 
-	const props = { value, onChange, attributes, setAttributes, clientId, arrKey, ItemSettings, removeItem, duplicateItem, itemLabel, activeIndex, setActiveIndex, premiumProps, title, minItem, ...restProps }
+	const props = { value, onChange, attributes, setAttributes, clientId, arrKey, ItemSettings, removeItem, duplicateItem, itemLabel, activeIndex, setActiveIndex, title, minItem, ...restProps }
 
-	const itemProps = { value, onChange, attributes, setAttributes, clientId, arrKey, setActiveIndex, premiumProps }
+	const itemProps = { value, onChange, attributes, setAttributes, clientId, arrKey, setActiveIndex }
 
 	return <>
 		{'single' === design && undefined !== activeIndex && <>

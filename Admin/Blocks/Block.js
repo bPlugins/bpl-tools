@@ -1,8 +1,9 @@
 /**
 	* Block Component
 	*
+	* One block row: a toggle, links and badges.
+	*
 	* @props block (required): single block data object (Object)
-	* @props isPremium (required): whether the plugin is premium (Boolean)
 	* @props disableBlockName (required): names of currently disabled blocks (Array)
 	* @props handleCheckboxChange (required): toggle handler called with (name, checked) (Function)
 	* @props isSaving (required): whether a save is in progress (Boolean)
@@ -13,20 +14,16 @@ import { __ } from '@wordpress/i18n';
 
 import { demoIcon, docsIcon } from '../../utils/icons';
 
-// The Pro badge style ships only with this (Pro) block row, not with the free BlockFree.
-import './pro.scss';
-
-const Block = ({ block, isPremium, disableBlockName, handleCheckboxChange, isSaving, isLinks = true }) => {
+const Block = ({ block, disableBlockName, handleCheckboxChange, isSaving, isLinks = true }) => {
 	const { name, title, icon, demo, docs, badge = '', required = false } = block;
-	const isBlockPremium = !isPremium && block.isPremium;
-	const disabledBlock = isBlockPremium ? false : !disableBlockName.includes(name);
-	const isRequired = required === true;
+	const isActive = !disableBlockName.includes(name);
+	const isRequired = true === required;
 
-	return <div className={`block ${!disabledBlock ? 'disabled' : ''}`}>
+	return <div className={`block ${isActive ? '' : 'disabled'}`}>
 		<div className='icon'>{icon}</div>
 
 		<div className='name'>
-			<p className='blockTitle'>{title}</p>{isBlockPremium && <a href='#pricing'>{__('Get Pro')}</a>}
+			<p className='blockTitle'>{title}</p>
 		</div>
 
 		{isLinks && <>
@@ -41,16 +38,14 @@ const Block = ({ block, isPremium, disableBlockName, handleCheckboxChange, isSav
 
 		{badge && <p className='blockBadge'>{badge}</p>}
 
-		{isBlockPremium && <p className='blockBadge blockProBadge'>{__('Pro')}</p>}
-
 		{isRequired && <p className='blockBadge blockRequiredBadge'>{__('Required')}</p>}
 
-		<label className='toggleSwitch' {...((isBlockPremium || isRequired) ? { htmlFor: 'b-blocks-admin-pro-modal-toggle' } : {})}>
+		<label className='toggleSwitch'>
 			<input
 				type='checkbox'
-				checked={disabledBlock}
-				{...(isBlockPremium || isRequired ? {} : { onChange: (e) => handleCheckboxChange(name, e.target.checked) })}
-				disabled={isSaving || isBlockPremium || isRequired}
+				checked={isActive}
+				{...(isRequired ? {} : { onChange: (e) => handleCheckboxChange(name, e.target.checked) })}
+				disabled={isSaving || isRequired}
 			/>
 			<span className='slider'></span>
 		</label>

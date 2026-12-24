@@ -1,14 +1,13 @@
 {
 	"name": "bpl-tools",
-	"version": "4.0.0",
+	"version": "3.1.2",
 	"description": "This tools is use for Gutenberg Blocks",
 	"author": "Wasek Bellah",
 	"license": "GPL-2.0-or-later",
 	"sideEffects": [
 		"*.css",
 		"*.scss",
-		"./Components/index.js",
-		"./ProControls/index.js"
+		"./Components/index.js"
 	],
 	"scripts": {
 		"packages-update": "wp-scripts packages-update",

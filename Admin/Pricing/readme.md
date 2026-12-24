@@ -1,6 +1,6 @@
 # Pricing
 
-Freemius-powered pricing page. Fetches live plan data from the bPlugins API (or takes it as a prop, see `PricingBase` below), renders plan cards with billing-cycle switcher, a feature list, trust badges, and an FAQ accordion. Checkout is launched via the Freemius JS overlay.
+Freemius-powered pricing page for plan data the plugin bundles (`product`). It renders plan cards with a billing-cycle switcher, a feature list, trust badges, and an FAQ accordion. Each plan's button opens the Freemius hosted checkout in a new tab. The page makes no request of its own.
 
 Supports both **single plan** and **multiple plans** display modes.
 
@@ -14,22 +14,14 @@ import Pricing from 'bpl-tools/Admin/Pricing';
 
 ```js
 import Pricing from '../../../../bpl-tools/Admin/Pricing';
-import { pricingInfo } from '../utils/data';
-
-// Hide route for premium users
-{!isPremium && <Route path='pricing' element={<Pricing pricingInfo={pricingInfo} options={{}} {...props} />} />}
-```
-
-## Without a request (WordPress.org builds)
-
-`Pricing` fetches the plan data from `api.bplugins.com` as soon as the page opens. WordPress.org reviewers treat that as phoning home ("Collecting User Data Without Opt-In Consent"), so a free plugin on WordPress.org imports `PricingBase` and passes the data itself. `PricingBase` takes the same props plus `product`, and its code makes no request, so the plugin's build contains no `api.bplugins.com` call.
-
-```js
-import PricingBase from '../../../../bpl-tools/Admin/Pricing/Base';
 import { pricingInfo, productInfo } from '../utils/data';
 
-<Route path='pricing' element={<PricingBase pricingInfo={pricingInfo} options={{}} product={productInfo} {...props} />} />
+<Route path='pricing' element={<Pricing pricingInfo={pricingInfo} options={{}} product={productInfo} {...props} />} />
 ```
+
+## Plan data (`product`)
+
+WordPress.org reviewers treat a request to `api.bplugins.com` on page load as phoning home ("Collecting User Data Without Opt-In Consent"), so the plugin bundles the plan data and passes it as `product`.
 
 `productInfo` is a copy of `https://api.bplugins.com/wp-json/bpl/v1/products/{id}` kept in the plugin's `data.js`, with only what the page reads: `{ id, plans: [{ id, name, title, description, pricing, features: [{ title }] }] }`. Refresh it when the plans or prices change. The checkout always shows the real price.
 
@@ -37,6 +29,7 @@ import { pricingInfo, productInfo } from '../utils/data';
 
 | Prop | Type | Required | Description |
 |---|---|---|---|
+| `product` | object | yes | The bundled plan data, `productInfo` above. Without `product.id` the page renders nothing |
 | `pricingInfo` | object | yes | Pricing configuration (see below) |
 | `options` | object | — | Extra checkout options added to each plan's checkout URL, e.g. `{ coupon: 'SAVE20' }`. Each button opens the Freemius hosted checkout in a new tab |
 
@@ -103,10 +96,6 @@ export const pricingInfo = {
 | `3` (or any number) | 3 Sites |
 | `null` | Unlimited Sites |
 
-## Data Fetching
-
-On mount, fetches `https://api.bplugins.com/wp-json/bpl/v1/products/{pluginId}`. The response provides plan features, pricing tiers, and billing cycles. If the request fails the component renders nothing.
-
 ## Examples
 
 ### Single Plan (3D Viewer)
@@ -122,7 +111,7 @@ export const pricingInfo = {
 	featured: { selected: 3, text: 'Most Popular' }
 }
 
-<Pricing pricingInfo={pricingInfo} options={{}} />
+<Pricing pricingInfo={pricingInfo} options={{}} product={productInfo} />
 ```
 
 ### Multiple Plans (Pro, Max)
@@ -139,7 +128,7 @@ export const pricingInfo = {
 	}
 }
 
-<Pricing pricingInfo={pricingInfo} options={{}} />
+<Pricing pricingInfo={pricingInfo} options={{}} product={productInfo} />
 ```
 
 **Note:** In multi-plan mode, `featured.planId` specifies which plan gets the "Most Popular" badge. If omitted, the plan named 'pro' is automatically featured.

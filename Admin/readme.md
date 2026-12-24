@@ -31,12 +31,10 @@ static function renderDashboard() { ?>
 	<div
 		id='myPluginDashboard'
 		data-info='<?php echo esc_attr( wp_json_encode( [
-			'version'				=> MY_PLUGIN_VERSION,
-			'isPremium'				=> myPluginIsPremium(),
-			'hasPro'				=> my_plugin_fs()->is_premium(),
-			'adminUrl'				=> admin_url(),
-			'nonce'					=> wp_create_nonce( 'myPluginCreatePage' ),
-			'licenseActiveNonce'	=> wp_create_nonce( 'bPlLicenseActivation' ),
+			'version'			=> MY_PLUGIN_VERSION,
+			'adminUrl'			=> admin_url(),
+			'nonce'				=> wp_create_nonce( 'myPluginCreatePage' ),
+			'uninstallNonce'	=> wp_create_nonce( 'bPlLicenseActivation' ),
 		] ) ); ?>'
 	></div>
 <?php }
@@ -53,9 +51,9 @@ public function adminEnqueueScripts( $hook ) {
 ```
 
 **Fields:**
-- `isPremium` — `fs()->can_use_premium_code()` — license is active
-- `hasPro` — `fs()->is_premium()` — pro plugin file is installed (use to gate the Activation tab)
 - `adminUrl` — `admin_url()` — used for internal links inside the dashboard
+- `nonce` — checked by the Start Button filters (step 8)
+- `uninstallNonce` — checked by the Settings AJAX handler (step 9)
 
 ---
 
@@ -93,25 +91,20 @@ const slug = 'my-plugin';
 
 // ─── Identity & shared props ──────────────────────────────────────────────────
 export const dashboardInfo = (info) => {
-	const { version, isPremium, hasPro, adminUrl = '', nonce, licenseActiveNonce } = info;
-
-	const proSuffix = isPremium ? ' Pro' : '';
+	const { version, adminUrl = '', nonce, uninstallNonce } = info;
 
 	return {
-		name: `My Plugin${proSuffix}`,
-		displayName: `My Plugin${proSuffix} - Short marketing tagline here`,
+		name: 'My Plugin',
+		displayName: 'My Plugin - Short marketing tagline here',
 		description: 'One-sentence plugin description shown in the hero card.',
 		slug,
 		version,
-		isPremium,
-		hasPro,
 		adminUrl,
 		displayOurPlugins: true,
 		media: {
 			logo: `https://ps.w.org/${slug}/assets/icon-128x128.png`,
 			banner: `https://ps.w.org/${slug}/assets/banner-772x250.png`,
 			thumbnail: `https://bplugins.com/wp-content/themes/b-technologies/assets/images/products/${slug}.png`,
-			proThumbnail: `https://bplugins.com/wp-content/themes/b-technologies/assets/images/products/${slug}-pro.png`,
 			video: 'https://www.youtube.com/watch?v=XXXXXXXX',
 			isYoutube: true
 		},
@@ -122,10 +115,9 @@ export const dashboardInfo = (info) => {
 		},
 		freemius: {
 			product_id: 00000,
-			plan_id: 00000,
-			public_key: 'pk_...'
+			plan_id: 00000
 		},
-		licenseActiveNonce,
+		uninstallNonce,
 		startButton: {
 			label: 'Start Now',
 			url: `${adminUrl}/post-new.php?post_type=page&title=My Plugin&content=<!-- wp:my-plugin/block /-->&nonce=${nonce}`
@@ -170,11 +162,7 @@ export const welcomeInfo = (adminUrl) => ({
 		}
 	],
 	changelogsLimit: 2,
-	changelogsReadMoreLabel: 'View More Changelogs',
-	proFeatures: [
-		'Pro-only feature one.',
-		'Pro-only feature two.',
-	]
+	changelogsReadMoreLabel: 'View More Changelogs'
 })
 
 // ─── Demos page ───────────────────────────────────────────────────────────────
@@ -204,12 +192,21 @@ export const demoInfo = {
 
 // ─── Pricing page ─────────────────────────────────────────────────────────────
 export const pricingInfo = {
-	logo: `https://ps.w.org/${slug}/assets/icon-128x128.png`,
 	pluginId: 00000,
 	planId: 00000,
 	licenses: [1, 3, null], // null = Unlimited Sites
 	button: { label: 'Buy Now ➜' },
 	featured: { selected: 3 } // license count from `licenses` array
+}
+
+// ─── Plan data for Pricing and FeatureCompare (bundled: the dashboard makes no request) ───
+// A copy of https://api.bplugins.com/wp-json/bpl/v1/products/{id}, with only what the pages read.
+export const productInfo = {
+	id: 00000,
+	plans: [
+		{ id: 00000, name: 'free', title: 'Free', description: '', pricing: [], features: [{ title: 'Feature A' }] },
+		{ id: 00000, name: 'pro', title: 'Pro', description: '', pricing: [ /* from the API response */ ], features: [{ title: 'Feature A' }, { title: 'Pro feature' }] }
+	]
 }
 
 // ─── Settings page (only if plugin supports data-delete on uninstall) ─────────
@@ -222,13 +219,13 @@ export const settingsInfo = {
 }
 ```
 
-> **Note:** `changelogs` and `proFeatures` live inside `welcomeInfo`, not `dashboardInfo`. They are only consumed by the Welcome page.
+> **Note:** `changelogs` live inside `welcomeInfo`, not `dashboardInfo`. They are only consumed by the Welcome page.
 
 ---
 
 ### 4. Root Component (`Components/App.js`)
 
-Spreads `welcomeInfo(adminUrl)` directly onto the `<Welcome>` route. Gate the Activation route on `hasPro` (pro file is installed). Gate Settings on whether the plugin implements the uninstall handler.
+Spreads `welcomeInfo(adminUrl)` directly onto the `<Welcome>` route. Gate Settings on whether the plugin implements the uninstall handler.
 
 ```js
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
@@ -237,15 +234,14 @@ import Welcome from '../../../../bpl-tools/Admin/Welcome';
 import Demos from '../../../../bpl-tools/Admin/Demos';
 import Pricing from '../../../../bpl-tools/Admin/Pricing';
 import FeatureCompare from '../../../../bpl-tools/Admin/FeatureCompare';
-import Activation from '../../../../bpl-tools/Admin/Activation';
 import { Settings } from '../../../../bpl-tools/Admin';
 import OurPlugins from '../../../../bpl-tools/Admin/OurPlugins';
 
 import Layout from './Layout';
-import { demoInfo, pricingInfo, settingsInfo, welcomeInfo } from '../utils/data';
+import { demoInfo, pricingInfo, productInfo, settingsInfo, welcomeInfo } from '../utils/data';
 
 const App = (props) => {
-	const { isPremium, hasPro, adminUrl } = props;
+	const { adminUrl } = props;
 
 	return <Router>
 		<Routes>
@@ -254,10 +250,8 @@ const App = (props) => {
 				<Route path='welcome' element={<Welcome {...props} {...welcomeInfo(adminUrl)} />} />
 				<Route path='demos' element={<Demos {...props} demoInfo={demoInfo} />} />
 
-				{!isPremium && <Route path='pricing' element={<Pricing pricingInfo={pricingInfo} options={{}} {...props} />} />}
-				{!isPremium && <Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} {...props} />} />}
-
-				{hasPro && <Route path='activation' element={<Activation {...props} />} />}
+				<Route path='pricing' element={<Pricing pricingInfo={pricingInfo} options={{}} product={productInfo} {...props} />} />
+				<Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} product={productInfo} {...props} />} />
 
 				<Route path='settings' element={<Settings {...props} {...settingsInfo} />} />
 				<Route path='our-plugins' element={<OurPlugins {...props} />} />
@@ -274,7 +268,7 @@ export default App;
 
 ### 5. Layout Wrapper (`Components/Layout.js`)
 
-Renders the `<Header>` and a `<nav>` of hash links. Filter items based on `isPremium` and `hasPro`.
+Renders the `<Header>` and a `<nav>` of hash links.
 
 ```js
 import { Outlet, Link, useLocation } from 'react-router-dom';
@@ -285,20 +279,16 @@ const navigation = [
 	{ name: 'Demos', href: '/demos' },
 	{ name: 'Pricing', href: '/pricing' },
 	{ name: 'Feature Comparison', href: '/feature-comparison' },
-	{ name: 'Activation', href: '/activation' },
 	{ name: 'Settings', href: '/settings' },
 ];
 
 const Layout = (props) => {
-	const { isPremium, hasPro } = props;
 	const location = useLocation();
 
 	return <div className='bPlDashboard'>
 		<Header {...props}>
 			<nav className='bPlDashboardNav'>
 				{navigation
-					?.filter(item => item.href !== '/activation' || hasPro)
-					?.filter(item => !isPremium || !['/pricing', '/feature-comparison'].includes(item.href))
 					?.map((item, index) => <Link
 						key={index}
 						to={item.href}
@@ -416,12 +406,6 @@ public function saveUninstallOption() {
 
 ---
 
-### 10. License Activation
-
-Include [`LicenseActivation.php`](../includes/LicenseActivation.php) after the Freemius SDK is initialized. Pass `licenseActiveNonce` from PHP and `freemius` config from `dashboardInfo`.
-
----
-
 ## Component Reference
 
 | Component | Import path | README |
@@ -431,7 +415,6 @@ Include [`LicenseActivation.php`](../includes/LicenseActivation.php) after the F
 | `Demos` | `bpl-tools/Admin/Demos` | [Demos/readme.md](Demos/readme.md) |
 | `Pricing` | `bpl-tools/Admin/Pricing` | [Pricing/readme.md](Pricing/readme.md) |
 | `FeatureCompare` | `bpl-tools/Admin/FeatureCompare` | [FeatureCompare/readme.md](FeatureCompare/readme.md) |
-| `Activation` | `bpl-tools/Admin/Activation` | [Activation/readme.md](Activation/readme.md) |
 | `Settings` | `bpl-tools/Admin` (named export) | [Settings/readme.md](Settings/readme.md) |
 | `OurPlugins` | `bpl-tools/Admin/OurPlugins` | [OurPlugins/readme.md](OurPlugins/readme.md) |
 | `Blocks` | `bpl-tools/Admin/Blocks` | [Blocks/readme.md](Blocks/readme.md) |
@@ -443,15 +426,13 @@ Include [`LicenseActivation.php`](../includes/LicenseActivation.php) after the F
 | `Overview` | `bpl-tools/Admin/Welcome` (named) | [Welcome/Overview/readme.md](Welcome/Overview/readme.md) |
 | `GettingStarted` | `bpl-tools/Admin/Welcome` (named) | [Welcome/GettingStarted/readme.md](Welcome/GettingStarted/readme.md) |
 | `Changelog` | `bpl-tools/Admin/Welcome` (named) | [Welcome/Changelog/readme.md](Welcome/Changelog/readme.md) |
-| `ProAds` | `bpl-tools/Admin/Welcome` (named) | [Welcome/ProAds/readme.md](Welcome/ProAds/readme.md) |
 | `Info` | `bpl-tools/Admin/Welcome` (named) | [Welcome/Info/readme.md](Welcome/Info/readme.md) |
 
 ---
 
 ## Best Practices
 
-- **Split config from identity**: `dashboardInfo` = plugin identity props (name, media, pages, freemius). `welcomeInfo` = welcome-page-only content (changelogs, gettingStarted, proFeatures). Never mix them.
+- **Split config from identity**: `dashboardInfo` = plugin identity props (name, media, pages, freemius). `welcomeInfo` = welcome-page-only content (changelogs, gettingStarted). Never mix them.
 - **Always pass `adminUrl`**: Store `adminUrl` in `dashboardInfo` and spread it to all routes so internal links work correctly.
 - **Gate routes, not just nav links**: If a route should be hidden, render it conditionally in `App.js` *and* filter it from `Layout.js` navigation.
-- **`hasPro` vs `isPremium`**: `hasPro` = pro plugin file installed. `isPremium` = license active. Use `hasPro` to show the Activation tab (user has the pro file but may not have activated the license yet). Use `isPremium` to hide pricing tabs and unlock Pro UI.
 - **SVG icons**: Use `stroke='currentColor'` / `fill='none'` — color comes from CSS `color:` not hardcoded fill values.

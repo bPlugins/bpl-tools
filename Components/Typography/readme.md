@@ -301,7 +301,7 @@ add_action( 'init', function () {
 
 ### 4. Turn the switch on in Edit.js and the view script
 
-Call `setGoogleFonts()` in **every bundle that builds block CSS**: the editor (read the consts where `isPremium` is read) and the frontend view script. A bundle that never calls it keeps Google Fonts off.
+Call `setGoogleFonts()` in **every bundle that builds block CSS**: the editor and the frontend view script. A bundle that never calls it keeps Google Fonts off.
 
 ```jsx
 // Edit.js

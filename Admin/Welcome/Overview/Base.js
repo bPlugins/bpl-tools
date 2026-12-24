@@ -1,6 +1,5 @@
 /**
-	* Overview Component, without a plan: the plan badge and the upgrade link come as slots.
-	* Free plugins use ./Free, which fills them in; ./index picks them from the plugin's plan.
+	* Overview layout: the plan badge and the upgrade link come as slots, which ./index fills in.
 	*
 	* @props name (required): plugin name (String)
 	* @props version (required): plugin version (String)

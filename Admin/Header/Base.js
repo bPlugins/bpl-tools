@@ -4,9 +4,8 @@ import { __ } from '@wordpress/i18n';
 import './style.scss';
 
 /**
- * Dashboard page header without a plan — logo, plugin name, version badge, nav slot, and the
- * action buttons passed in `buttons`. Free plugins use ./Free; ./index picks the buttons from the
- * plugin's plan.
+ * Dashboard page header — logo, plugin name, version badge, nav slot, and the action buttons passed
+ * in `buttons`. ./index passes the "Our Plugins" link and the "Upgrade Pro" button.
  *
  * @param {object}	props
  * @param {string}	props.name				- Plugin name displayed as <h1>

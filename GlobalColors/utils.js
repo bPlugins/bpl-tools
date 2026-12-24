@@ -7,7 +7,7 @@
  * A tint mixes a reference into another colour, for example light text on a dark image overlay:
  * "color-mix(in srgb, var(--apb-color-primary, #146EF5) 25%, #fff)".
  */
-import { THEME_PREFIX, ROLES, getVarPrefix, getConfig } from './config';
+import { THEME_PREFIX, ROLES, getVarPrefix } from './config';
 
 export const toVar = (slug, color) => `var(${getVarPrefix()}${slug}, ${color})`;
 export const toThemeVar = (slug, color) => `var(${THEME_PREFIX}${slug}, ${color})`;
@@ -29,11 +29,8 @@ export const parseRef = value => {
 	return { type: own === match[1].toLowerCase() ? 'global' : 'theme', slug: match[2].toLowerCase(), fallback: (match[3] || '').trim() };
 };
 
-// The colours of a palette: [{ slug, name, color }]. The roles, then the colours the plugin's extension adds.
-export const paletteColors = palette => [
-	...ROLES.map(({ slug, name }) => ({ slug, name, color: palette?.colors?.[slug] || '' })),
-	...(getConfig().extension?.colors?.(palette) || [])
-].filter(({ color }) => color);
+// The colours of a palette: [{ slug, name, color }], one per role.
+export const paletteColors = palette => ROLES.map(({ slug, name }) => ({ slug, name, color: palette?.colors?.[slug] || '' })).filter(({ color }) => color);
 
 const isMix = value => 'string' === typeof value && /^\s*color-mix\(.*var\(/i.test(value);
 // A var() with its fallback, which may hold one level of brackets: var(--x, rgba(0, 0, 0, .5))
