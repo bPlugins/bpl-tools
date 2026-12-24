@@ -41,7 +41,7 @@ const Background = ({ background, onChange, enabled = [] }) => {
 	return <PanelBody className='bPlPanelBody' title={__('Background')} initialOpen={false}>
 		<TabPanel className='bPlTabPanel small' activeClass='activeTab' tabs={tabs}>{tab => <>
 			{'normal' === tab.name && <>
-				<AdvBackground name={__('Background Type')} value={background?.[tab.name]} onChange={(val) => onChange(updateData(background, val, tab.name))} isVideo={false} />
+				<AdvBackground name={__('Background Type')} value={background?.[tab.name]} onChange={(val) => onChange(updateData(background, val, tab.name))} />
 
 				{isOverlay && <OverlayControl value={background?.overlay} onChange={(val) => onChange(updateData(background, val, 'overlay'))} />}
 			</>}
@@ -49,7 +49,7 @@ const Background = ({ background, onChange, enabled = [] }) => {
 			{'hover' === tab.name && <>
 				<RangeControl className='bPlMT10 bPlMB10' label={__('Hover Transition')} value={background?.transition || 0.4} onChange={val => onChange(updateData(background, val, 'transition'))} min={0} max={10} step={0.05} />
 
-				<AdvBackground name={__('Hover Background Type')} value={background?.[tab.name]} onChange={(val) => onChange(updateData(background, val, tab.name))} isVideo={false} isHover={true} />
+				<AdvBackground name={__('Hover Background Type')} value={background?.[tab.name]} onChange={(val) => onChange(updateData(background, val, tab.name))} isHover={true} />
 
 				{isOverlay && <OverlayControl value={background?.hoverOverlay} onChange={(val) => onChange(updateData(background, val, 'hoverOverlay'))} />}
 			</>}

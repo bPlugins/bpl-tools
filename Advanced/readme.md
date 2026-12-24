@@ -159,11 +159,7 @@
 "size": "",
 "customSize": "0px"
 }
-},
-"video": {
-"url": "",
-"loop": false
-},
+},
 "transition": 0.3
 }
 },

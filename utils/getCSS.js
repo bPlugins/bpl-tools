@@ -264,43 +264,8 @@ const getImageCSS = (img = {}) => {
 	return '';
 }
 
-const getVideoCSS = (video, selector) => {
-	const { url, loop } = video || {};
-	const parentEl = document.querySelector(selector);
-
-	const el = parentEl?.querySelector('.bPlVideo');
-	const videoEl = document.createElement('video');
-	videoEl.muted = true;
-	videoEl.autoplay = true;
-	videoEl.classList.add('bPlVideo');
-
-	if (!el) {
-		if (parentEl && url) {
-			const sanitizedUrl = sanitizeURL(url);
-			if (sanitizedUrl) {
-				const sourceEl = document.createElement('source');
-				sourceEl.src = sanitizedUrl;
-				videoEl.appendChild(sourceEl);
-				parentEl.appendChild(videoEl);
-			}
-		}
-	}
-	videoEl.loop = loop;
-	videoEl.play();
-
-	return `${selector} .bPlVideo{
-		left: 0;
-		min-height: 100%;
-		min-width: 100%;
-		position: absolute;
-		width: -webkit-fill-available;
-		top: 0;
-		z-index: 0;
-	}`;
-}
-
 export const getAdvBGCSS = (background, selector, isHover = false) => {
-	const { type = 'color', color, gradient, img, video } = background || {};
+	const { type = 'color', color, gradient, img } = background || {};
 
 	const bgCSS =
 		type === 'color'
@@ -317,8 +282,6 @@ export const getAdvBGCSS = (background, selector, isHover = false) => {
 	const sl = isHover ? `${selector}:hover` : selector;
 
 	return `
-		${type === 'video' ? getVideoCSS(video, selector) : ''}
-
 		${bgCSS ? `${sl}{
 			${bgCSS}
 		}` : ''}

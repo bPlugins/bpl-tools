@@ -1,13 +1,12 @@
 # AdvBackground
 
-An advanced background control component that supports solid colors, gradients, images, and videos. It includes responsive image controls (position, attachment, repeat, size).
+An advanced background control component that supports solid colors, gradients and images. It includes responsive image controls (position, attachment, repeat, size).
 
 ## Props
 
 - `name` (String, optional): The label for the background control. Default: `'Background'`.
-- `value` (Object, required): The current background settings object `{ type, color, gradient, img, video }`.
+- `value` (Object, required): The current background settings object `{ type, color, gradient, img }`.
 - `onChange` (Function, required): The callback to fire when background settings change.
-- `isVideo` (Boolean, optional): Whether to include the video background tab. Default: `false`.
 - `device` (String, optional): The current device type (Desktop, Tablet, Mobile). Injected via `withSelect`.
 
 ## Usage
@@ -20,7 +19,6 @@ import { AdvBackground } from '../Components';
 	name="Section Background"
 	value={ attributes.background }
 	onChange={ (val) => setAttributes({ background: val }) }
-	isVideo={ true }
 />
 ```
 
@@ -75,10 +73,6 @@ import { AdvBackground } from '../Components';
 			"size":"",
 			"customSize":"0px"
 		}
-	},
-	"video":{
-		"url":"",
-		"loop":false
 	},
 	"transition":0.3
 }

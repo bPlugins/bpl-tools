@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- `Components/AdvBackground`: no Video tab: video backgrounds are Pro only, and bpl-tools-pro keeps them. The `isVideo` prop and the `video` value are gone, and `getAdvBGCSS` no longer adds a `<video>` element for `type: 'video'`. A block saved with a video background shows no background, and its settings open on the Color tab. No plugin built on bpl-tools showed the tab, because `Advanced` always passed `isVideo={false}`.
+
 ## 3.2.0 — 2026-12-24
 
 - **Breaking — free code only.** bpl-tools now holds only what a WordPress.org (free) plugin may ship. Pro plugins move to **bpl-tools-pro** (`../bpl-tools-pro`), which keeps everything, with this repo's history.

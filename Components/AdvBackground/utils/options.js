@@ -55,6 +55,5 @@ export const unitOptions = [
 export const bgTabs = [
 	{ title: __('Color'), name: 'color' },
 	{ title: __('Gradient'), name: 'gradient' },
-	{ title: __('Image'), name: 'image' },
-	{ title: __('Video'), name: 'video' }
+	{ title: __('Image'), name: 'image' }
 ];
