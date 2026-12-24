@@ -70,7 +70,7 @@ const ItemsPanel = (properties) => {
 
 	const props = { value, onChange, attributes, setAttributes, clientId, arrKey, ItemSettings, removeItem, duplicateItem, itemLabel, activeIndex, setActiveIndex, title, minItem, ...restProps }
 
-	const itemProps = { value, onChange, attributes, setAttributes, clientId, arrKey, setActiveIndex }
+	const itemProps = { value, onChange, attributes, setAttributes, clientId, arrKey, setActiveIndex, ...restProps }
 
 	return <>
 		{'single' === design && undefined !== activeIndex && <>

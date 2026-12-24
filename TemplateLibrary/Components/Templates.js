@@ -22,6 +22,7 @@ import { parse } from '@wordpress/blocks';
 import { Spinner } from '@wordpress/components';
 
 import { sanitizeURL } from '../../utils/common';
+import { ajaxErrorText } from '../utils';
 import { externalIcon, plusIcon, heartIcon, heartFillIcon, crownIcon } from '../../utils/icons';
 
 const isProItem = (item) => Array.isArray(item.category) && item.category.includes('pro');
@@ -44,9 +45,11 @@ const Templates = ({
 	sendContent = true,
 	pricingUrl = 'https://bplugins.com/pricing/',
 	favorites,
-	toggleFavorite
+	toggleFavorite,
+	templatesError = ''
 }) => {
 	const [isLoading, setIsLoading] = useState(false);
+	const [importError, setImportError] = useState(null); // { id, message }
 
 	const visible = (templates || []).filter((item) => {
 		if ('pro' === access) return isProItem(item);
@@ -81,7 +84,9 @@ const Templates = ({
 
 						const linkProps = hasAccess ? {
 							onClick: () => {
+								if (isLoading) return;
 								setIsLoading(ID);
+								setImportError(null);
 
 								wp.ajax
 									// id and type let the plugin report the import to the pattern library. The markup is
@@ -110,13 +115,17 @@ const Templates = ({
 											} catch (error) {
 												// eslint-disable-next-line no-console
 												console.error(error);
+												setImportError({ id: ID, message: __('This template could not be inserted.') });
 											}
+										} else {
+											setImportError({ id: ID, message: __('The template came back empty. Please try again.') });
 										}
 									})
 									.fail((error) => {
 										// eslint-disable-next-line no-console
 										console.error(error);
 										setIsLoading(false);
+										setImportError({ id: ID, message: ajaxErrorText(error, __('Import failed. Please try again.')) });
 									});
 							}
 						} : {
@@ -174,15 +183,21 @@ const Templates = ({
 									</>}
 								</a>
 							</div>
+
+							{importError?.id === ID && <p className='templateImportError' role='alert'>{importError.message}</p>}
 						</div>
 					})}
 				</div>
 
 				{children}
 			</> :
-				<div className='bPlPlaceCenter templatesNotFound'>
-					{__('No Templates Found!!')}
-				</div>}
+				templatesError ?
+					<div className='bPlPlaceCenter templatesNotFound templatesError' role='alert'>
+						{templatesError}
+					</div> :
+					<div className='bPlPlaceCenter templatesNotFound'>
+						{__('No Templates Found!!')}
+					</div>}
 	</div>;
 };
 export default Templates;

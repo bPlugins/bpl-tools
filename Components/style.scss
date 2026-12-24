@@ -112,20 +112,6 @@ svg.bPlBlockIcon {
 		text-decoration: none;
 		font-weight: 700;
 	}
-
-	.onSale {
-		font-size: 16px;
-		color: #007fff;
-		padding: 5px;
-
-		* {
-			color: inherit;
-		}
-
-		strong {
-			font-weight: bold;
-		}
-	}
 }
 
 // Tab Panel
@@ -640,51 +626,49 @@ svg.bPlBlockIcon {
 
 	// Button Group
 	.bPlBtnGroup {
+		flex-wrap: wrap;
+		height: auto;
+		border: none;
 
-		.components-button,
-		.is-primary {
-			>span {
-				display: flex;
-			}
+		&::before {
+			display: none;
+		}
 
+		&:focus-within {
+			outline-color: $primaryColor;
+		}
+
+		>div {
+			flex: unset;
+		}
+
+		.components-toggle-group-control-option-base {
+			width: auto;
+			color: #1e1e1e;
 			border: 1px solid $primaryColor800;
 			box-shadow: none;
-			padding: 6px 10.5px;
+			padding: 6px 9px;
 
 			&:hover {
 				color: #fff;
 				background-color: $secondaryColor;
 			}
 
-			.dashicon {
-				margin-left: 0;
-				margin-right: 0;
+			&:hover:not([aria-pressed="true"]):not([aria-checked="true"]):not([disabled]):not([aria-disabled="true"]) {
+				color: #fff;
+				background-color: $secondaryColor;
 			}
 
-			&.has-icon {
-				padding: 6px 9px;
-
-				&.is-small {
-					padding: 0 4px;
-				}
-			}
-		}
-
-		.is-primary {
-			color: #fff;
-			background-color: $primaryColor;
-
-			&:hover {
-				background-color: $primaryColor !important;
+			&[aria-pressed="true"],
+			&[aria-checked="true"] {
+				color: #fff;
+				background: $primaryColor;
+				border: 1px solid $primaryColor;
 			}
 
 			&:focus {
-				outline: 2px solid $primaryColor !important;
+				outline: 0;
 			}
-		}
-
-		svg {
-			margin-right: 0 !important;
 		}
 	}
 

@@ -61,6 +61,9 @@ const BButtonGroup = (props) => {
 	}, [activeButton, options, value]);
 
 	const handleSetValue = (e, option, i) => {
+		// The active option clears to defaultValue only when one is given; otherwise it stays
+		if (value === option.value && undefined === props.defaultValue) return;
+
 		const newValue = value === option.value ? defaultValue : option.value;
 		const newIndex = btnOptions.findIndex(v => v.value === newValue);
 

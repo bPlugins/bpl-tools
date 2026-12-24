@@ -71,8 +71,8 @@ const TemplateLibrary = ({
 
 	const effectiveCategory = 'all' !== category ? category : ('pro' === access ? 'pro' : 'all');
 
-	const { main, isLoading: mainLoading } = useTemplatesMain(nonce, type, ajaxActionMain, active);
-	const { templates: fTemplates, totalCount, refetchTemplates, isLoading: templatesLoading } = useTemplates(nonce, type, effectiveCategory, pageNumber, search, ajaxActionTemplates, perPage, active && !isFavorites);
+	const { main, isLoading: mainLoading, error: mainError } = useTemplatesMain(nonce, type, ajaxActionMain, active);
+	const { templates: fTemplates, totalCount, refetchTemplates, isLoading: templatesLoading, error: listError } = useTemplates(nonce, type, effectiveCategory, pageNumber, search, ajaxActionTemplates, perPage, active && !isFavorites);
 
 	const accessCounts = useAccessCounts(nonce, type, active && !isFavorites, ajaxActionCounts);
 
@@ -203,6 +203,7 @@ const TemplateLibrary = ({
 				setTemplates,
 				totalCount,
 				templatesLoading: isFavorites ? favLoading : templatesLoading,
+				templatesError: isFavorites ? '' : (listError || mainError),
 				types,
 				type,
 				refetchTemplates,

@@ -126,7 +126,7 @@ const Typography = props => {
 				{/* Text Transform */}
 				<PanelRow className='bPlMT20'>
 					<Label className='bPlMT5'>{__('Text Transform:')}</Label>
-					<BtnGroup value={getValue('textTransform')} onChange={val => setValue('textTransform', val)} options={textTransforms} isTextIcon={true} />
+					<BtnGroup value={getValue('textTransform')} defaultValue='' onChange={val => setValue('textTransform', val)} options={textTransforms} isTextIcon={true} />
 				</PanelRow>
 
 				{/* Text Decoration */}

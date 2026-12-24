@@ -1,5 +1,5 @@
 import { isExist } from '../utils/common';
-import { deskBreakpoint, mobileBreakpoint, tabBreakpoint } from '../utils/data';
+import { deskBreakpoint, mobileBreakpoint, tabBreakpoint, tabOnlyBreakpoint } from '../utils/data';
 import { getAdvBGCSS, getBorderBoxCSS, getBoxCSS, getMultiShadowCSS, getOverlayCSS, isValidCSS } from '../utils/getCSS';
 
 const dimensionCSS = (dimension) => {
@@ -68,7 +68,8 @@ const responsiveCSS = (responsive, isBackend) => {
 
 const transitionCSS = (background, borderShadow) => {
 	// Saved timings are numbers; anything else falls back to the default.
-	const time = (value, fallback) => (isExist(value) && Number.isFinite(Number(value))) ? Number(value) : fallback;
+	// 0 is a timing (no transition); only an empty value falls back.
+	const time = (value, fallback) => (null !== value && undefined !== value && '' !== String(value).trim() && Number.isFinite(Number(value))) ? Number(value) : fallback;
 
 	const bgT = time(background?.transition, 0.4);
 	const bsT = time(borderShadow?.transition, 0.4);
@@ -123,13 +124,15 @@ export const generateCSS = (id, advanced, isBackend = false, isFirstChild = true
 	animationFn(animation, id, isBackend);
 
 	const dCSS = dimensionCSS(dimension).desktop + visibilityCSS(visibility).desktop + transitionCSS(background, borderShadow);
-	const tCSS = dimensionCSS(dimension).tablet + visibilityCSS(visibility).tablet + responsiveCSS(responsive, isBackend).tablet;
+	const tCSS = dimensionCSS(dimension).tablet + visibilityCSS(visibility).tablet;
 	const mCSS = dimensionCSS(dimension).mobile + visibilityCSS(visibility).mobile + responsiveCSS(responsive, isBackend).mobile;
 
 	const nCSS = borderShadowCSS(borderShadow).normal;
 	const hCSS = borderShadowCSS(borderShadow).hover;
 
 	const resCSS = responsiveCSS(responsive, isBackend).desktop;
+	// Hide on Tablet stops at the mobile breakpoint, so a block shown on mobile stays shown there
+	const tabResCSS = responsiveCSS(responsive, isBackend).tablet;
 
 	return `
 		${(dCSS || nCSS) ? `${selector} {
@@ -149,6 +152,12 @@ export const generateCSS = (id, advanced, isBackend = false, isFirstChild = true
 		${tCSS ? `${tabBreakpoint} {
 			${selector}{
 				${tCSS}
+			}
+		}` : ''}
+
+		${tabResCSS ? `${tabOnlyBreakpoint} {
+			${selector}{
+				${tabResCSS}
 			}
 		}` : ''}
 

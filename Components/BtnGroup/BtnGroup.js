@@ -5,7 +5,7 @@
  * @param {string} [props.label=''] - Label text to display beside or above the button group
  * @param {string} [props.labelPosition='left'] - Layout position of the label
  * @param {string} props.value - Currently selected button value
- * @param {string} [props.defaultValue=''] - Value passed to onChange when the already selected button is clicked again
+ * @param {string} [props.defaultValue] - Given: clicking the selected button again passes it to onChange (clears the choice). Not given: that click does nothing
  * @param {Function} props.onChange - Callback function when button selection changes
  * Receives (value, default) as parameters
  * @param {Object[]} props.options - Array of button options
@@ -28,7 +28,10 @@ const BtnGroup = props => {
 	const { className, label = '', labelPosition = 'left', value, defaultValue = '', onChange = () => { }, options, isIcon = false, isTextIcon = false } = props;
 	const items = Object.values(options || {});
 
-	// Clicking the selected option again gives undefined: that clears to defaultValue
+	// Clicking the selected option again gives undefined: that clears to defaultValue.
+	// Only a control given a defaultValue can be cleared, so a click on the active option
+	// never saves an empty value by accident.
+	const isDeselectable = undefined !== props.defaultValue;
 	const onToggle = val => {
 		const option = items.find(o => o.value === (undefined === val ? value : val));
 
@@ -42,7 +45,7 @@ const BtnGroup = props => {
 		value={value}
 		onChange={onToggle}
 		isBlock={!isIcon}
-		isDeselectable
+		isDeselectable={isDeselectable}
 		__next40pxDefaultSize
 		__nextHasNoMarginBottom
 	>

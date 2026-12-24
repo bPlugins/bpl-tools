@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useWPAjax } from '../../hooks';
+import { ajaxErrorText } from '../utils';
 
 /**
  * The library's categories for the current tab.
@@ -8,7 +9,7 @@ import { useWPAjax } from '../../hooks';
  * consent, the library is connected): every fetch is a request to the pattern library.
  */
 const useTemplatesMain = (nonce, type, ajaxAction, enabled = true) => {
-	const { data = null, saveData, isLoading } = useWPAjax(ajaxAction, { _wpnonce: nonce }, false);
+	const { data = null, saveData, isLoading, isError, error } = useWPAjax(ajaxAction, { _wpnonce: nonce }, false);
 
 	useEffect(() => {
 		if (enabled && nonce && 'favorites' !== type) {
@@ -24,6 +25,6 @@ const useTemplatesMain = (nonce, type, ajaxAction, enabled = true) => {
 		}
 	}, [data]);
 
-	return { main, isLoading };
+	return { main, isLoading, error: isError ? ajaxErrorText(error) : '' };
 };
 export default useTemplatesMain;

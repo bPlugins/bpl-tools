@@ -41,7 +41,7 @@ const AdvBackground = ({ name = __('Background'), value, onChange, device }) => 
 						<Label className=''>{__('Position')}</Label>
 						<Device />
 					</PanelRow>
-					<SelectControl value={position} options={imgPositionOptions} onChange={val => onChange({ ...value, img: { ...img, [device]: { ...img[device], position: val } } })} />
+					<SelectControl value={'right center' === position ? 'center right' : position} options={imgPositionOptions} onChange={val => onChange({ ...value, img: { ...img, [device]: { ...img[device], position: val } } })} />
 
 					{position === 'custom' && <>
 						<PanelRow className='bPlMT15'>

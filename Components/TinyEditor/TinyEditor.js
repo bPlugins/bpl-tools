@@ -9,10 +9,22 @@
 	* @props className (optional): (String)
 	*/
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const TinyEditor = ({ value = '', onChange, media_button = true, quicktags = true, height = '180px', className }) => {
 	const [randomId, setEditorId] = useState(null);
+
+	// The editor is set up once, so its handlers read the latest props from refs
+	const onChangeRef = useRef(onChange);
+	const valueRef = useRef(value);
+	onChangeRef.current = onChange;
+	valueRef.current = value;
+
+	const emitChange = content => {
+		if (content === valueRef.current) return;
+		valueRef.current = content;
+		onChangeRef.current?.(content);
+	}
 
 	// Initialize randomId only once
 	useEffect(() => {
@@ -34,14 +46,11 @@ const TinyEditor = ({ value = '', onChange, media_button = true, quicktags = tru
 				setup(editor) {
 					// Add setup function to handle various events
 					editor.on('init', function () {
-						editor.setContent(value);
+						editor.setContent(valueRef.current);
 					});
 
 					// Handle all content changes
-					const updateContent = () => {
-						const content = editor.getContent();
-						onChange(content);
-					}
+					const updateContent = () => emitChange(editor.getContent());
 
 					// Add multiple event listeners for better content tracking
 					editor.on('keyup', updateContent);
@@ -54,12 +63,7 @@ const TinyEditor = ({ value = '', onChange, media_button = true, quicktags = tru
 					//		editor.setContent(def);
 					// });
 
-					editor.on('blur', () => {
-						const content = editor.getContent();
-						if (content !== value) {
-							onChange(content);
-						}
-					});
+					editor.on('blur', updateContent);
 				}
 			},
 			quicktags,
@@ -73,8 +77,14 @@ const TinyEditor = ({ value = '', onChange, media_button = true, quicktags = tru
 		// Initialize editor
 		wp.editor.initialize(`bpl-wp-${randomId}editor`, editorSettings);
 
+		// The Code tab edits the textarea itself, not TinyMCE
+		const textarea = document.getElementById(`bpl-wp-${randomId}editor`);
+		const onTextInput = e => emitChange(e.target.value);
+		textarea?.addEventListener('input', onTextInput);
+
 		// Cleanup function
 		return () => {
+			textarea?.removeEventListener('input', onTextInput);
 			const editor = window.tinymce.editors[`bpl-wp-${randomId}editor`];
 			if (editor) {
 				editor.off('keyup');
@@ -91,9 +101,13 @@ const TinyEditor = ({ value = '', onChange, media_button = true, quicktags = tru
 	// Handle content updates from props
 	useEffect(() => {
 		if (!randomId) return;
-		const editor = window.tinymce.editors[`bpl-wp-${randomId}editor`];
-		if (editor && value !== editor.getContent()) {
-			editor.setContent(value);
+		const editor = window.tinymce?.editors?.[`bpl-wp-${randomId}editor`];
+		const textarea = document.getElementById(`bpl-wp-${randomId}editor`);
+		if (editor && !editor.isHidden()) {
+			value !== editor.getContent() && editor.setContent(value);
+		} else if (textarea && value !== textarea.value) {
+			// In the Code tab the textarea shows the content; Visual reads it back on switch
+			textarea.value = value;
 		}
 	}, [value, randomId]);
 

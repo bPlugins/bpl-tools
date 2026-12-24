@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useWPAjax } from '../../hooks';
+import { ajaxErrorText } from '../utils';
 
 /**
  * Templates for the current tab, category, page and search.
@@ -11,7 +12,7 @@ import { useWPAjax } from '../../hooks';
 const useTemplates = (nonce, type = 'patterns', category = 'all', pageNumber = 1, search = '', ajaxAction, perPage = 9, enabled = true) => {
 	const src = search.split(' ').join(',');
 
-	const { data = null, saveData, isLoading } = useWPAjax(ajaxAction, { _wpnonce: nonce, type, category, pageNumber, search: src, perPage }, false);
+	const { data = null, saveData, isLoading, isError, error } = useWPAjax(ajaxAction, { _wpnonce: nonce, type, category, pageNumber, search: src, perPage }, false);
 
 	const [templates, setTemplates] = useState([]);
 	const [totalCount, setTotalCount] = useState(0);
@@ -31,6 +32,6 @@ const useTemplates = (nonce, type = 'patterns', category = 'all', pageNumber = 1
 		}
 	}, [data]);
 
-	return { templates, totalCount, refetchTemplates: saveData, isLoading };
+	return { templates, totalCount, refetchTemplates: saveData, isLoading, error: isError ? ajaxErrorText(error) : '' };
 };
 export default useTemplates;

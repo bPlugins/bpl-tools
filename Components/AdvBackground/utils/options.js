@@ -24,9 +24,9 @@ export const imgPositionOptions = [
 	{ label: __('Center Right'), value: 'center right' },
 	{ label: __('Top Center'), value: 'center top' },
 	{ label: __('Top Left'), value: 'left top' },
-	{ label: __('Top Right'), value: 'left bottom' },
-	{ label: __('Bottom Center'), value: 'right center' },
-	{ label: __('Bottom Left'), value: 'right top' },
+	{ label: __('Top Right'), value: 'right top' },
+	{ label: __('Bottom Center'), value: 'center bottom' },
+	{ label: __('Bottom Left'), value: 'left bottom' },
 	{ label: __('Bottom Right'), value: 'right bottom' },
 	{ label: __('Custom'), value: 'custom' }
 ];

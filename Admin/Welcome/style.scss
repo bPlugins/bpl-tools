@@ -29,25 +29,3 @@
 		}
 	}
 }
-
-@keyframes bPlVideoFadeIn {
-	from {
-		opacity: 0;
-	}
-
-	to {
-		opacity: 1;
-	}
-}
-
-@keyframes bPlVideoPop {
-	from {
-		transform: scale(0.96);
-		opacity: 0;
-	}
-
-	to {
-		transform: scale(1);
-		opacity: 1;
-	}
-}

@@ -24,7 +24,22 @@ const SpaceControl = props => {
 	const getValue = property => value?.[property] || getDefault(property);
 	const setValue = (property, val) => onChange({ ...value, [property]: val });
 
-	const getIntVal = property => parseInt(getValue(property)?.replace(/([a-z])+/g, ''));
+	// 4 sides to 2: the average of two sides when they share a unit, else the first one as it is
+	const parseSize = v => {
+		const m = String(v ?? '').trim().match(/^(-?\d*\.?\d+)([a-z%]*)$/i);
+		return m ? { num: parseFloat(m[1]), unit: m[2] || 'px' } : { num: 0, unit: 'px' };
+	}
+	const average = (a, b) => {
+		const [x, y] = [parseSize(getValue(a)), parseSize(getValue(b))];
+		return x.unit === y.unit ? `${Math.round((x.num + y.num) / 2 * 100) / 100}${x.unit}` : getValue(a);
+	}
+	const onSideChange = val => {
+		const side = Number(val);
+		if (undefined === val || side === Number(getValue('side'))) return; // The active mode was clicked
+
+		2 === side ? onChange({ ...value, side: 2, vertical: average('top', 'bottom'), horizontal: average('left', 'right') }) :
+			4 === side ? onChange({ ...value, side: 4, top: getValue('vertical'), right: getValue('horizontal'), bottom: getValue('vertical'), left: getValue('horizontal') }) : null;
+	}
 
 	// Check if space property and value are equals to defaults or defaultVal
 	const isObject = object => object != null && typeof object === 'object';
@@ -74,7 +89,7 @@ const SpaceControl = props => {
 		<PanelRow>
 			<Label className=''>{label}</Label>
 
-			<ToggleGroupControl className='bPlBtnGroup' label={__('Sides')} hideLabelFromVision value={getValue('side')} onChange={val => 2 === val ? onChange({ ...value, ['side']: 2, ['vertical']: `${(getIntVal('top') + getIntVal('bottom')) / 2}px`, ['horizontal']: `${(getIntVal('left') + getIntVal('right')) / 2}px` }) : 4 === val ? onChange({ ...value, ['side']: 4, ['top']: getValue('vertical'), ['right']: getValue('horizontal'), ['bottom']: getValue('vertical'), ['left']: getValue('horizontal') }) : null} __next40pxDefaultSize __nextHasNoMarginBottom>
+			<ToggleGroupControl className='bPlBtnGroup' label={__('Sides')} hideLabelFromVision value={getValue('side')} onChange={onSideChange} __next40pxDefaultSize __nextHasNoMarginBottom>
 				<ToggleGroupControlOption className='side2' value={2} aria-label={__('Vertical, Horizontal')} showTooltip label={<>
 					<span className='scrollIcon'>{scrollIcon}</span>
 					<span className='sideScrollIcon'>{scrollIcon}</span>

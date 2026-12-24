@@ -554,6 +554,21 @@ $proColor: #2563eb;
 			font-size: 15px;
 			font-weight: 500;
 			color: $mutedColor;
+
+			&.templatesError {
+				color: #cc1818;
+				padding: 0 24px;
+				text-align: center;
+			}
+		}
+
+		// A failed import, under that template's button
+		.templateImportError {
+			margin: 0;
+			padding: 0 12px 10px;
+			font-size: 12px;
+			line-height: 1.4;
+			color: #cc1818;
 		}
 
 		// Shown until the site is connected to the template server

@@ -16,7 +16,7 @@
 	* @props onConsent (optional): Connects (true) or disconnects (false) (Function)
 	*/
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Spinner } from '@wordpress/components';
 
@@ -66,6 +66,16 @@ const Sidebar = ({
 
 	const allCount = 'pro' === access ? totalPro : 'free' === access ? totalFree : totalAll;
 
+	// No Pro templates in this catalog (a free plugin's server may leave them out): no All/Free/Pro
+	// filter, which would only offer an empty "Pro" list.
+	const hasPro = Number.isFinite(totalPro) && totalPro > 0;
+
+	useEffect(() => {
+		if (ac && !hasPro && 'all' !== access) {
+			setAccess('all');
+		}
+	}, [ac, hasPro, access]);
+
 	const catCount = (name) => {
 		if (ac) {
 			const c = ac.categories?.[name];
@@ -109,7 +119,7 @@ const Sidebar = ({
 			<input type='text' placeholder={__('Search templates…')} onChange={handleInputChange} />
 		</div>
 
-		<div className='sidebarAccess'>
+		{hasPro && <div className='sidebarAccess'>
 			{accessFilters.map(({ name, label }) => <button
 				key={name}
 				className={`is-${name} ${access === name ? 'active' : ''}`}
@@ -119,7 +129,7 @@ const Sidebar = ({
 				<span className='tick' aria-hidden='true' />
 				<span>{label}</span>
 			</button>)}
-		</div>
+		</div>}
 
 		<div className='sidebarHeading'>{__('Categories')}</div>
 

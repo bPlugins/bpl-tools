@@ -17,34 +17,75 @@ export const isExist = (value) => {
 	return true;
 }
 
+/**
+ * Keeps b, strong, i, em, span, a and br with class, style, href, target and rel, and shows any
+ * other tag as text (&lt;tag&gt;). Each kept tag is written again from the attributes it keeps, so
+ * an unquoted or slash-separated attribute (<a onclick=…>, <b/onmouseover=…>) can't get through;
+ * href must be a safe URL (sanitizeURL) and style must not load anything. Links that open a new tab
+ * get rel="noopener noreferrer".
+ */
 export const escapeHTML = (input = '') => {
 	if (!input) {
 		return '';
 	}
 
-	// Regular expression to match all HTML tags and their attributes
-	return input?.replace(/<([a-z][a-z0-9]*)\b([^>]*)>/gi, (match, tagName, attrs) => {
-		// List of allowed tags and their attributes
-		const allowedTags = ['b', 'strong', 'i', 'em', 'span', 'a', 'br'];
-		const allowedAttrs = ['style', 'href', 'target', 'rel', 'class'];
+	const allowedTags = ['b', 'strong', 'i', 'em', 'span', 'a', 'br'];
+	const allowedAttrs = ['style', 'href', 'target', 'rel', 'class'];
 
-		// If the tag is allowed, keep it, but sanitize its attributes
-		if (allowedTags.includes(tagName.toLowerCase())) {
-			// Process the tag's attributes
-			const sanitizedAttrs = attrs.replace(/([a-z0-9-]+)=["'][^"']*["']/gi, (attrMatch, attrName) => {
-				// Only keep allowed attributes
-				if (allowedAttrs.includes(attrName.toLowerCase())) {
-					return attrMatch; // Keep allowed attributes as they are
-				}
-				return ''; // Remove any other attributes
-			});
+	return String(input).replace(/<([a-z][a-z0-9]*)\b([^>]*)>/gi, (match, tagName, attrs) => {
+		const tag = tagName.toLowerCase();
 
-			return `<${tagName}${sanitizedAttrs}>`;
+		if (!allowedTags.includes(tag)) {
+			return match.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 		}
 
-		return match?.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+		const kept = {};
+		attrs.replace(/([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g, (attrMatch, name, dq, sq, uq) => {
+			const attr = name.toLowerCase();
+			if (!allowedAttrs.includes(attr) || attr in kept) {
+				return '';
+			}
+
+			let value = decodeEntities(dq ?? sq ?? uq ?? '');
+
+			if ('href' === attr) {
+				value = sanitizeURL(value);
+			} else if ('style' === attr && cssLoadsResource(value)) {
+				value = null;
+			}
+
+			if (null !== value) {
+				kept[attr] = value;
+			}
+			return '';
+		});
+
+		if ('_blank' === kept.target) {
+			const rel = new Set((kept.rel || '').split(/\s+/).filter(Boolean));
+			rel.add('noopener');
+			rel.add('noreferrer');
+			kept.rel = [...rel].join(' ');
+		}
+
+		const attrText = Object.entries(kept).map(([name, value]) => ` ${name}="${escapeAttr(value)}"`).join('');
+
+		return `<${tag}${attrText}>`;
 	});
 }
+
+// Text of an attribute value as the browser reads it (&amp; → &, &#106; → j). A <textarea>'s content
+// is only text, so nothing in the value is parsed as markup or runs.
+const decodeEntities = (value) => {
+	if (!value.includes('&') || 'undefined' === typeof document) {
+		return value;
+	}
+
+	const textarea = document.createElement('textarea');
+	textarea.innerHTML = value;
+	return textarea.value;
+}
+
+const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
  * Returns a URL that is safe for href, src or CSS url(), or null.
@@ -96,16 +137,29 @@ export const sanitizeCSSValue = value => {
 		.replace(/[{}<>;\\]/g, '')
 		.trim();
 
-	return /(?:url|image|image-set|cross-fade|element|expression|paint)\s*\(|@import|javascript:/i.test(clean) ? '' : clean;
+	return cssLoadsResource(clean) ? '' : clean;
+}
+
+/**
+ * Whether CSS text would make the browser load something (url(), src(), image(), image-set(),
+ * @import…) or run script (expression(), javascript:). CSS escapes (\) and comments, which could
+ * hide one of these, count as loading.
+ */
+export const cssLoadsResource = (css) => {
+	const text = String(css ?? '');
+
+	return /\\|\/\*/.test(text) || /(?:url|src|image|image-set|cross-fade|element|expression|paint)\s*\(|@import|javascript:/i.test(text);
 }
 
 /**
  * Keeps only simple inline markup, for HTML rendered with dangerouslySetInnerHTML.
  *
- * Allowed: b, strong, i, em, span, a and br, with class, target, rel, href (http, https, mailto, tel
- * or relative) and, unless `style: false`, style. Any other element is removed together with its
- * content, and any other attribute (onerror, onclick, src…) is dropped. Links that open a new tab
- * get rel="noopener noreferrer".
+ * Kept: inline formatting (b, strong, i, em, u, s, del, ins, mark, small, sub, sup, code, kbd, abbr,
+ * span, a and br) with class, title, target, rel, href (http, https, mailto, tel or relative) and,
+ * unless `style: false`, a style that loads nothing (cssLoadsResource). Other elements are
+ * unwrapped, so their text stays; script, style, iframe, svg, math, form fields and other active
+ * elements are removed with their content. Comments and any other attribute (onerror, onclick,
+ * src…) are dropped. Links that open a new tab get rel="noopener noreferrer".
  *
  * The input is parsed in an inert DOMParser document, so nothing in it runs or loads while it is
  * cleaned.
@@ -118,13 +172,29 @@ export const sanitizeHTML = (input, { style = true } = {}) => {
 	const parser = new DOMParser();
 	const doc = parser.parseFromString(String(input ?? ''), 'text/html');
 
-	const allowedTags = ['b', 'strong', 'i', 'em', 'span', 'a', 'br'];
-	const allowedAttrs = ['href', 'target', 'rel', 'class', ...(style ? ['style'] : [])];
+	// Inline formatting is kept. Other tags are unwrapped, so their text stays,
+	// except these, which go with their content.
+	const allowedTags = ['b', 'strong', 'i', 'em', 'u', 's', 'del', 'ins', 'mark', 'small', 'sub', 'sup', 'code', 'kbd', 'abbr', 'span', 'a', 'br'];
+	const droppedTags = ['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'template', 'noscript', 'noembed', 'noframes', 'svg', 'math', 'textarea', 'select', 'option', 'button', 'input', 'form', 'link', 'meta', 'base', 'title', 'head', 'xmp', 'plaintext', 'audio', 'video', 'canvas'];
+	const allowedAttrs = ['href', 'target', 'rel', 'class', 'title', ...(style ? ['style'] : [])];
 
-	doc.body.querySelectorAll('*').forEach((node) => {
-		// Remove disallowed tags
-		if (!allowedTags.includes(node.tagName.toLowerCase())) {
+	const clean = parent => [...parent.childNodes].forEach(node => {
+		if (8 === node.nodeType) { // Comment
 			node.remove();
+			return;
+		}
+		if (1 !== node.nodeType) return; // Text stays
+
+		const tag = node.tagName.toLowerCase();
+		if (droppedTags.includes(tag)) {
+			node.remove();
+			return;
+		}
+
+		clean(node);
+
+		if (!allowedTags.includes(tag)) {
+			node.replaceWith(...node.childNodes);
 			return;
 		}
 
@@ -132,6 +202,11 @@ export const sanitizeHTML = (input, { style = true } = {}) => {
 		[...node.attributes].forEach(attr => {
 			if (!allowedAttrs.includes(attr.name)) {
 				node.removeAttribute(attr.name);
+				return;
+			}
+
+			if ('style' === attr.name && cssLoadsResource(attr.value)) {
+				node.removeAttribute('style');
 				return;
 			}
 
@@ -154,6 +229,7 @@ export const sanitizeHTML = (input, { style = true } = {}) => {
 			node.setAttribute('rel', [...rel].join(' '));
 		}
 	});
+	clean(doc.body);
 
 	return doc.body.innerHTML;
 }

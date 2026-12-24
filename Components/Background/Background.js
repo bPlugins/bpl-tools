@@ -93,7 +93,7 @@ const Background = props => {
 					<PanelRow>
 						<Label className=''>{__('Attachment:')}</Label>
 						<SelectControl value={getValue('attachment')} onChange={val => setValue('attachment', val)} options={attachments} />
-						{resetValue('attachments')}
+						{resetValue('attachment')}
 					</PanelRow>
 
 					<PanelRow>

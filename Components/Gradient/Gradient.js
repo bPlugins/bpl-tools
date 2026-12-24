@@ -19,7 +19,7 @@ import { getRandomColor, randomNumber } from '../../utils/functions';
 const Gradient = (props) => {
 	const { value = {}, onChange } = props;
 
-	const { type = 'linear', radialType = 'ellipse', colors = [], centerPositions = { x: 0, y: 0 }, angel = 90 } = value;
+	const { type = 'linear', radialType = 'ellipse', colors = [], centerPositions = { x: 0, y: 0 }, angel = 0 } = value;
 
 	const updateColorsProperty = (index, t, val) => {
 		const newColors = produce(value.colors, (draft) => {

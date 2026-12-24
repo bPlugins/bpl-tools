@@ -9,6 +9,7 @@ A customizable button group component that supports animated sliding active stat
 - `label` (String): The label for the button group. Default: `'Button Group'`.
 - `value` (String|Number): The currently active value.
 - `onChange` (Function): Callback fired when an option is selected.
+- `defaultValue` (String): Given, a click on the active option sets it (clears the choice). Not given, that click does nothing.
 - `borderRadius` (String): Border radius of the group and buttons. Default: `'30px'`.
 - `height` (String): Height of the buttons.
 - `paddingX` (String): Horizontal padding for the buttons. Default: `'8px'`.

@@ -2,7 +2,7 @@
 
 Tabbed getting-started guide. Each tab holds an ordered list of steps, optionally with links. A "Read the Full Documentation" link is shown at the bottom.
 
-A tab can also carry its own walkthrough video. When the active tab has `video`, a **Watch Video** button slides in next to the docs link; switching tabs replays the slide-in for the next video tab and hides the button on tabs without one. Clicking it opens the video in the shared `.bPlVideoModal` popup, rendered with the shared [`VideoPlayer`](../Overview/VideoPlayer.js) component — the same modal + player Overview uses.
+A tab can also carry its own walkthrough video. When the active tab has `video`, a **Watch Tutorial** link slides in next to the docs link; switching tabs replays the slide-in for the next video tab and hides the link on tabs without one. The link opens the video on YouTube (or wherever its URL points) in a new tab: nothing is embedded in the dashboard.
 
 Rendered automatically by `<Welcome>` when `gettingStarted.tabs` has entries. Use directly only when you need the panel standalone.
 

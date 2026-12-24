@@ -186,14 +186,27 @@ const Sortable = (props) => {
 		useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
 	);
 
-	const handleDragEnd = ({ active, over }) => {
-		if (!over || active.id === over.id) return;
+	const handleDragEnd = ({ active: dragged, over }) => {
+		if (!over || dragged.id === over.id) return;
 
-		const newValue = arrayMove(items, active.id, over.id);
+		const from = dragged.id;
+		const to = over.id;
+		const newValue = arrayMove(items, from, to);
 
 		attributes
 			? setAttributes({ [arrKey]: newValue })
 			: onChange(newValue);
+
+		// The open item moves with the list: it is the dragged one, or it shifts one place
+		if (null === active || undefined === active) return;
+		const newActive = active === from ? to :
+			(from < active && active <= to) ? active - 1 :
+				(to <= active && active < from) ? active + 1 : active;
+
+		if (newActive !== active) {
+			setActive(newActive);
+			props.setActiveIndex?.(newActive);
+		}
 	};
 
 	return (

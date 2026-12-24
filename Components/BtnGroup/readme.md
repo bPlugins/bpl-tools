@@ -1,6 +1,6 @@
 # BtnGroup
 
-BtnGroup is a group of buttons that works like a radio option. It is a WordPress `ToggleGroupControl` (`ButtonGroup` is deprecated): text options use `ToggleGroupControlOption`, icon options (`isIcon`) use `ToggleGroupControlOptionIcon`. Clicking the selected option again sets `defaultValue`.
+BtnGroup is a group of buttons that works like a radio option. It is a WordPress `ToggleGroupControl` (`ButtonGroup` is deprecated): text options use `ToggleGroupControlOption`, icon options (`isIcon`) use `ToggleGroupControlOptionIcon`. Clicking the selected option again sets `defaultValue` when the control is given one; without `defaultValue` that click does nothing.
 
 
 ## Table of contents

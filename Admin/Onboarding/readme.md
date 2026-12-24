@@ -163,39 +163,22 @@ This keeps the step scannable — a user who already knows what the toggle does 
 
 ## Video
 
-The welcome step takes **its own `video` property**. When absent, the component falls back to `media.video` / `media.isYoutube`, which most plugins already define in `dashboardInfo`.
+A step takes **its own `video` property**. `video: true` (or an object without `url`) falls back to `media.video` / `media.isYoutube`, which most plugins already define in `dashboardInfo`; a step without `video` shows none.
 
 ```js
 video: {
     url:       'https://youtu.be/rOVr8TX5C70',
     isYoutube: true,
-    poster:    '',   // optional — falls back to media.thumbnail, then YouTube hqdefault
-    title:     ''    // optional — iframe title, for accessibility
+    poster:    '',   // optional — a local image; falls back to media.thumbnail, then a plain tinted surface
+    title:     ''    // optional — used in the link's accessible label
 }
 ```
 
-Resolution order:
-
-```js
-const video = step.video
-    ?? ( media?.video
-            ? { url: media.video, isYoutube: media.isYoutube, poster: media.thumbnail }
-            : null );
-```
+The fallback is opt-in (`resolveVideo()` in `Video.js`), so the same clip doesn't end up on every step.
 
 **Why a separate property:** onboarding usually wants a short "here's how it works" clip, which is a different asset from the marketing video on the Welcome page. Keeping them separate lets each be chosen on its own merits — and the fallback means a plugin with only one video needs no extra config to adopt the wizard.
 
-Rendering — the step shows a **poster thumbnail**, and the clip plays in a **modal**:
-
-| Resolved value | Thumbnail | Modal player |
-|---|---|---|
-| `isYoutube: true` | `poster`, else `media.thumbnail`, else YouTube `hqdefault` | Autoplaying `<iframe>` embed |
-| `isYoutube: false` | `poster` if set, else a neutral gradient | `<video autoPlay controls playsInline>` |
-| `null` | No media block. The step lays out cleanly without it | — |
-
-The thumbnail is a facade: nothing is embedded, and YouTube is never contacted, until the user actually asks to watch. Closing the modal unmounts the player, which is what stops playback.
-
-The modal closes on the **X**, on a **backdrop click**, and on **Escape**. It locks body scroll while open and returns focus to the thumbnail on close. Markup follows the `bPlVideoModal` / `bPlVideoModalContent` / `bPlVideoModalOverlay` convention already used by `Welcome/Overview`.
+Rendering — the step shows the **poster** (or a tinted surface) with a play button, as a link that opens the clip **in a new tab**. Nothing is embedded and nothing loads from YouTube, not even its thumbnail images, until the user follows the link. A YouTube URL that can't be recognised drops the media block, and the step lays out cleanly without it.
 
 ## Behaviour
 

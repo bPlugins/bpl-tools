@@ -18,6 +18,27 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+- `Components/style.scss`: the button groups (`BtnGroup`, `BtnGroupPro`, `SpaceControl`), now `ToggleGroupControl`s, get the old BtnGroup look again in panels and popups: the selected option is blue with white text or icon, the others are dark, and hovering one turns it orange with white text. The old `.components-button` rules stay for plugins that still build their own button group.
+- `BtnGroup`, `BButtonGroup`: clicking the selected option no longer saves an empty value. The click clears the choice only when the control is given a `defaultValue` (it then sets that value); without one it does nothing. `Typography`'s text transform passes `defaultValue=''`, so it can still be cleared. Plugins that rely on click-to-clear elsewhere should pass `defaultValue`.
+- `Deprecated/SpaceControl`: going from 4 sides to 2 keeps the units (1em and 3em give 2em; with different units the first side is kept). A click on the active side mode changes nothing.
+- `Advanced` → Hide on Tablet now hides only between 641px and 1024px, so a block shown on mobile stays shown there. New `tabOnlyBreakpoint` in `utils/data`.
+- 0 is now a value: a background or border transition of 0, overlay opacity 0, and overlay saturation, brightness, contrast or z-index 0 are printed instead of falling back to the defaults.
+- `AdvBackground` image position: Top Right, Bottom Center and Bottom Left gave the wrong positions; they are now `right top`, `center bottom` and `left bottom`. A saved `right center` shows as Center Right.
+- `Gradient`: the angle control starts at 0, the angle the CSS uses when none is saved (it showed 90).
+- `Background`: the Attachment reset button works (it reset a field that does not exist).
+- Background image URLs keep brackets, quotes and spaces (percent-encoded), so `photo(1).jpg` loads; they were removed before.
+- `sanitizeHTML` keeps `mark`, `code`, `sub`, `sup`, `s`, `u`, `del`, `ins`, `small`, `kbd` and `abbr`, and unwraps other tags so their text stays (it deleted them with their text). `script`, `style`, `iframe`, `svg`, form fields and similar are still removed with their content.
+- `ItemsPanel`: the single and all designs pass extra props on to `ItemSettings`, as the sortable design already did.
+- `ItemsPanel` sortable: after a drag the open item stays open at its new place (`setActiveIndex` gets the new index).
+- `TinyEditor`: edits keep the latest `onChange` and value (before, the first ones were used, so other fields saved since the editor opened were lost), and typing in the Code tab is saved.
+- `useWPAjax`: a reply that arrives after a newer request is ignored; `saveData` / `refetch` return the request.
+- Template Library: a failed template list shows its error instead of "No Templates Found!!", and a failed import shows a message under the template's button.
+- Template Library: the All/Free/Pro filter shows only when the catalog has Pro templates, so a free plugin whose server leaves them out no longer offers an empty "Pro" list.
+- `escapeHTML`: kept tags are written again from their allowed attributes, so unquoted or slash-separated event attributes (`<a onclick=…>`, `<b/onmouseover=…>`) no longer get through; `href` must be a safe URL, `style` must not load anything, and `target="_blank"` links get `rel="noopener noreferrer"`.
+- `sanitizeHTML` drops a `style` attribute that would load something (`url()`, `image-set()`, CSS escapes…). New `cssLoadsResource()` in `utils/common`; `sanitizeCSSValue` uses it and now also refuses `src()`.
+- Dashboard header: "Upgrade Pro" uses an arrow icon instead of a padlock.
+- Removed unused CSS: the video modal (`.bPlVideoModal*` and its two keyframes; dashboard videos open on YouTube) and `.bPlInspectorInfo .onSale`.
+
 ## 3.2.0 — 2026-12-24
 
 - `Components/BtnGroup` and `Components/Deprecated/SpaceControl` are now WordPress `ToggleGroupControl`s, because `ButtonGroup` is deprecated. Text options use `ToggleGroupControlOption` and icon options use `ToggleGroupControlOptionIcon`. BtnGroup keeps its props and its `(value, def)` onChange; clicking the selected option again still gives `defaultValue`. Its `size` prop no longer has an effect: the group is 40px high. The old `.bPlBtnGroup .components-button` styles stay for plugins that still build their own button group.

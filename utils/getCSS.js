@@ -5,7 +5,8 @@ const safeCSSUrl = (url) => {
 	if (!sanitized) {
 		return 'none';
 	}
-	const cleanUrl = sanitized.replace(/['"()]/g, '');
+	// Quotes, brackets, backslashes and spaces are percent-encoded, so the URL still works (photo(1).jpg)
+	const cleanUrl = sanitized.replace(/['"()\\\s]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
 	return `url('${cleanUrl}')`;
 };
 import { gradient as defaultGradient, mobileBreakpoint, primaryColor300, tabBreakpoint } from './data';
@@ -102,10 +103,14 @@ export const getIconCSS = (icon, isSize = true, isColor = true) => {
 }
 
 // A number from a saved value, or the fallback when it is empty or not a number.
+// 0 is a value here (saturation 0 is greyscale, z-index 0, opacity 0); only empty falls back.
 const cssNumber = (value, fallback) => {
+	if (null === value || undefined === value || '' === String(value).trim()) {
+		return fallback;
+	}
 	const number = Number(value);
 
-	return (isExist(value) && Number.isFinite(number)) ? number : fallback;
+	return Number.isFinite(number) ? number : fallback;
 }
 
 // A saved keyword only when it is one of the allowed values, otherwise the fallback.
@@ -327,7 +332,7 @@ export const getOverlayCSS = (overlay, selector, isHover = false) => {
 		}
 		${getAdvBGCSS(colors, sl, false)}
 		${sl}{
-			${isValidCSS('opacity', opacity)}
+			opacity: ${cssNumber(opacity, 1)};
 			${isValidCSS('mix-blend-mode', blend)}
 			${filterCSS}
 		}
