@@ -36,7 +36,7 @@ const BorderShadow = ({ borderShadow, onChange, enabled }) => {
 			</>}
 
 			{'hover' === tab.name && <>
-				<RangeControl className='bPlMT10 bPlMB10' label={__('Hover Transition')} value={borderShadow?.transition || 0.4} onChange={val => onChange(updateData(borderShadow, val, 'transition'))} min={0} max={10} step={0.05} />
+				<RangeControl className='bPlMT10 bPlMB10' label={__('Hover Transition')} value={['', null, undefined].includes(borderShadow?.transition) ? 0.4 : borderShadow.transition} onChange={val => onChange(updateData(borderShadow, val, 'transition'))} min={0} max={10} step={0.05} />
 
 				{isEnabled('border') && <>
 					<BorderBoxControl className='bPlMT20' label={__('Borders')} value={borderShadow?.[tab.name]?.border} onChange={val => onChange(updateData(borderShadow, val, tab.name, 'border'))} />

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Favorite template IDs, persisted in the `{prefix}FavoritesTemplates` option
@@ -8,38 +9,71 @@ import { useState, useEffect } from 'react';
  */
 const useFavorites = (nonce, prefix, enabled) => {
 	const [favorites, setFavorites] = useState({ patterns: [], pages: [] });
-	const [loaded, setLoaded] = useState(false);
+	// 'idle' → 'loading' → 'loaded' or 'error'
+	const [status, setStatus] = useState('idle');
+	const [attempt, setAttempt] = useState(0);
+
+	// The list the next save starts from: the plugin's PHP replaces the stored list with the one it is
+	// sent, so a save must always carry every favorite, and quick clicks must build on each other.
+	const latest = useRef(favorites);
+	// Saves go out one after another, so an older list can't arrive last and win.
+	const queue = useRef(Promise.resolve());
 
 	const ajaxAction = `${prefix}_template_favorites`;
 
 	useEffect(() => {
-		if (!enabled || !nonce || !prefix || loaded) return;
+		if (!enabled || !nonce || !prefix || 'loaded' === status) return undefined;
+
+		let cancelled = false;
+		setStatus('loading');
 
 		wp.ajax
 			.post(ajaxAction, { _wpnonce: nonce, prefix })
 			.done((res) => {
-				setFavorites({ patterns: res?.patterns || [], pages: res?.pages || [] });
-				setLoaded(true);
+				if (cancelled) return;
+				const loaded = { patterns: res?.patterns || [], pages: res?.pages || [] };
+				latest.current = loaded;
+				setFavorites(loaded);
+				setStatus('loaded');
 			})
-			// eslint-disable-next-line no-console
-			.fail((err) => console.error(err));
-	}, [enabled, nonce, prefix]);
+			.fail(() => {
+				if (!cancelled) setStatus('error');
+			});
 
+		return () => { cancelled = true; };
+	}, [enabled, nonce, prefix, attempt]);
+
+	// Until the saved favorites are known, a click would save a list without them, so it does nothing.
 	const toggleFavorite = (type, id) => {
-		const list = favorites[type] || [];
+		if ('loaded' !== status) return;
+
+		const current = latest.current;
+		const list = current[type] || [];
 		const next = {
-			...favorites,
+			...current,
 			[type]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
 		};
 
+		latest.current = next;
 		setFavorites(next);
 
-		wp.ajax
-			.post(ajaxAction, { _wpnonce: nonce, prefix, favorites: JSON.stringify(next) })
-			// eslint-disable-next-line no-console
-			.fail((err) => console.error(err));
+		queue.current = queue.current.then(() => new Promise((resolve) => {
+			wp.ajax
+				.post(ajaxAction, { _wpnonce: nonce, prefix, favorites: JSON.stringify(latest.current) })
+				// eslint-disable-next-line no-console
+				.fail((err) => console.error(err))
+				.always(resolve);
+		}));
 	};
 
-	return { favorites, toggleFavorite };
+	const retryFavorites = () => setAttempt((n) => n + 1);
+
+	return {
+		favorites,
+		toggleFavorite,
+		favoritesReady: 'loaded' === status,
+		favoritesError: 'error' === status ? __('Your favorites could not be loaded. Please try again.') : '',
+		retryFavorites
+	};
 };
 export default useFavorites;

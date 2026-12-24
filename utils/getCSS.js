@@ -12,9 +12,10 @@ const safeCSSUrl = (url) => {
 import { gradient as defaultGradient, mobileBreakpoint, primaryColor300, tabBreakpoint } from './data';
 import { isGoogleFontsOn } from './googleFonts';
 
-// Nothing is printed when the value is empty or the cleaning leaves nothing of it.
+// Nothing is printed when the value is empty or the cleaning leaves nothing of it. The number 0 is a
+// value (opacity: 0, z-index: 0), although isExist() treats it as empty.
 export const isValidCSS = (p, v) => {
-	const value = isExist(v) ? sanitizeCSSValue(v) : '';
+	const value = isExist(v) || 0 === v ? sanitizeCSSValue(v) : '';
 
 	return '' !== value ? `${p}: ${value};` : '';
 };
@@ -47,7 +48,7 @@ export const getBorderCSS = (border) => {
 	const borderCSS = `${sanitizeCSSValue(width)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)}`;
 
 	const styles = `
-		${!width || parseInt(width) === 0 ? '' : ['top', 'right', 'bottom', 'left'].map(side => borderSideCheck(side) ? `border-${side}: ${borderCSS};` : '').join('')}
+		${!width || parseFloat(width) === 0 ? '' : ['top', 'right', 'bottom', 'left'].map(side => borderSideCheck(side) ? `border-${side}: ${borderCSS};` : '').join('')}
 		${isValidCSS('border-radius', radius)}
 	`;
 
@@ -140,7 +141,7 @@ export const getSeparatorCSS = (separator) => {
 
 	const styles = `
 		${isValidCSS('width', width)}
-		${0 === parseInt(height) ? '' : `border-top: ${sanitizeCSSValue(height)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)};`}
+		${0 === parseFloat(height) ? '' : `border-top: ${sanitizeCSSValue(height)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)};`}
 	`;
 
 	return styles;

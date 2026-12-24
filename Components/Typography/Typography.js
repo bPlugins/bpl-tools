@@ -58,7 +58,11 @@ const Typography = props => {
 	}
 
 	const setValue = (property, val, otherProperty) => {
-		const newTypo = produce(value, draft => {
+		// A block.json default of {} reaches the editor as [] (PHP sends an empty object as an empty
+		// list), and Immer can't set a named key on a list. An empty or missing value starts as {}.
+		const typo = value && 'object' === typeof value && !Array.isArray(value) ? value : {};
+
+		const newTypo = produce(typo, draft => {
 			if (otherProperty) {
 				draft[property] = { ...draft[property], [otherProperty]: val };
 			} else {

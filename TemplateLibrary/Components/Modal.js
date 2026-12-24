@@ -46,7 +46,10 @@ const Modal = (props) => {
 		setPageNumber,
 		modalTitle = __('Templates Library'),
 		perPage = 9,
-		accessCounts
+		accessCounts,
+		templates = [],
+		templatesError = '',
+		retryTemplates
 	} = props;
 
 	// Mobile-only: the sidebar collapses into an overlay behind a toggle bar
@@ -152,7 +155,14 @@ const Modal = (props) => {
 				{sidebarOpen && <div className='sidebarBackdrop' onClick={closeSidebar} />}
 
 				<Templates {...props} {...{ setShow, perPage }}>
-					{'favorites' !== type && (templatesLoading || (perPage * pageNumber) < getFilteredTotal()) ?
+					{/* A failed request while templates are already listed (Load More): the error and a
+						retry of the same page go under the list, and nothing already listed goes away. */}
+					{templatesError && !templatesLoading && templates.length ?
+						<div className='modalBodyBottom templatesLoadError' role='alert'>
+							<p>{templatesError}</p>
+							{retryTemplates && <button className='templatesLoadMore' onClick={retryTemplates}>{__('Try again')}</button>}
+						</div> :
+					'favorites' !== type && (templatesLoading || (perPage * pageNumber) < getFilteredTotal()) ?
 						<div className='modalBodyBottom'>
 							{templatesLoading ?
 								<Spinner className='bPlSpinner' /> :

@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { secondsToMs } from '../utils/common';
+
 const useAnimation = (element, animation) => {
 	const { type, duration, delay } = animation || {};
 
@@ -10,8 +12,9 @@ const useAnimation = (element, animation) => {
 	useEffect(() => {
 		if (element && type) {
 			element.setAttribute('data-aos', type);
-			element.setAttribute('data-aos-duration', duration || 0.4);
-			element.setAttribute('data-aos-delay', delay || 0);
+			// The Animation control saves seconds; AOS reads milliseconds (default 0.4 s)
+			element.setAttribute('data-aos-duration', secondsToMs(duration, 400));
+			element.setAttribute('data-aos-delay', secondsToMs(delay, 0));
 
 			element.classList.remove('aos-init');
 			element.classList.remove('aos-animate');

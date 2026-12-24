@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Resolves the full template objects for the favorited IDs.
@@ -14,6 +15,8 @@ import { useState, useEffect, useMemo } from 'react';
 const useFavoriteTemplates = (nonce, ajaxAction, favorites, enabled) => {
 	const [cache, setCache] = useState([]);
 	const [isLoading, setIsLoading] = useState(false);
+	const [error, setError] = useState('');
+	const [attempt, setAttempt] = useState(0);
 
 	useEffect(() => {
 		if (!enabled || !nonce) return undefined;
@@ -22,20 +25,33 @@ const useFavoriteTemplates = (nonce, ajaxAction, favorites, enabled) => {
 		const missing = ['patterns', 'pages'].some((t) =>
 			(favorites[t] || []).some((id) => !have.has(`${t}-${id}`)));
 
-		if (!missing) return undefined;
+		if (!missing) {
+			setIsLoading(false);
+			return undefined;
+		}
 
 		const types = ['patterns', 'pages'].filter((t) => favorites[t]?.length);
 
 		let cancelled = false;
+		let failed = false;
 		setIsLoading(true);
+		setError('');
 
 		Promise.all(types.map((t) => new Promise((resolve) => {
 			wp.ajax
 				.post(ajaxAction, { _wpnonce: nonce, type: t, category: 'all', pageNumber: 1, perPage: 100, search: '' })
 				.done((res) => resolve((res?.patterns || []).map((item) => ({ ...item, __type: t }))))
-				.fail(() => resolve([]));
+				.fail(() => {
+					failed = true;
+					resolve([]);
+				});
 		}))).then((lists) => {
 			if (cancelled) return;
+
+			// A failed request is an error, not "no favorites": the tab says so and offers a retry.
+			if (failed) {
+				setError(__('Your favorite templates could not be loaded. Please try again.'));
+			}
 
 			setCache((prev) => {
 				const seen = new Set(prev.map((i) => `${i.__type}-${i.ID}`));
@@ -53,7 +69,7 @@ const useFavoriteTemplates = (nonce, ajaxAction, favorites, enabled) => {
 		});
 
 		return () => { cancelled = true; };
-	}, [enabled, nonce, favorites]);
+	}, [enabled, nonce, favorites, attempt]);
 
 	// Expose only the currently-favorited items (drops unfavorited ones instantly)
 	const favTemplates = useMemo(
@@ -61,6 +77,6 @@ const useFavoriteTemplates = (nonce, ajaxAction, favorites, enabled) => {
 		[cache, favorites]
 	);
 
-	return { favTemplates, isLoading };
+	return { favTemplates, isLoading, error, retry: () => setAttempt((n) => n + 1) };
 };
 export default useFavoriteTemplates;

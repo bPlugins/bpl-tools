@@ -30,9 +30,11 @@ const IconControl = props => {
 
 	const defaultVal = { class: '', fontSize: 16, colorType: 'solid', color: 'inherit', gradient }
 
-	const getDefault = property => defaults[property] || defaultVal[property];
+	// Only a missing or empty value falls back: 0 (an icon size of 0) is kept.
+	const isUnset = val => undefined === val || null === val || '' === val;
+	const getDefault = property => isUnset(defaults?.[property]) ? defaultVal[property] : defaults[property];
 
-	const getValue = property => value[property] || getDefault(property);
+	const getValue = property => isUnset(value?.[property]) ? getDefault(property) : value[property];
 	const setValue = (property, val) => onChange({ ...value, [property]: val });
 
 	// Font family searching

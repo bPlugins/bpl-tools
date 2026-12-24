@@ -32,6 +32,10 @@ const useTemplates = (nonce, type = 'patterns', category = 'all', pageNumber = 1
 		}
 	}, [data]);
 
-	return { templates, totalCount, refetchTemplates: saveData, isLoading, error: isError ? ajaxErrorText(error) : '' };
+	// Asks for the same page again, after a failed request (Load More included: the page number
+	// has already moved on to the page that failed).
+	const retry = () => saveData({ type, category, pageNumber, search: src, perPage });
+
+	return { templates, totalCount, refetchTemplates: saveData, retry, isLoading, error: isError ? ajaxErrorText(error) : '' };
 };
 export default useTemplates;

@@ -186,6 +186,19 @@ const Sortable = (props) => {
 		useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
 	);
 
+	// After a removal the open item stays open: it moves up one when an earlier item goes, and only
+	// when it is the removed item does the one before it open.
+	const removeItem = (e, index) => {
+		props.removeItem(e, index);
+
+		if (null === active || undefined === active) return;
+		if (index < active) {
+			setActive(active - 1);
+		} else if (index === active) {
+			setActive(0 === index ? 0 : index - 1);
+		}
+	};
+
 	const handleDragEnd = ({ active: dragged, over }) => {
 		if (!over || dragged.id === over.id) return;
 
@@ -229,6 +242,7 @@ const Sortable = (props) => {
 							active={active}
 							setActive={setActive}
 							{...props}
+							removeItem={removeItem}
 						/>
 					))}
 				</div>

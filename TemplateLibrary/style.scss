@@ -556,10 +556,63 @@ $proColor: #2563eb;
 			color: $mutedColor;
 
 			&.templatesError {
+				flex-direction: column;
+				gap: 12px;
 				color: #cc1818;
 				padding: 0 24px;
 				text-align: center;
 			}
+
+			.templatesRetry {
+				padding: 8px 18px;
+				border: 1px solid currentColor;
+				border-radius: 6px;
+				background: transparent;
+				color: inherit;
+				font-weight: 600;
+				cursor: pointer;
+			}
+		}
+
+		// Load More failed: the message sits above the retry button
+		.modalBodyBottom.templatesLoadError {
+			flex-direction: column;
+			gap: 10px;
+
+			p {
+				margin: 0;
+				color: #cc1818;
+				text-align: center;
+			}
+		}
+
+		// The saved favorites could not be loaded (the hearts stay disabled)
+		.templatesFavoritesError {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 12px;
+			margin: 0 0 16px;
+			padding: 10px 14px;
+			border-radius: 8px;
+			background: #fcf0f1;
+			color: #cc1818;
+			font-size: 13px;
+
+			button {
+				padding: 4px 12px;
+				border: 1px solid currentColor;
+				border-radius: 6px;
+				background: transparent;
+				color: inherit;
+				font-weight: 600;
+				cursor: pointer;
+			}
+		}
+
+		.templateFavoriteBtn:disabled {
+			opacity: .5;
+			cursor: not-allowed;
 		}
 
 		// A failed import, under that template's button

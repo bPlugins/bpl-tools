@@ -26,7 +26,7 @@ const AdvBackground = ({ name = __('Background'), value, onChange, device }) => 
 
 	return <>
 		<Label className='bPlMT10 bPlMB10'>{name}</Label>
-		<TabPanel className='bPlTabPanel mini' activeClass='activeTab' tabs={bgTabs} initialTabName={type} onSelect={tab => onChange({ ...value, type: tab })}>{tab => <>
+		<TabPanel className='bPlTabPanel mini' activeClass='activeTab' tabs={bgTabs} initialTabName={type} onSelect={tab => tab !== type && onChange({ ...value, type: tab })}>{tab => <>
 			{'color' === tab.name && <SolidBackground className='bPlMT20' label={sprintf(/* translators: %s: Background control name, e.g. Background. */ __('%s Color'), name)} value={color} onChange={(val) => onChange({ ...value, color: val })} />}
 
 			{'gradient' === tab.name && <Gradient value={gradient} onChange={(val) => onChange({ ...value, gradient: val })} />}

@@ -71,13 +71,13 @@ const TemplateLibrary = ({
 
 	const effectiveCategory = 'all' !== category ? category : ('pro' === access ? 'pro' : 'all');
 
-	const { main, isLoading: mainLoading, error: mainError } = useTemplatesMain(nonce, type, ajaxActionMain, active);
-	const { templates: fTemplates, totalCount, refetchTemplates, isLoading: templatesLoading, error: listError } = useTemplates(nonce, type, effectiveCategory, pageNumber, search, ajaxActionTemplates, perPage, active && !isFavorites);
+	const { main, isLoading: mainLoading, error: mainError, retry: retryMain } = useTemplatesMain(nonce, type, ajaxActionMain, active);
+	const { templates: fTemplates, totalCount, refetchTemplates, retry: retryList, isLoading: templatesLoading, error: listError } = useTemplates(nonce, type, effectiveCategory, pageNumber, search, ajaxActionTemplates, perPage, active && !isFavorites);
 
 	const accessCounts = useAccessCounts(nonce, type, active && !isFavorites, ajaxActionCounts);
 
-	const { favorites, toggleFavorite } = useFavorites(nonce, prefix, active);
-	const { favTemplates, isLoading: favLoading } = useFavoriteTemplates(nonce, ajaxActionTemplates, favorites, active && isFavorites);
+	const { favorites, toggleFavorite, favoritesReady, favoritesError, retryFavorites } = useFavorites(nonce, prefix, active);
+	const { favTemplates, isLoading: favLoading, error: favError, retry: retryFavTemplates } = useFavoriteTemplates(nonce, ajaxActionTemplates, favorites, active && isFavorites);
 
 	// Connects or disconnects the library. The plugin's PHP stores the choice and answers { granted }.
 	const onConsent = (allow) => {
@@ -203,7 +203,10 @@ const TemplateLibrary = ({
 				setTemplates,
 				totalCount,
 				templatesLoading: isFavorites ? favLoading : templatesLoading,
-				templatesError: isFavorites ? '' : (listError || mainError),
+				templatesError: isFavorites ? (favoritesError || favError) : (listError || mainError),
+				// "Try again" asks for what failed: the saved favorites, the favorite templates, the
+				// list (the same page, for Load More) or the categories.
+				retryTemplates: isFavorites ? (favoritesError ? retryFavorites : retryFavTemplates) : (listError ? retryList : retryMain),
 				types,
 				type,
 				refetchTemplates,
@@ -224,7 +227,10 @@ const TemplateLibrary = ({
 				pricingUrl,
 				perPage,
 				favorites,
-				toggleFavorite
+				toggleFavorite,
+				favoritesReady,
+				favoritesError,
+				retryFavorites
 			}} />
 		</Portal>
 	</>;

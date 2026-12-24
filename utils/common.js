@@ -430,3 +430,47 @@ export class SVGSanitizer {
 export const svgSanitizer = new SVGSanitizer();
 
 export const sanitizeSVG = (svg) => svgSanitizer.sanitize(svg);
+
+/**
+ * Seconds, as the Animation control saves them, in the milliseconds AOS reads from
+ * data-aos-duration / data-aos-delay. A missing or invalid value gives `fallback` (in ms); 0 stays 0.
+ */
+export const secondsToMs = (seconds, fallback = 0) => {
+	const number = Number(seconds);
+
+	return null === seconds || undefined === seconds || '' === seconds || !Number.isFinite(number) ? fallback : Math.round(number * 1000);
+}
+
+/**
+ * The documents a block can be in: the editor's iframe (where the block editor draws blocks) and
+ * the page itself (the front end, and an editor that is not in an iframe).
+ */
+export const getEditorDocuments = () => {
+	const docs = [];
+
+	document.querySelectorAll('iframe[name="editor-canvas"]').forEach((frame) => {
+		try {
+			if (frame.contentDocument) {
+				docs.push(frame.contentDocument);
+			}
+		} catch (e) {
+			// A frame from another origin can't be read; it holds no blocks.
+		}
+	});
+	docs.push(document);
+
+	return docs;
+}
+
+/** The first element matching `selector` in the editor's iframe or, failing that, in the page. */
+export const queryEditorElement = (selector) => {
+	for (const doc of getEditorDocuments()) {
+		const element = doc.querySelector(selector);
+
+		if (element) {
+			return element;
+		}
+	}
+
+	return null;
+}

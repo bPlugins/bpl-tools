@@ -9,13 +9,21 @@ const useWPOptionQuery = (key) => {
 	useEffect(() => {
 		setIsError(false);
 		setError(null);
+		// /wp/v2/settings is for users who can manage options: for anyone else (an Editor) it answers
+		// 403. Loading then ends with an error instead of waiting forever.
+		const fail = (reason) => {
+			setIsLoading(false);
+			setIsError(true);
+			setError(reason?.responseJSON?.message || reason?.statusText || reason?.message || 'The settings could not be loaded.');
+		};
+
 		wp.api.loadPromise.then(() => {
 			const settings = new wp.api.models.Settings();
 			settings.fetch().then((response) => {
-				setData(prepareData(response[key]));
+				setData(prepareData(response?.[key]));
 				setIsLoading(false);
-			});
-		});
+			}, fail);
+		}, fail);
 	}, []);
 
 	const prepareData = (data) => {

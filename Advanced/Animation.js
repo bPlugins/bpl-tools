@@ -13,7 +13,8 @@ import { updateData } from '../utils/functions';
 import { animationTypes } from '../utils/options';
 
 const Animation = ({ animation, onChange, id }) => {
-	const { type = '', duration = 1, delay = 0 } = animation || {};
+	// 0.4 s is what plays when no duration is saved (generateCSS, useAnimation)
+	const { type = '', duration = 0.4, delay = 0 } = animation || {};
 
 	// const element = document.getElementById(id);
 	// useEffect(() => {

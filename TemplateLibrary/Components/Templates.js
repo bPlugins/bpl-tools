@@ -46,7 +46,11 @@ const Templates = ({
 	pricingUrl = 'https://bplugins.com/pricing/',
 	favorites,
 	toggleFavorite,
-	templatesError = ''
+	favoritesReady = true,
+	favoritesError = '',
+	retryFavorites,
+	templatesError = '',
+	retryTemplates
 }) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [importError, setImportError] = useState(null); // { id, message }
@@ -63,6 +67,12 @@ const Templates = ({
 	const isBusy = (templatesLoading || mainLoading) && !templates?.length;
 
 	return <div className='modalBodyCanvas'>
+		{/* The Favorites tab shows this error in place of its list */}
+		{favoritesError && 'favorites' !== type && <p className='templatesFavoritesError' role='alert'>
+			{favoritesError}
+			{retryFavorites && <button type='button' onClick={retryFavorites}>{__('Try again')}</button>}
+		</p>}
+
 		{isBusy ?
 			<div className='bPlPlaceCenter'>
 				<Spinner className='bPlSpinner' />
@@ -147,6 +157,8 @@ const Templates = ({
 										className={`templateFavoriteBtn ${isFav ? 'isFav' : ''}`}
 										aria-pressed={isFav}
 										aria-label={isFav ? __('Remove from favorites') : __('Add to favorites')}
+										// Until the saved favorites are loaded, a click could replace them
+										disabled={!favoritesReady}
 										onClick={() => toggleFavorite(itemType, ID)}
 									>
 										{isFav ? heartFillIcon : heartIcon}
@@ -194,6 +206,7 @@ const Templates = ({
 				templatesError ?
 					<div className='bPlPlaceCenter templatesNotFound templatesError' role='alert'>
 						{templatesError}
+						{retryTemplates && <button type='button' className='templatesRetry' onClick={retryTemplates}>{__('Try again')}</button>}
 					</div> :
 					<div className='bPlPlaceCenter templatesNotFound'>
 						{__('No Templates Found!!')}

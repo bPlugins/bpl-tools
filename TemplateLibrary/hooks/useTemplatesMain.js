@@ -25,6 +25,6 @@ const useTemplatesMain = (nonce, type, ajaxAction, enabled = true) => {
 		}
 	}, [data]);
 
-	return { main, isLoading, error: isError ? ajaxErrorText(error) : '' };
+	return { main, isLoading, retry: () => saveData({ type }), error: isError ? ajaxErrorText(error) : '' };
 };
 export default useTemplatesMain;

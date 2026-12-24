@@ -32,7 +32,8 @@ const Background = props => {
 	const getDefault = property => defaults?.[property] || defaultVal[property];
 	const setDefault = property => onChange({ ...value, [property]: getDefault(property) });
 
-	const getValue = property => value?.[property] || getDefault(property);
+	// Size "Default" is saved as '': a choice, not a missing value, so only a missing size falls back.
+	const getValue = property => 'size' === property && 'string' === typeof value?.size ? value.size : value?.[property] || getDefault(property);
 	const setValue = (property, val) => onChange({ ...value, [property]: val });
 
 	const resetValue = property => value?.[property] && value?.[property] !== getDefault(property) ? <Button icon='image-rotate' className='bPlResetVal' onClick={() => setDefault(property)} /> : null

@@ -41,6 +41,21 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - Dashboard header: "Upgrade Pro" uses an arrow icon instead of a padlock.
 - Removed unused CSS: the video modal (`.bPlVideoModal*` and its two keyframes; dashboard videos open on YouTube) and `.bPlInspectorInfo .onSale`.
 - `package-lock.json` is committed (it was ignored), so `npm ci` installs the dependency versions this release was built with.
+- `Typography`: changing a setting no longer throws when the saved value is `[]` (a block.json default of `{}` reaches the editor as `[]`).
+- Template Library favorites: the hearts stay disabled until the saved favorites have loaded, saves run one after another from the full list, and a failed load shows an error with Try again (before, a click while loading or after a failure could overwrite the saved favorites).
+- Template Library: a failed Load More keeps the templates already shown and offers Try again under the list; the Favorites tab shows its loading error with Try again instead of "No Templates Found!!".
+- Animations: duration and delay are converted from seconds to milliseconds (`1` was 1 ms), a missing duration is 400 ms, and the Animation panel's default duration is 0.4 s. New `secondsToMs()` in `utils/common`.
+- Animation preview in the editor finds the block inside the editor iframe, plays it when it is in view, and plays it again only when the animation settings change. New `getEditorDocuments()` and `queryEditorElement()` in `utils/common`.
+- A border width or separator height below 1 (`0.5px`, `0.3em`) is printed; it was read as 0 and left out.
+- `isValidCSS` prints a numeric 0 (opacity 0, z-index 0) instead of nothing.
+- `useWPOptionQuery`: a failed load (403, network) ends loading and sets `isError` with the server's message; it waited forever before.
+- `ItemsPanel`: Duplicate places the copy right after the original, opens it, and gives it a new `id` / `_key` (a string id keeps the original as its prefix; a number id becomes the highest + 1).
+- `ItemsPanel`: removing an item keeps the open item open (removing the open one opens the one before it), in every design.
+- `BorderShadow`, `Advanced` background: a transition of 0 shows 0 in the slider (it showed 0.4).
+- `IconControl`: a size or other value of 0 shows 0 instead of the default.
+- `AdvBackground`: drawing the tabs no longer saves; only choosing a different tab does.
+- `MediaControl`: typing an image address no longer warns about a controlled/uncontrolled input.
+- `Background`: a saved Size of Default (`''`) shows Default, not the block's default size.
 
 - `Components/BtnGroup` and `Components/Deprecated/SpaceControl` are now WordPress `ToggleGroupControl`s, because `ButtonGroup` is deprecated. Text options use `ToggleGroupControlOption` and icon options use `ToggleGroupControlOptionIcon`. BtnGroup keeps its props and its `(value, def)` onChange; clicking the selected option again still gives `defaultValue`. Its `size` prop no longer has an effect: the group is 40px high. The old `.bPlBtnGroup .components-button` styles stay for plugins that still build their own button group.
 - `Components/AdvBackground`: no Video tab: video backgrounds are Pro only, and bpl-tools-pro keeps them. The `isVideo` prop and the `video` value are gone, and `getAdvBGCSS` no longer adds a `<video>` element for `type: 'video'`. A block saved with a video background shows no background, and its settings open on the Color tab. No plugin built on bpl-tools showed the tab, because `Advanced` always passed `isVideo={false}`.

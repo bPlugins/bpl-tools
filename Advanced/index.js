@@ -47,7 +47,7 @@ const Background = ({ background, onChange, enabled = [] }) => {
 			</>}
 
 			{'hover' === tab.name && <>
-				<RangeControl className='bPlMT10 bPlMB10' label={__('Hover Transition')} value={background?.transition || 0.4} onChange={val => onChange(updateData(background, val, 'transition'))} min={0} max={10} step={0.05} />
+				<RangeControl className='bPlMT10 bPlMB10' label={__('Hover Transition')} value={['', null, undefined].includes(background?.transition) ? 0.4 : background.transition} onChange={val => onChange(updateData(background, val, 'transition'))} min={0} max={10} step={0.05} />
 
 				<AdvBackground name={__('Hover Background Type')} value={background?.[tab.name]} onChange={(val) => onChange(updateData(background, val, tab.name))} isHover={true} />
 
