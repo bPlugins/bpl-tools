@@ -18,6 +18,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
+## 3.2.1 — 2026-12-27
+
 - `crownIcon` (`utils/icons.js`, `Admin/utils/icons.js`) is now a rising-arrow icon instead of a crown; the export keeps its name. It shows in the Welcome page's "Upgrade to Pro" link, in `<Notice status='premium'>` and in the Template Library's "Get Access" button. The Welcome link's icon is filled instead of outlined (`Admin/Welcome/Overview/style.scss`).
 
 ## 3.2.0 — 2026-12-24
