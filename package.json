@@ -23,7 +23,7 @@
 		"@dnd-kit/utilities": "^3.2.2",
 		"@wordpress/components": "^42.0.0",
 		"dompurify": "^3.4.17",
-		"immer": "^11.2.14",
+		"immer": "^11.2.26",
 		"react-ace": "^15.0.0",
 		"react-router-dom": "^7.18.4",
 		"select-pure": "^0.6.2"
