@@ -58,35 +58,34 @@ __html: `
 <br />
 
 ### style.php
-In order to use background object in `php`. You have to create a function like `getBackgroundCSS`.
+To use the background object in PHP, add a `getBackgroundCSS()` method. Put it in the class that has `cssValue()` and `isValidCSS()`, see [Typography](../Typography/readme.md#stylephp).
 
 ```php
-function getBackgroundCSS( $bg, $isSolid = true, $isGradient = true, $isImage = true ) {
-	extract( $bg );
-	$type = $type ?? 'solid';
-	$color = $color ?? '';
-	$gradient = $gradient ?? 'linear-gradient(135deg, #0040E3, #18D4FD)';
-	$image = $image ?? [];
-	$position = $position ?? 'center center';
-	$attachment = $attachment ?? '';
-	$repeat = $repeat ?? '';
-	$size = $size ?? '';
-	$overlayColor = $overlayColor ?? '';
+public static function getBackgroundCSS( $bg, $isSolid = true, $isGradient = true, $isImage = true ) {
+	$bg = is_array( $bg ) ? $bg : [];
+	$type = $bg['type'] ?? 'solid';
+	$image = is_array( $bg['image'] ?? null ) ? $bg['image'] : [];
 
 	if ( 'gradient' === $type && $isGradient ) {
-		$styles = self::isValidCSS('background', $gradient);
+		$styles = self::isValidCSS( 'background', $bg['gradient'] ?? 'linear-gradient(135deg, #0040E3, #18D4FD)' );
 	} elseif ( 'image' === $type && $isImage ) {
-		$imgUrl = $image['url'] ?? '';
-		$styles = "background: url($imgUrl);"
-			. self::isValidCSS('background-color', $overlayColor)
-			. self::isValidCSS('background-position', $position)
-			. self::isValidCSS('background-size', $size)
-			. self::isValidCSS('background-repeat', $repeat)
-			. self::isValidCSS('background-attachment', $attachment)
-			. self::isValidCSS('background-repeat', $repeat)
-			. "background-blend-mode: overlay;";
+		$imgUrl = is_string( $image['url'] ?? null ) ? esc_url_raw( $image['url'] ) : '';
+		// Use a full URL (Media Library URLs are): esc_url_raw() turns a bare relative path like photo.jpg into http://photo.jpg.
+		// esc_url_raw() keeps ' ( ) and more; encoded, the URL can't leave url('...').
+		$imgUrl = str_replace(
+			[ "'", '"', '(', ')', '<', '>', '\\', ' ', '{', '}', ';' ],
+			[ '%27', '%22', '%28', '%29', '%3C', '%3E', '%5C', '%20', '%7B', '%7D', '%3B' ],
+			$imgUrl
+		);
+		$styles = ( $imgUrl ? "background: url('$imgUrl');" : '' )
+			. self::isValidCSS( 'background-color', $bg['overlayColor'] ?? '' )
+			. self::isValidCSS( 'background-position', $bg['position'] ?? 'center center' )
+			. self::isValidCSS( 'background-size', $bg['size'] ?? '' )
+			. self::isValidCSS( 'background-repeat', $bg['repeat'] ?? '' )
+			. self::isValidCSS( 'background-attachment', $bg['attachment'] ?? '' )
+			. 'background-blend-mode: overlay;';
 	} else {
-		$styles = $isSolid ? self::isValidCSS('background', $color) : '';
+		$styles = $isSolid ? self::isValidCSS( 'background', $bg['color'] ?? '' ) : '';
 	}
 
 	return $styles;
@@ -96,12 +95,13 @@ function getBackgroundCSS( $bg, $isSolid = true, $isGradient = true, $isImage = 
 And use in a style tag in `php`.
 ```php
 <?php
-extract( $attributes ?? [] );
+$background = $attributes['background'] ?? [];
 
+// '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().
 ob_start(); ?>
 <style>
-	selector{
-		<php echo esc_html( getBackgroundCSS( $background ) ); ?>
+	.selector{
+		<?php echo GetCSS::getBackgroundCSS( $background ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- GetCSS cleans every value. ?>
 	}
 </style>
 <?php return ob_get_clean();

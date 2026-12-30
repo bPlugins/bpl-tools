@@ -30,6 +30,12 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - `utils/getCSS.js` cleans every background-image option, the icon gradient and `getBoxCSS()` values (`isValidCSS` / `sanitizeCSSValue`), so a saved value can't end its rule. Normal values give the same CSS; empty options print nothing instead of `background-position: ;`.
 - `SolidBackground` and `ColorsControl` clean the colours they print in the editor.
 - Getting Started step texts, changelog items, Onboarding bullets, features, tips and help texts go through `sanitizeHTML`. Bold, italic, code, links and line breaks stay; other HTML keeps only its text.
+- `sanitizeHTML` and `SafeHTML` clean a parsed `<template>` and read each node's type and name with the browser's own getters, so a form field named `nodeType`, `tagName` or `remove` can no longer stop the cleaning and let an `onerror` through (since 3.2.0).
+- `sanitizeSVG` removes prefixed elements and elements outside the SVG namespace, and `<title>` / `<desc>` (any letter case) keep only their text, so an empty `<style/>` in one can't style the page. An element with more than 200 attributes is removed. `overscroll-behavior` and `scroll-behavior` are no longer mistaken for `behavior:`.
+- `sanitizeCSSValue` drops a value with an unclosed quote, bracket or parenthesis: one saved value (`0 '`, `calc(`) could turn the CSS after it, such as an image URL or another block's rules, into page-wide rules. `safeCSSUrl` also percent-encodes `< > { } ;`.
+- `sanitizeCustomCSS` removes a Google Fonts `@import` whole (its address holds `;`), reads `\r\n` as one line break so `@\69\r\nmport` is caught, and drops text that keeps forming new removals after 10 passes.
+- `escapeHTML` and the Custom CSS `@import` scan stay fast on long unclosed tags, strings and `url(` (100 KB took seconds).
+- The colour palette CSS cleans every colour with `sanitizeCSSValue`.
 
 ### WordPress.org
 
@@ -37,7 +43,7 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - `AdvertiseCard` says "See what the Pro plan adds to the free version." instead of "unlock premium features"; its badge class is `bPlAdvertiseCardBadge` (was `badge`).
 - The Onboarding wizard no longer hides admin notices (`.notice`, `.update-nag`, `.fs-notice`).
 - **Behaviour change:** the Template Library counts a missing `consent` prop as "not connected" (Connect screen, no request). Only `consent={false}` loads without asking. Every current plugin already passes `consent`.
-- Readmes: dashboard images are the plugin's own bundled files (no `ps.w.org` / `bplugins.com` URLs, no Pricing `logo`); the PHP samples check a nonce made for each action, `manage_options` (403) and clean posted data; the library list drops unused packages, adds `ace-builds` and credits the icon sets (Font Awesome Free CC BY 4.0, Bootstrap Icons MIT, Lucide ISC), which plugins shipping the icon library credit in readme.txt.
+- Readmes: dashboard images are the plugin's own bundled files (no `ps.w.org` / `bplugins.com` URLs, no Pricing `logo`); the PHP samples check a nonce made for each action and clean posted data; the library list drops unused packages, adds `ace-builds` and credits the icon sets (Font Awesome Free CC BY 4.0, Bootstrap Icons MIT, Lucide ISC), which plugins shipping the icon library credit in readme.txt.
 
 ### Fixes
 
@@ -57,6 +63,17 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - `FrontShortCode` copies the whole shortcode (it cut it at 30 characters). `BDevice` no longer adds a click listener on every render. The changelog card no longer prints "0". `useWPOptionQuery` no longer reports an error for an option that was never saved. `MediaPlaceholder` no longer warns.
 - Dashboard colour fallbacks like `rgba(var(--…-rgb, #6155F5), .1)` were invalid CSS; they are now RGB numbers.
 - `SolidBackground` class names are `bPlSolidBgDropdown` / `bPlSolidBgPopover` (were `my-container-class-name` / `my-popover-content-classname`).
+- `Device` sends the editor the English device name ("Tablet") and shows the translated one, so a translation no longer breaks the canvas resize and responsive values.
+- `useWPAjax` runs every hook without `wp-util` (it returned early) and reports each failed try, so Settings shows its warning every time.
+- Onboarding clears its save-failed message when a field changes. Getting Started slides the right way in right-to-left languages, and hidden tab panels are skipped by the keyboard.
+- `Button` with `disabled` looks disabled. `BButtonGroup` buttons are `type="button"` with `aria-pressed`. The Template Library consent note uses an info icon, with a warning style.
+- `getGradientCSS`, `getTypoCSS` and `getBorderCSS` no longer throw on malformed saved values (colours not an array, a number as font family or side).
+- `CustomCodeEditor` no longer imports the CSS worker it never used (`useWorker: false`).
+
+### Translations
+
+- Colour role names, palette messages, `useWPOptionQuery` errors and the `Device` labels go through `__()`.
+- `i18n/babel-plugin-text-domain.js` finds library files by real path, by a folder named `bpl-tools` / `bpl-tools-pro`, or by `package.json` name, and warns once about other outside files. A plugin built with the Pro copy now also adds its domain in `bpl-tools/` files.
 
 ### Package
 
@@ -65,6 +82,12 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - **Breaking for plugins that import it:** `crownIcon` is renamed `trendIcon` in `utils/icons.js` and `Admin/utils/icons.js`, and draws a rising arrow instead of a crown (the Welcome link's icon is filled). `Notice`, the Template Library and the Welcome page use the new name.
 - `dompurify` and `react-router-dom` removed (nothing in the library imports them). Unused `Components/IconControl/iconss.js` and `advancedSchema.json` deleted. `Advanced/style.js` added to `sideEffects`; `npm run lint` lints the real folders; `bin/release.sh` writes and commits the lock file too; `.vscode/` is no longer tracked; the dead `.css-wdf2ti-Wrapper` rule is removed.
 - Unused `Admin/assets/image/support.png` deleted.
+- `ace-builds` ^1.45.2 is a direct dependency (1.44.0 came through `react-ace`).
+
+### Docs
+
+- PHP samples: `GetCSS::cssValue()` mirrors `sanitizeCSSValue()`, with no `extract()`; `wp_safe_remote_get`; `edit_pages` / `manage_options` checks answer 403; `is_scalar` checks; translatable messages.
+- Requirements: Node 22.19 for the library's own `npm ci`; `@wordpress/scripts` 27.9 in the plugin. Folder tree and rebuild steps updated.
 
 ### Corrections to the 3.2.0 notes
 

@@ -19,7 +19,7 @@ $titleColor: #070127;
 	overflow: hidden;
 	transition: all .5s ease-in-out;
 
-	.bPlButton-disabled {
+	&.bPlButton-disabled {
 		opacity: 0.7;
 		cursor: not-allowed;
 	}

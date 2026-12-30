@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, sprintf, isRTL } from '@wordpress/i18n';
 
 import { getVideoLink } from '../../utils/video';
 import { sanitizeHTML } from '../../../utils/common';
@@ -56,7 +56,8 @@ const GettingStarted = ({ tabs = [], pages }) => {
 		</div>
 
 		<div className='tabsViewport'>
-			<div className='tabsTrack' style={{ transform: `translateX(-${active * 100}%)` }}>
+			{/* In a right-to-left language the panels run from right to left, so the track slides right. */}
+			<div className='tabsTrack' style={{ transform: `translateX(${isRTL() ? '' : '-'}${active * 100}%)` }}>
 				{tabs.map(tab => <div
 					key={tab.key}
 					className='tabPanel'

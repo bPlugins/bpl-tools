@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { __ } from '@wordpress/i18n';
 
 const useWPOptionQuery = (key) => {
 	const [isLoading, setIsLoading] = useState(true);
@@ -14,7 +15,7 @@ const useWPOptionQuery = (key) => {
 		const fail = (reason) => {
 			setIsLoading(false);
 			setIsError(true);
-			setError(reason?.responseJSON?.message || reason?.statusText || reason?.message || 'The settings could not be loaded.');
+			setError(reason?.responseJSON?.message || reason?.statusText || reason?.message || __('The settings could not be loaded.'));
 		};
 
 		wp.api.loadPromise.then(() => {

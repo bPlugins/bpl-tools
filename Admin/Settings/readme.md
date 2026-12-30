@@ -118,8 +118,8 @@ public function saveUninstallOption() {
 	wp_send_json_success( [
 		'enabled' => $enabled,
 		'message' => $enabled
-			? 'Data deletion enabled.'
-			: 'Data will be preserved on uninstall.'
+			? __( 'Data deletion enabled.', 'my-plugin' )
+			: __( 'Data will be preserved on uninstall.', 'my-plugin' ),
 	] );
 }
 ```

@@ -66,105 +66,144 @@ __html: `
 <br />
 
 ### style.php
-In order to use typography object in `php`. You have to create a function like `getTypoCSS`.
+To use the typography object in PHP, add a class like `GetCSS` with a `getTypoCSS()` method. The other controls' readmes ([Background](../Background/readme.md#stylephp), [ColorsControl](../ColorsControl/readme.md#stylephp), [IconControl](../IconControl/readme.md), [BorderControl](../Deprecated/BorderControl/readme.md#stylephp)) add their methods to this class.
+
+Every value comes from saved block attributes, which anyone who can edit the post can set to anything. `cssValue()` makes sure a value can't add a rule, end the `<style>`, or load or run anything. A value with an unclosed quote, bracket or parenthesis is dropped, because it would run on into the CSS printed after it. It mirrors `sanitizeCSSValue()` in `utils/common.js`. Don't use `esc_html()` here: it turns quotes into entities, which breaks CSS, and doesn't stop CSS injection.
 
 ```php
-function isValidCSS( $property, $value ) {
-	if ( empty( $value ) && $value !== '0' && $value !== 0 ) {
-		return '';
-	}
-	return "$property: $value;";
-}
-function checkUnit( $size ) {
-	$value = (string) $size;
-	$units = [ 'px', 'em', 'rem', '%', 'vh', 'vw' ];
-
-	foreach ( $units as $unit ) {
-		if ( substr( $value, -strlen( $unit ) ) === $unit ) {
-			return $value;
+class GetCSS {
+	// A saved value as a safe CSS value, or '' (mirrors sanitizeCSSValue() in bpl-tools utils/common.js).
+	public static function cssValue( $value ) {
+		if ( is_int( $value ) || is_float( $value ) ) {
+			return is_finite( $value ) ? (string) $value : '';
 		}
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+
+		$clean = preg_replace( '/[\x00-\x1F\x7F]+/', ' ', $value );
+		$clean = str_replace( [ '/*', '*/' ], '', $clean );
+		// { } ; end the declaration or the rule, < > the <style>, \ starts an escape that could hide url(.
+		$clean = trim( preg_replace( '/[{}<>;\\\\]/', '', $clean ) );
+
+		// Nothing that loads a file or runs script; /* can reappear once the characters above are gone.
+		if ( preg_match( '/(?:url|src|image|image-set|cross-fade|element|expression|paint)\s*\(|@import|javascript:|\/\*/i', $clean ) ) {
+			return '';
+		}
+
+		return self::isBalanced( $clean ) ? $clean : '';
 	}
 
-	if ( is_numeric( $size ) ) {
-		return $value . 'px';
-	}
+	// Every quote, ( and [ closed, in order: an open one would run on into the CSS printed after it.
+	private static function isBalanced( $text ) {
+		$closers = [];
+		$quote = '';
 
-	return '';
-}
-
-function getTypoCSS( $selector, $typo, $isFamily = true ) {
-	extract( $typo );
-	$fontFamily = $fontFamily ?? 'Default';
-	$fontCategory = $fontCategory ?? 'sans-serif';
-	$fontVariant = $fontVariant ?? 400;
-	$fontWeight = $fontWeight ?? '';
-	$isUploadFont = $isUploadFont ?? true;
-	$fontSize = $fontSize ?? [ 'desktop' => null, 'tablet' => null, 'mobile' => null ];
-	$fontStyle = $fontStyle ?? '';
-	$textTransform = $textTransform ?? '';
-	$textDecoration = $textDecoration ?? '';
-	$lineHeight = $lineHeight ?? '';
-	$letterSpace = $letterSpace ?? '';
-
-	$isEmptyFamily = ! $isFamily || ! $fontFamily || 'Default' === $fontFamily;
-	$desktopFontSize = $fontSize['desktop'] ?? $fontSize;
-	$tabletFontSize = $fontSize['tablet'] ?? $desktopFontSize;
-	$mobileFontSize = $fontSize['mobile'] ?? $tabletFontSize;
-
-	$tabBreakpoint = '@media only screen and (max-width: 1024px)';
-	$mobileBreakpoint = '@media only screen and (max-width: 640px)';
-
-	$styles =
-		( $isEmptyFamily ? '' : "font-family: '$fontFamily', $fontCategory;" ) .
-		isValidCSS( 'font-weight', $fontWeight ) .
-		isValidCSS( 'font-size', checkUnit( $desktopFontSize ) ) .
-		isValidCSS( 'font-style', $fontStyle ) .
-		isValidCSS( 'text-transform', $textTransform ) .
-		isValidCSS( 'text-decoration', $textDecoration ) .
-		isValidCSS( 'line-height', $lineHeight ) .
-		isValidCSS( 'letter-spacing', $letterSpace );
-
-	// Google font link
-	if ( ! $fontVariant || $fontVariant === 400 ) {
-		$linkQuery = '';
-	} elseif ( $fontVariant === '400i' ) {
-		$linkQuery = ':ital@1';
-	} elseif ( strpos( $fontVariant, '00i' ) !== false ) {
-		$linkQuery = ':ital,wght@1,' . str_replace( '00i', '00', $fontVariant );
-	} else {
-		$linkQuery = ":wght@$fontVariant";
-	}
-
-	$link = $isEmptyFamily ? '' : 'https://fonts.googleapis.com/css2?family=' . str_replace( ' ', '+', $fontFamily ) . $linkQuery . '&display=swap';
-
-	return [
-		'googleFontLink' => ( ! $isUploadFont || $isEmptyFamily ) ? '' : "@import url($link);",
-		'styles' => preg_replace( '/\s+/', ' ', trim( "
-			$selector { $styles }
-			$tabBreakpoint {
-				$selector { " . isValidCSS( 'font-size', checkUnit( $tabletFontSize ) ) . " }
+		foreach ( str_split( $text ) as $char ) {
+			if ( '' !== $quote ) {
+				$quote = $char === $quote ? '' : $quote;
+			} elseif ( '"' === $char || "'" === $char ) {
+				$quote = $char;
+			} elseif ( '(' === $char || '[' === $char ) {
+				$closers[] = '(' === $char ? ')' : ']';
+			} elseif ( ( ')' === $char || ']' === $char ) && array_pop( $closers ) !== $char ) {
+				return false;
 			}
-			$mobileBreakpoint {
-				$selector { " . isValidCSS( 'font-size', checkUnit( $mobileFontSize ) ) . " }
-			}
-		" ) )
-	];
+		}
+
+		return '' === $quote && ! $closers;
+	}
+
+	public static function isValidCSS( $property, $value ) {
+		$value = self::cssValue( $value );
+
+		return '' === $value ? '' : "$property: $value;";
+	}
+
+	// A bare number is in px; anything else ('1.5em', '50%') is kept as it is.
+	public static function checkUnit( $size ) {
+		if ( is_string( $size ) ) {
+			$size = trim( $size );
+		}
+		return is_int( $size ) || is_float( $size ) || ( is_string( $size ) && is_numeric( $size ) ) ? $size . 'px' : $size;
+	}
+
+	public static function getTypoCSS( $selector, $typo, $isFamily = true ) {
+		$typo = is_array( $typo ) ? $typo : [];
+
+		// The family goes inside quotes and into the Google Fonts URL: letters, digits, spaces, _ and - only.
+		$fontFamily = is_string( $typo['fontFamily'] ?? null ) ? trim( preg_replace( '/[^A-Za-z0-9 _-]/', '', $typo['fontFamily'] ) ) : '';
+		$fontCategory = is_string( $typo['fontCategory'] ?? null ) ? preg_replace( '/[^a-z-]/', '', strtolower( $typo['fontCategory'] ) ) : '';
+		$fontCategory = $fontCategory ? $fontCategory : 'sans-serif';
+		// Only a real variant (100–900, i for italic) goes into the link.
+		$fontVariant = is_scalar( $typo['fontVariant'] ?? null ) ? (string) $typo['fontVariant'] : '400';
+		$fontVariant = preg_match( '/^[1-9]00i?$/', $fontVariant ) ? $fontVariant : '400';
+		$isUploadFont = $typo['isUploadFont'] ?? true;
+		$fontSize = $typo['fontSize'] ?? null;
+
+		$isEmptyFamily = ! $isFamily || ! $fontFamily || 'Default' === $fontFamily;
+		$desktopFontSize = is_array( $fontSize ) ? ( $fontSize['desktop'] ?? null ) : $fontSize;
+		$tabletFontSize = is_array( $fontSize ) ? ( $fontSize['tablet'] ?? $desktopFontSize ) : $desktopFontSize;
+		$mobileFontSize = is_array( $fontSize ) ? ( $fontSize['mobile'] ?? $tabletFontSize ) : $tabletFontSize;
+
+		$tabBreakpoint = '@media only screen and (max-width: 1024px)';
+		$mobileBreakpoint = '@media only screen and (max-width: 640px)';
+
+		$styles =
+			( $isEmptyFamily ? '' : "font-family: '$fontFamily', $fontCategory;" ) .
+			self::isValidCSS( 'font-weight', $typo['fontWeight'] ?? '' ) .
+			self::isValidCSS( 'font-size', self::checkUnit( $desktopFontSize ) ) .
+			self::isValidCSS( 'font-style', $typo['fontStyle'] ?? '' ) .
+			self::isValidCSS( 'text-transform', $typo['textTransform'] ?? '' ) .
+			self::isValidCSS( 'text-decoration', $typo['textDecoration'] ?? '' ) .
+			self::isValidCSS( 'line-height', $typo['lineHeight'] ?? '' ) .
+			self::isValidCSS( 'letter-spacing', $typo['letterSpace'] ?? '' );
+
+		// Google font link
+		if ( '400' === $fontVariant ) {
+			$linkQuery = '';
+		} elseif ( '400i' === $fontVariant ) {
+			$linkQuery = ':ital@1';
+		} elseif ( 'i' === substr( $fontVariant, -1 ) ) {
+			$linkQuery = ':ital,wght@1,' . substr( $fontVariant, 0, -1 );
+		} else {
+			$linkQuery = ":wght@$fontVariant";
+		}
+
+		$link = 'https://fonts.googleapis.com/css2?family=' . str_replace( '%20', '+', rawurlencode( $fontFamily ) ) . $linkQuery . '&display=swap';
+
+		return [
+			'googleFontLink' => ( ! $isUploadFont || $isEmptyFamily ) ? '' : "@import url('$link');",
+			'styles' => preg_replace( '/\s+/', ' ', trim( "
+				$selector { $styles }
+				$tabBreakpoint {
+					$selector { " . self::isValidCSS( 'font-size', self::checkUnit( $tabletFontSize ) ) . " }
+				}
+				$mobileBreakpoint {
+					$selector { " . self::isValidCSS( 'font-size', self::checkUnit( $mobileFontSize ) ) . " }
+				}
+			" ) )
+		];
+	}
 }
 ```
 
 And use in a style tag in `php`.
 ```php
 <?php
-extract( $attributes ?? [] );
+$typography = $attributes['typography'] ?? [];
 
+// '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().
 ob_start(); ?>
 <style>
 	<?php
-		// Only when the site allows Google Fonts (see step 5 below).
-		if ( prefix_google_fonts_on() ) {
+		// Only when the site allows Google Fonts: Options::googleFonts() is step 1 of "Google Fonts" below.
+		if ( Options::googleFonts() ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- GetCSS cleans every value.
 			echo GetCSS::getTypoCSS( '', $typography )['googleFontLink'];
 		}
-		echo GetCSS::getTypoCSS( "selector", $typography )['styles'];
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- GetCSS cleans every value.
+		echo GetCSS::getTypoCSS( '.selector', $typography )['styles'];
 	?>
 </style>
 <?php return ob_get_clean();
@@ -229,7 +268,7 @@ add_action( 'wp_ajax_prefixSaveGoogleFonts', function () {
 	check_ajax_referer( 'prefixSaveGoogleFonts', 'nonce' );
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_send_json_error( __( 'Permission denied.', 'text-domain' ) );
+		wp_send_json_error( __( 'Permission denied.', 'text-domain' ), 403 );
 	}
 
 	$enabled = isset( $_POST['enabled'] ) && 'true' === sanitize_text_field( wp_unslash( $_POST['enabled'] ) );

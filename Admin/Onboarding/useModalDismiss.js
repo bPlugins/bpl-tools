@@ -37,8 +37,7 @@ const useModalDismiss = (isOpen, onClose, focusRef) => {
 			document.removeEventListener('keydown', onKeyDown, true);
 		};
 		// onClose is recreated every render but only closes over refs and
-		// setState, so re-subscribing on each one would be pure churn.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// setState, so re-subscribing on each one would be pure churn: only isOpen is a dependency.
 	}, [isOpen]);
 };
 export default useModalDismiss;

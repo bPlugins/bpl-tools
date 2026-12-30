@@ -8,6 +8,7 @@
  * "color-mix(in srgb, var(--apb-color-primary, #146EF5) 25%, #fff)".
  */
 import { THEME_PREFIX, ROLES, getVarPrefix } from './config';
+import { sanitizeCSSValue } from '../utils/common';
 
 export const toVar = (slug, color) => `var(${getVarPrefix()}${slug}, ${color})`;
 export const toThemeVar = (slug, color) => `var(${THEME_PREFIX}${slug}, ${color})`;
@@ -83,4 +84,9 @@ export const resolveColor = (value, palette, themeColors = []) => {
 // WordPress turns a theme slug into kebab-case for the variable name; only slugs it leaves alone can be referenced safely.
 export const isSafeThemeSlug = slug => 'string' === typeof slug && /^[a-z]+(?:-[a-z0-9]+)*$/.test(slug) && !/[a-z][0-9]|[0-9][a-z]/.test(slug);
 
-export const paletteCSS = palette => `:root{${paletteColors(palette).map(({ slug, color }) => `${getVarPrefix()}${slug}:${color};`).join('')}}`;
+// Each colour is cleaned so it can't end its declaration or the rule (red;}body{display:none}); a
+// colour that is empty once cleaned is left out. The slugs are the fixed ROLES.
+export const paletteCSS = palette => `:root{${paletteColors(palette).map(({ slug, color }) => {
+	const value = sanitizeCSSValue(color);
+	return value ? `${getVarPrefix()}${slug}:${value};` : '';
+}).join('')}}`;

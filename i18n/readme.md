@@ -51,7 +51,7 @@ Release order: `npm run clean:cache && npm run build && npm run i18n`.
 
 | File | Purpose |
 | --- | --- |
-| `babel-plugin-text-domain.js` | Adds `{ domain }` to `__()`, `_x()`, `_n()` and `_nx()` calls in files under `bpl-tools/` that have no domain, and replaces the placeholders `text-domain`, `textdomain` and `my-plugin`. A plugin's own `src/` is left alone. |
+| `babel-plugin-text-domain.js` | Adds `{ domain }` to `__()`, `_x()`, `_n()` and `_nx()` calls in bpl-tools files that have no domain, and replaces the placeholders `text-domain`, `textdomain` and `my-plugin`. A file belongs to bpl-tools when it is inside the folder this plugin file sits in (symlinks resolved), when a folder on its path is named `bpl-tools` or `bpl-tools-pro`, or when its nearest `package.json` has one of those names, so a renamed copy works too. A plugin's own `src/` and `node_modules` are left alone. A file outside the plugin that is none of these gets a console warning when it has `__()` calls with no domain. |
 | `normalize-js-pot.js` | `node ../bpl-tools/i18n/normalize-js-pot.js <domain> [bundle ...]`. Keeps the JS POT entries that come from `src/` or `../bpl-tools/`, then points every reference at the editor bundle (`build/index.js` by default) so `wp i18n make-json` files them under the editor script. |
 
 <br />

@@ -368,7 +368,8 @@ When `startButton.url` includes `title=` and `content=` query params, add these 
 add_filter( 'default_title', function( $title, $post ) {
 	if ( 'page' === $post->post_type && isset( $_GET['title'] ) ) {
 		$nonce = isset( $_GET['nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['nonce'] ) ) : '';
-		if ( wp_verify_nonce( $nonce, 'myPluginCreatePage' ) ) {
+		// The nonce proves the link came from the dashboard; it isn't a permission.
+		if ( wp_verify_nonce( $nonce, 'myPluginCreatePage' ) && current_user_can( 'edit_pages' ) ) {
 			return sanitize_text_field( wp_unslash( $_GET['title'] ) );
 		}
 	}
@@ -378,7 +379,7 @@ add_filter( 'default_title', function( $title, $post ) {
 add_filter( 'default_content', function( $content, $post ) {
 	if ( 'page' === $post->post_type && isset( $_GET['content'] ) ) {
 		$nonce = isset( $_GET['nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['nonce'] ) ) : '';
-		if ( wp_verify_nonce( $nonce, 'myPluginCreatePage' ) ) {
+		if ( wp_verify_nonce( $nonce, 'myPluginCreatePage' ) && current_user_can( 'edit_pages' ) ) {
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			return wp_kses_post( wp_unslash( $_GET['content'] ) );
 		}
@@ -411,7 +412,9 @@ public function saveUninstallOption() {
 
 	wp_send_json_success( [
 		'enabled' => $enabled,
-		'message' => $enabled ? 'Data deletion enabled.' : 'Data will be preserved on uninstall.'
+		'message' => $enabled
+			? __( 'Data deletion enabled.', 'my-plugin' )
+			: __( 'Data will be preserved on uninstall.', 'my-plugin' ),
 	] );
 }
 ```

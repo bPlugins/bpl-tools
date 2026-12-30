@@ -7,6 +7,7 @@
  */
 import { createReduxStore, register, select, subscribe } from '@wordpress/data';
 import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
 
 import { DEFAULT_PALETTE, serverData, getStore, getConfig } from './config';
 import { paletteCSS } from './utils';
@@ -64,7 +65,7 @@ const actions = {
 			const stored = optionKey ? settings?.[option]?.[optionKey] : settings?.[option];
 			dispatch({ type: 'SAVE_DONE', palette: stored || palette });
 		} catch (error) {
-			dispatch({ type: 'SAVE_FAIL', error: error?.message || 'Could not save the colors.' });
+			dispatch({ type: 'SAVE_FAIL', error: error?.message || __('Could not save the colors.') });
 		}
 	}
 };

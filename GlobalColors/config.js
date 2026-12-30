@@ -9,6 +9,7 @@
  * plugins that have not been checked for script-fed colours keep the classic picker.
  */
 import { dispatch } from '@wordpress/data';
+import { __ } from '@wordpress/i18n';
 
 export const THEME_PREFIX = '--wp--preset--color--';
 
@@ -25,14 +26,14 @@ export const getSidebarId = () => `${getPluginName()}/panel`;
 // Fixed roles: every palette fills the same slots. Keep in sync with ROLES in the plugin's GlobalColors.php (APB: APB\GlobalColors::ROLES).
 // Only what a content block needs: the theme owns page backgrounds. `color` is the role's default.
 export const ROLES = [
-	{ slug: 'primary', name: 'Primary', use: 'Buttons, links, active states', color: '#3b4bdb' },
-	{ slug: 'secondary', name: 'Secondary', use: 'Hover states, badges', color: '#2a36a8' },
-	{ slug: 'on-primary', name: 'On Primary', use: 'Text on Primary and Secondary', color: '#ffffff' },
-	{ slug: 'heading', name: 'Heading', use: 'Titles and headings', color: '#12142e' },
-	{ slug: 'text', name: 'Text', use: 'Body text, excerpts', color: '#2b2f52' },
-	{ slug: 'muted', name: 'Muted', use: 'Meta text, icons, captions', color: '#5a5f7d' },
-	{ slug: 'surface', name: 'Surface', use: 'Chips, date badges, light panels', color: '#eef0fb' },
-	{ slug: 'border', name: 'Border', use: 'Borders, lines, dividers', color: '#d5d9ee' }
+	{ slug: 'primary', name: __('Primary'), use: __('Buttons, links, active states'), color: '#3b4bdb' },
+	{ slug: 'secondary', name: __('Secondary'), use: __('Hover states, badges'), color: '#2a36a8' },
+	{ slug: 'on-primary', name: __('On Primary'), use: __('Text on Primary and Secondary'), color: '#ffffff' },
+	{ slug: 'heading', name: __('Heading'), use: __('Titles and headings'), color: '#12142e' },
+	{ slug: 'text', name: __('Text'), use: __('Body text, excerpts'), color: '#2b2f52' },
+	{ slug: 'muted', name: __('Muted'), use: __('Meta text, icons, captions'), color: '#5a5f7d' },
+	{ slug: 'surface', name: __('Surface'), use: __('Chips, date badges, light panels'), color: '#eef0fb' },
+	{ slug: 'border', name: __('Border'), use: __('Borders, lines, dividers'), color: '#d5d9ee' }
 ];
 
 // The palette a site starts with: every role at its default colour.

@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { compose } from '@wordpress/compose';
 import { withDispatch, withSelect } from '@wordpress/data';
+import { __ } from '@wordpress/i18n';
 
 import './style.scss';
 
@@ -28,9 +29,9 @@ const Device = ({
 	const ref = useRef(null);
 
 	const deviceValue = [
-		{ label: 'Desktop', name: 'desktop', icon: 'dashicons-desktop' },
-		{ label: 'Tablet', name: 'tablet', icon: 'dashicons-tablet' },
-		{ label: 'Mobile', name: 'mobile', icon: 'dashicons-smartphone' },
+		{ label: __('Desktop'), value: 'Desktop', name: 'desktop', icon: 'dashicons-desktop' },
+		{ label: __('Tablet'), value: 'Tablet', name: 'tablet', icon: 'dashicons-tablet' },
+		{ label: __('Mobile'), value: 'Mobile', name: 'mobile', icon: 'dashicons-smartphone' },
 	];
 
 	const isVertical = 'vertical' === position;
@@ -83,7 +84,8 @@ const Device = ({
 		}
 
 		if (setDevice) {
-			setDevice(targetDevice.label);
+			// The editor's device type is always the English name; the label is only for display
+			setDevice(targetDevice.value);
 		}
 		onChange(targetDevice.name);
 		setIsOpen(false);

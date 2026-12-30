@@ -23,6 +23,7 @@
 		"@dnd-kit/sortable": "^10.0.0",
 		"@dnd-kit/utilities": "^3.2.2",
 		"@wordpress/components": "^42.0.0",
+		"ace-builds": "^1.45.2",
 		"immer": "^11.2.26",
 		"react-ace": "^15.0.0"
 	},

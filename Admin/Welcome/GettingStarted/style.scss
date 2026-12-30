@@ -86,6 +86,13 @@
 		flex: 0 0 100%;
 		min-width: 0;
 		padding: 2px;
+
+		// Hidden panels leave the Tab order. The delay lets the panel slide out before it disappears;
+		// a panel coming in shows at once, since only the hidden state has the transition.
+		&[aria-hidden='true'] {
+			visibility: hidden;
+			transition: visibility 0s 0.35s;
+		}
 	}
 
 	.steps {

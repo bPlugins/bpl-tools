@@ -287,13 +287,15 @@ public function handle() {
     ];
 
     foreach ( $fields as $key => $sanitize ) {
-        if ( ! isset( $_POST[ $key ] ) ) {
+        // Only a single value: an array (key[]=…) would reach the callback as something it can't clean.
+        if ( ! isset( $_POST[ $key ] ) || ! is_scalar( $_POST[ $key ] ) ) {
             continue;
         }
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned by the callback named in $fields.
         update_option( "myplugin_{$key}", call_user_func( $sanitize, wp_unslash( $_POST[ $key ] ) ) );
     }
 
-    if ( ! empty( $_POST['completed'] ) && rest_sanitize_boolean( $_POST['completed'] ) ) {
+    if ( ! empty( $_POST['completed'] ) && rest_sanitize_boolean( sanitize_text_field( wp_unslash( $_POST['completed'] ) ) ) ) {
         update_option( 'myplugin_onboarding_completed', MYPLUGIN_VER );
     }
 

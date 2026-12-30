@@ -31,7 +31,7 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [confirmInput, setConfirmInput] = useState('');
 
-	// `|| {}` because useWPAjax bails out early when wp-util is missing
+	// Without wp-util, saveData returns nothing and isError is set (see useWPAjax)
 	const { data, saveData, isLoading, isError, error } = useWPAjax(ajaxAction, { nonce: uninstallNonce }, false) || {};
 
 	useEffect(() => {

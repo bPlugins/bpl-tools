@@ -56,7 +56,7 @@ const Onboarding = (props) => {
 		params.method = ajaxMethod;
 	}
 
-	// `|| {}` because useWPAjax bails out early when wp-util is missing.
+	// Without wp-util, saveData returns nothing, so leave() goes without saving.
 	// `isLoading` is intentionally not read — see the isSaving prop below.
 	// `isError` rather than `error`: a failure without a message (wp_send_json_error()
 	// with no data) still counts.
@@ -70,7 +70,11 @@ const Onboarding = (props) => {
 	const isFirst = 0 === current;
 	const isLast = current === steps.length - 1;
 
-	const handleChange = (id, value) => setValues(prev => ({ ...prev, [id]: value }));
+	// A change after a failed final save is new data, so the next Finish tries to save it again.
+	const handleChange = (id, value) => {
+		setValues(prev => ({ ...prev, [id]: value }));
+		setSaveFailed(false);
+	};
 
 	const persist = (extra = {}) => saveData?.({ ...values, ...extra, step: step.key || '' });
 

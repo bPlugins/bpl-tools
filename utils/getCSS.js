@@ -5,8 +5,9 @@ const safeCSSUrl = (url) => {
 	if (!sanitized) {
 		return 'none';
 	}
-	// Quotes, brackets, backslashes and spaces are percent-encoded, so the URL still works (photo(1).jpg)
-	const cleanUrl = sanitized.replace(/['"()\\\s]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
+	// Quotes, brackets, backslashes and spaces are percent-encoded, so the URL still works (photo(1).jpg);
+	// so are < > { } ;, so even text outside the quotes couldn't end the rule or the style element.
+	const cleanUrl = sanitized.replace(/['"()\\\s<>{};]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
 	return `url('${cleanUrl}')`;
 };
 import { gradient as defaultGradient, mobileBreakpoint, primaryColor300, tabBreakpoint } from './data';
@@ -42,7 +43,7 @@ export const getBorderCSS = (border) => {
 	const { width = '', style = 'solid', color = '', side = 'all', radius = '' } = border || {};
 
 	const borderSideCheck = s => {
-		const bSide = side?.toLowerCase();
+		const bSide = 'string' === typeof side ? side.toLowerCase() : 'all';
 		return bSide?.includes('all') || bSide?.includes(s);
 	}
 	const borderCSS = `${sanitizeCSSValue(width)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)}`;
@@ -65,7 +66,7 @@ export const getBorderBoxCSS = (border) => {
 	}
 
 	if ('object' === typeof border && !Array.isArray(border)) {
-		if (border.hasOwnProperty('top') || border.hasOwnProperty('right') || border.hasOwnProperty('bottom') || border.hasOwnProperty('left')) {
+		if (['top', 'right', 'bottom', 'left'].some(side => Object.prototype.hasOwnProperty.call(border, side))) {
 			const sides = ['top', 'right', 'bottom', 'left'];
 			return sides.map(side =>
 				border[side] ? isValidCSS(`border-${side}`, generateBorderCSS(border[side])) : ''
@@ -160,7 +161,7 @@ export const getSpaceCSS = (space) => {
 export const getTypoCSS = (selector, typo, isFamily = true) => {
 	const { fontFamily = 'Default', fontCategory = 'sans-serif', fontVariant = 400, fontWeight, isUploadFont = true, fontSize = { desktop: null, tablet: null, mobile: null }, fontStyle, textTransform, textDecoration, lineHeight, letterSpace } = typo || {};
 
-	const isEmptyFamily = !isFamily || !fontFamily || 'Default' === fontFamily;
+	const isEmptyFamily = !isFamily || 'string' !== typeof fontFamily || !fontFamily || 'Default' === fontFamily;
 	const desktopFontSize = fontSize?.desktop || fontSize;
 	const tabletFontSize = fontSize?.tablet || desktopFontSize;
 	const mobileFontSize = fontSize?.mobile || tabletFontSize;
@@ -255,7 +256,8 @@ export const getBoxCSS = (val) => {
 export const getGradientCSS = (gradient) => {
 	const { type = 'linear', radialType = 'ellipse', colors = [], centerPositions = { x: 0, y: 0 }, angel = 0 } = gradient || {};
 	if (isExist(gradient)) {
-		const gradientColors = colors?.map(({ color, position }) => `${color} ${position}%`);
+		// Saved data may be anything: only an array of objects gives colours
+		const gradientColors = (Array.isArray(colors) ? colors : []).map(stop => `${stop?.color} ${stop?.position}%`);
 		const liner = `linear-gradient(${angel}deg, ${gradientColors})`;
 		const radial = `radial-gradient(${radialType} at ${centerPositions?.x}% ${centerPositions?.y}%,${gradientColors})`;
 

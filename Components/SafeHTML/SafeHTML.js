@@ -31,22 +31,32 @@ const DROP_TAGS = ['script', 'style', 'template', 'noscript', 'iframe', 'frame',
 
 const VOID_TAGS = ['br', 'hr', 'wbr'];
 
+// A form's fields are also its properties (<input name="tagName"> makes form.tagName that input), and
+// the document's named elements are its properties too (<img name="body">). So the DOM is read through
+// the browser's own getters and methods, which a field can't replace.
+const getter = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
+const nodeType = node => getter(Node.prototype, 'nodeType').call(node);
+const childNodes = node => getter(Node.prototype, 'childNodes').call(node);
+const tagName = node => getter(Element.prototype, 'tagName').call(node).toLowerCase();
+const attr = (node, name) => Element.prototype.getAttribute.call(node, name);
+const body = doc => getter(Document.prototype, 'body').call(doc);
+
 const toProps = (node, key) => {
 	const props = { key };
 
-	const className = node.getAttribute('class');
+	const className = attr(node, 'class');
 	if (className) {
 		props.className = className;
 	}
 
-	if ('a' === node.tagName.toLowerCase()) {
-		const href = sanitizeURL(node.getAttribute('href'));
+	if ('a' === tagName(node)) {
+		const href = sanitizeURL(attr(node, 'href'));
 		if (href) {
 			props.href = href;
 		}
 
 		// A new tab must not get a handle on this page (window.opener)
-		if ('_blank' === node.getAttribute('target')) {
+		if ('_blank' === attr(node, 'target')) {
 			props.target = '_blank';
 			props.rel = 'noopener noreferrer';
 		}
@@ -56,21 +66,23 @@ const toProps = (node, key) => {
 }
 
 const toReact = (node, tags, key) => {
-	if (Node.TEXT_NODE === node.nodeType) {
+	const type = nodeType(node);
+
+	if (Node.TEXT_NODE === type) {
 		return node.nodeValue;
 	}
 
-	if (Node.ELEMENT_NODE !== node.nodeType) {
+	if (Node.ELEMENT_NODE !== type) {
 		return null; // Comments, processing instructions
 	}
 
-	const tag = node.tagName.toLowerCase();
+	const tag = tagName(node);
 
 	if (DROP_TAGS.includes(tag)) {
 		return null;
 	}
 
-	const children = [...node.childNodes].map((child, i) => toReact(child, tags, i));
+	const children = [...childNodes(node)].map((child, i) => toReact(child, tags, i));
 
 	if (!tags.includes(tag)) {
 		return createElement(Fragment, { key }, ...children);
@@ -91,7 +103,7 @@ export const htmlToReact = (html, tags = SAFE_HTML_TAGS) => {
 
 	const doc = new DOMParser().parseFromString(input, 'text/html');
 
-	return [...doc.body.childNodes].map((child, i) => toReact(child, tags, i));
+	return [...childNodes(body(doc))].map((child, i) => toReact(child, tags, i));
 }
 
 const SafeHTML = ({ html, as: Tag = 'span', tags = SAFE_HTML_TAGS, ...props }) => {

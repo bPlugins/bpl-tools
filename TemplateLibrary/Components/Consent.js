@@ -24,7 +24,7 @@ const searchIcon = <svg {...svgProps}><circle cx='11' cy='11' r='7' /><path d='m
 const heartIcon = <svg {...svgProps}><path d='M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z' /></svg>;
 const imageIcon = <svg {...svgProps}><rect x='3' y='3' width='18' height='18' rx='2' /><circle cx='9' cy='9' r='2' /><path d='m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21' /></svg>;
 const shieldIcon = <svg {...svgProps}><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' /><path d='m9 12 2 2 4-4' /></svg>;
-const lockIcon = <svg {...svgProps}><rect x='4' y='11' width='16' height='10' rx='2' /><path d='M8 11V7a4 4 0 0 1 8 0v4' /></svg>;
+const infoIcon = <svg {...svgProps}><circle cx='12' cy='12' r='10' /><path d='M12 16v-4M12 8h.01' /></svg>;
 
 const Consent = ({ consent, onConsent, consentBusy, consentError }) => {
 	const { host = 'templates.bplugins.com', canGrant, ajaxAction, termsUrl, privacyUrl, tracking = true } = consent || {};
@@ -82,7 +82,7 @@ const Consent = ({ consent, onConsent, consentBusy, consentError }) => {
 
 						<p className='templatesConsentNote'>{__('You can disconnect at any time from the bottom of the library\'s sidebar.')}</p>
 					</> :
-					<p className='templatesConsentNote isLocked'>{lockIcon}{canGrant ?
+					<p className='templatesConsentNote isWarning'>{infoIcon}{canGrant ?
 						// The plugin passed no `consent.ajaxAction`: there is nothing to save the choice to
 						__('This plugin cannot connect to the Template Library yet.') :
 						__('Only an administrator can connect the Template Library.')}</p>}

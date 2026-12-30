@@ -58,30 +58,32 @@ __html: `
 <br />
 
 ### style.php
-In order to use background object in `php`. You have to create a function like `getBorderCSS`.
+To use the border object in PHP, add a `getBorderCSS()` method. Put it in the class that has `cssValue()` and `isValidCSS()`, see [Typography](../../Typography/readme.md#stylephp).
 
 ```php
-function getBorderCSS( $border ) {
-	extract( $border );
-	$width = $width ?? '0px';
-	$style = $style ?? 'solid';
-	$color = $color ?? '';
-	$side = $side ?? 'all';
-	$radius = $radius ?? '0px';
+public static function getBorderCSS( $border ) {
+	$border = is_array( $border ) ? $border : [];
+	$width = self::cssValue( $border['width'] ?? '0px' );
+	$style = self::cssValue( $border['style'] ?? 'solid' );
+	$color = self::cssValue( $border['color'] ?? '' );
+	$side = is_string( $border['side'] ?? null ) ? strtolower( $border['side'] ) : 'all';
 
 	$borderSideCheck = function( $s ) use ( $side ) {
-		$bSide = strtolower( $side );
-		return false !== strpos( $bSide, 'all' ) || false !== strpos( $bSide, $s );
+		return false !== strpos( $side, 'all' ) || false !== strpos( $side, $s );
 	};
 
-	$noWidth = $width === '0px' || !$width;
-	$borderCSS = "$width $style $color";
+	// No border for an empty or zero width (0, '0', '0px', '0em'), as in the JS; a keyword such as thin stays
+	$number = preg_replace( '/[a-z%]+$/i', '', $width );
+	$noWidth = '' === $width || ( is_numeric( $number ) && 0.0 === (float) $number );
+	$borderCSS = trim( "$width $style $color" );
 
 	$styles = '';
-	foreach ( ['top', 'right', 'bottom', 'left'] as $s ) {
-		if ( !$noWidth && $borderSideCheck( $s ) ) { $styles .= "border-$s: $borderCSS;"; }
+	foreach ( [ 'top', 'right', 'bottom', 'left' ] as $s ) {
+		if ( ! $noWidth && $borderSideCheck( $s ) ) {
+			$styles .= self::isValidCSS( "border-$s", $borderCSS );
+		}
 	}
-	if ( $radius ) { $styles .= "border-radius: $radius;"; }
+	$styles .= self::isValidCSS( 'border-radius', $border['radius'] ?? '' );
 
 	return $styles;
 }
@@ -90,12 +92,13 @@ function getBorderCSS( $border ) {
 And use in a style tag in `php`.
 ```php
 <?php
-extract( $attributes ?? [] );
+$border = $attributes['border'] ?? [];
 
+// '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().
 ob_start(); ?>
 <style>
-	selector{
-		<php echo esc_html( getBackgroundCSS( $background ) ); ?>
+	.selector{
+		<?php echo GetCSS::getBorderCSS( $border ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- GetCSS cleans every value. ?>
 	}
 </style>
 <?php return ob_get_clean();

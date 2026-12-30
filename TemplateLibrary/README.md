@@ -121,7 +121,7 @@ public function template_consent() {
 	check_ajax_referer( 'your_template', '_wpnonce' );
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_send_json_error( __( 'Insufficient Permissions', 'your-textdomain' ) );
+		wp_send_json_error( __( 'Insufficient Permissions', 'your-textdomain' ), 403 );
 	}
 
 	$options = (array) get_option( self::OPTIONS_KEY, [] );
@@ -145,7 +145,7 @@ private static function request( $route, $query = [] ) {
 	$url = add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $query ) ), 'https://templates.bplugins.com/wp-json/gutenberg-templates/v1/' . $route );
 
 	// WordPress puts the site URL in its default User-Agent; this one does not.
-	$response = wp_remote_get( $url, [ 'timeout' => 15, 'user-agent' => 'YourPlugin/' . YOUR_VERSION ] );
+	$response = wp_safe_remote_get( $url, [ 'timeout' => 15, 'user-agent' => 'YourPlugin/' . YOUR_VERSION ] );
 
 	return 200 === wp_remote_retrieve_response_code( $response ) ? json_decode( wp_remote_retrieve_body( $response ) ) : null;
 }
@@ -353,9 +353,9 @@ Your plugin needs two backend files — copy both from the reference implementat
 	- `{prefix}_template_counts` — Returns All/Free/Pro counts overall and per category for the sidebar badges
 - **Image.php** — Image importer used by the import endpoint; sideloads every remote image found in the template content into the local media library and swaps the URLs/IDs in the block markup, deduplicating already-imported images
 
-All endpoints must verify the nonce (`{prefix}_template`) — the same nonce you pass to the component's `nonce` prop. The ones that contact the template server (`_templates_main`, `_templates`, `_template_counts`) must also refuse until the library is connected.
+All endpoints must verify the nonce (`{prefix}_template`) — the same nonce you pass to the component's `nonce` prop. A nonce is not a permission, so each one also checks a capability: `manage_options` for `_template_consent`, and `edit_posts` for the rest. `_template_import` only downloads the template's images into the media library when the user also has `upload_files`; otherwise it returns the content unchanged. The ones that contact the template server (`_templates_main`, `_templates`, `_template_counts`) must also refuse until the library is connected.
 
-The remote API these endpoints call is served by [@bblocks-sites/includes/Rest/PatternsController.php](../../../bblocks-sites/includes/Rest/PatternsController.php), which handles the `plugin` taxonomy filter, `start`/`end`/`limit` pagination, and search across title, category, and keywords.
+The remote API these endpoints call is served by [@bblocks-sites/includes/Rest/PatternsController.php](../../bblocks-sites/includes/Rest/PatternsController.php), which handles the `plugin` taxonomy filter, `start`/`end`/`limit` pagination, and search across title, category, and keywords.
 
 ## File Structure
 

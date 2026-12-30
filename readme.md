@@ -50,13 +50,15 @@ bpl-tools is versioned from 1.1.0 on: each version is a `vX.Y.Z` tag here, liste
 To rebuild a plugin release, check out both side by side, bpl-tools at the version the plugin's readme names, and build the plugin:
 
 ```bash
-git -C bpl-tools checkout v1.1.0
-git -C advanced-post-block checkout 2.6.1
-(cd bpl-tools && npm install)
-cd advanced-post-block && npm install && npm run build
+# vX.Y.Z: the bpl-tools version under "Source Code" in the plugin's readme.txt. X.Y.Z: the plugin's version.
+git -C bpl-tools checkout vX.Y.Z
+git -C my-plugin checkout X.Y.Z
+(cd bpl-tools && npm ci)
+# In the plugin: npm ci when it has a package-lock.json, otherwise npm install, with any flags its own readme names (e.g. --legacy-peer-deps)
+cd my-plugin && npm ci && npm run build
 ```
 
-Both folders need their own `node_modules`, because files in `bpl-tools/` resolve their imports from there. Neither repo commits a `package-lock.json` yet, so the source is exact but npm may install newer patch versions of the dependencies.
+Both folders need their own `node_modules`, because files in `bpl-tools/` resolve their imports from there. `bpl-tools` commits its `package-lock.json` from 3.2.0, so `npm ci` installs the same dependency versions the release was built with; use it in the plugin too when the plugin commits a lock file. `npm install` is only for a repo without a lock file, such as a `bpl-tools` version before 3.2.0, and npm may then install newer patch versions.
 
 ### Branches
 
@@ -106,8 +108,8 @@ Provided that:
 |---|---|
 | WordPress | 6.5 |
 | PHP (host plugin) | 7.1 |
-| Node.js (for building) | 18.x |
-| `@wordpress/scripts` | 30.x |
+| Node.js (for building) | 22.19 for the library's own `npm ci` (older Node prints engine warnings for test-only packages; lint alone runs on 20.19); a plugin follows its own `@wordpress/scripts` |
+| `@wordpress/scripts` | 27.9 in the plugin that builds it (the library itself is linted with 35.x) |
 | React (provided by WordPress) | 18.x |
 
 This library does **not** ship a PHP file of its own — it is purely a frontend (admin + editor) toolkit. The host plugin owns the PHP entry point.
@@ -121,18 +123,20 @@ bpl-tools/
 ├── Admin/			# Dashboard React components (Header, Welcome, Blocks, Demos, Pricing, FeatureCompare, OurPlugins, etc.)
 ├── Advanced/		# Advanced block controls (Background, BorderShadow, Animation, Visibility, Responsive, CustomCSS)
 ├── Components/		# Gutenberg editor controls (Dimension, Device, ColorControl, Typography, BoxControl, Badge, ...)
+├── GlobalColors/	# Per-plugin colour palette (store, sidebar panel, colour references)
 ├── TemplateLibrary/# Template picker shown inside the editor and the dashboard
 ├── hooks/			# Reusable React hooks
 ├── utils/			# Pure helpers (icons, formatters, data transforms)
-├── includes/		# PHP helpers reserved for future shared logic
+├── i18n/			# Build helpers: text-domain Babel plugin, JS POT normaliser
+├── bin/			# release.sh (versions and tags), source-ref.sh (run from plugins)
 ├── package.json
+├── package-lock.json
 ├── webpack.config.js
 ├── CHANGELOG.md
 └── LICENSE.md
 ```
 
-Each top-level folder contains its own `readme.md` with implementation
-details for the components inside it.
+`Admin/`, `Advanced/`, `GlobalColors/`, `TemplateLibrary/` and `i18n/` each have a `readme.md`; in `Components/` the larger components have their own, next to the component.
 
 ---
 
@@ -173,7 +177,7 @@ A consumer plugin renders an empty DOM node from PHP and mounts a React app into
 ```jsx
 // dashboard.js — entry point in the consumer plugin
 import { createRoot } from 'react-dom/client';
-import { HashRouter as Router, Routes, Route } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route } from 'react-router-dom'; // the plugin's own dependency: bpl-tools doesn't ship it
 
 import Welcome from '../../../../bpl-tools/Admin/Welcome';
 import Blocks from '../../../../bpl-tools/Admin/Blocks';

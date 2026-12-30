@@ -59,34 +59,31 @@ __html: `
 <br />
 
 ### style.php
-In order to use colors object in `php`. You have to create a function like `getColorsCSS`.
+To use the colors object in PHP, add a `getColorsCSS()` method. Put it in the class that has `cssValue()` and `isValidCSS()`, see [Typography](../Typography/readme.md#stylephp).
 
 ```php
-function getColorsCSS( $colors ) {
-	extract( $colors );
-	$color = $color ?? '';
-	$bgType = $bgType ?? 'solid';
-	$bg = $bg ?? '';
-	$gradient = $gradient ?? 'linear-gradient(135deg, #0040E3, #18D4FD)';
+public static function getColorsCSS( $colors ) {
+	$colors = is_array( $colors ) ? $colors : [];
+	$bgType = $colors['bgType'] ?? 'solid';
 
-	$background = ( $bgType === 'gradient' ) ? $gradient : $bg;
+	$background = 'gradient' === $bgType
+		? ( $colors['gradient'] ?? 'linear-gradient(135deg, #0040E3, #18D4FD)' )
+		: ( $colors['bg'] ?? '' );
 
-	$styles = self::isValidCSS('color', $color);
-	$styles .= ($gradient || $bg) ? self::isValidCSS('background', $background) : '';
-
-	return $styles;
+	return self::isValidCSS( 'color', $colors['color'] ?? '' ) . self::isValidCSS( 'background', $background );
 }
 ```
 
 And use in a style tag in `php`.
 ```php
 <?php
-extract( $attributes ?? [] );
+$colors = $attributes['colors'] ?? [];
 
+// '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().
 ob_start(); ?>
 <style>
-	selector{
-		<php echo esc_html( getColorsCSS( $colors ) ); ?>
+	.selector{
+		<?php echo GetCSS::getColorsCSS( $colors ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- GetCSS cleans every value. ?>
 	}
 </style>
 <?php return ob_get_clean();

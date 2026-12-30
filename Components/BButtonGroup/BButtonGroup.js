@@ -118,6 +118,9 @@ const BButtonGroup = (props) => {
 					}}
 
 					key={i}
+					// A plain button: inside a form it must not submit it.
+					type='button'
+					aria-pressed={activeIndex === i}
 					onClick={(e) => handleSetValue(e, option, i)}
 					className={`${activeIndex !== i ? `bpl-buttonGroupHover-${uniqId}` : ''} bpl-button-group-${uniqId}`}
 				>

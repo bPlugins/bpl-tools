@@ -36,7 +36,12 @@ export const escapeHTML = (input = '') => {
 	const allowedTags = ['b', 'strong', 'i', 'em', 'span', 'a', 'br'];
 	const allowedAttrs = ['style', 'href', 'target', 'rel', 'class'];
 
-	const html = String(input).replace(/<([a-z][^\t\n\f\r />]*)([^>]*)>/gi, (match, tagName, attrs) => {
+	// A tag needs a >, so only the text up to the last one is searched. Past it, each < would be
+	// tried against the whole rest of the text (seconds for a few KB of "<a<a<a").
+	const text = String(input);
+	const lastClose = text.lastIndexOf('>') + 1;
+
+	const html = text.slice(0, lastClose).replace(/<([a-z][^\t\n\f\r />]*)([^>]*)>/gi, (match, tagName, attrs) => {
 		const tag = tagName.toLowerCase();
 
 		if (!allowedTags.includes(tag)) {
@@ -74,7 +79,7 @@ export const escapeHTML = (input = '') => {
 		const attrText = Object.entries(kept).map(([name, value]) => ` ${name}="${escapeAttr(value)}"`).join('');
 
 		return `<${tag}${attrText}>`;
-	});
+	}) + text.slice(lastClose);
 
 	// Every tag before the last > was matched above; one after it is never closed. Nor is a comment
 	// opened after the last -->, which would hide the markup that follows this text.
@@ -133,8 +138,9 @@ export const sanitizeURL = (inputUrl, allowedProtocols = ['http:', 'https:', 'ma
  * Returns a value that stays one CSS value: it can't end its declaration (;), its rule ({ }) or the
  * <style> element it is printed in (< >), can't hide characters behind CSS escapes (\) or comment
  * out what follows, and can't make the browser load anything. Control characters become spaces;
- * numbers are kept; a value that would load a resource, and anything that is not a string, becomes ''.
- * Images go through safeCSSUrl() in getCSS.js instead.
+ * numbers are kept; a value that would load a resource, one with an unclosed quote, bracket or
+ * parenthesis (which would carry on into the CSS printed after it), and anything that is not a
+ * string, becomes ''. Images go through safeCSSUrl() in getCSS.js instead.
  */
 export const sanitizeCSSValue = value => {
 	if ('number' === typeof value) {
@@ -151,7 +157,28 @@ export const sanitizeCSSValue = value => {
 		.replace(/[{}<>;\\]/g, '')
 		.trim();
 
-	return cssLoadsResource(clean) ? '' : clean;
+	return cssLoadsResource(clean) || !isBalancedCSS(clean) ? '' : clean;
+}
+
+// Whether every quote, ( and [ in a value is closed, in order. Backslashes are already gone, so a
+// quote can't be escaped. An open one would make the browser read the CSS after the value as part of it.
+const isBalancedCSS = (text) => {
+	const closers = [];
+	let quote = '';
+
+	for (const char of text) {
+		if (quote) {
+			quote = char === quote ? '' : quote;
+		} else if ('"' === char || "'" === char) {
+			quote = char;
+		} else if ('(' === char || '[' === char) {
+			closers.push('(' === char ? ')' : ']');
+		} else if ((')' === char || ']' === char) && closers.pop() !== char) {
+			return false;
+		}
+	}
+
+	return !quote && !closers.length;
 }
 
 /**
@@ -179,6 +206,13 @@ const decodeCSSName = (name) => name.replace(/\\(?:([0-9a-f]{1,6})\s?|([^\n]))/g
 // function or the : of a property or scheme. A name is always taken whole, so the scan is linear.
 const cssNamePattern = /((?:[\w-]|[^\x00-\x7F]|\\(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))\s?|\\[^\n0-9a-f])+)(\s*[(:])?/gi; // eslint-disable-line no-control-regex
 
+// The rest of an @import rule, up to the ; that ends it. A ; inside a string or url() is part of the
+// address (fonts.googleapis.com/css2?family=Inter:wght@400;700). As in the browser, an unclosed string
+// ends at the line break or the end (a \ at the very end included) and an unclosed url( at the end,
+// and the ; is optional: no part can fail, so the scan never backtracks and stays linear
+// (url(url(url(…, "\"\"\"… or "\"\"…\ at the end don't rescan the rest).
+const importRest = /(?:"(?:[^"\\\n]|\\(?:[\s\S]|$))*(?:"|\n|$)|'(?:[^'\\\n]|\\(?:[\s\S]|$))*(?:'|\n|$)|url\(\s*(?!["'\s])[^)]*(?:\)|$)|[^;])*;?/iy;
+
 // Removes every @import rule, as written or escaped (@\69mport), up to its ; (or the end).
 const removeCSSImports = (text) => {
 	const atKeyword = /@((?:[\w-]|\\(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))\s?|\\[^\n0-9a-f])+)/gi;
@@ -190,8 +224,9 @@ const removeCSSImports = (text) => {
 		if ('import' !== decodeCSSName(match[1])) {
 			continue;
 		}
-		const semicolon = text.indexOf(';', atKeyword.lastIndex);
-		const end = -1 === semicolon ? text.length : semicolon + 1;
+		importRest.lastIndex = atKeyword.lastIndex;
+		importRest.exec(text);
+		const end = importRest.lastIndex;
 
 		result += text.slice(last, match.index);
 		last = end;
@@ -213,10 +248,17 @@ export const sanitizeCustomCSS = (css) => {
 		return '';
 	}
 
-	let text = css.replace(/\0/g, '');
+	// Line breaks as the browser reads them (\r\n, \r and \f are one \n), so @\69\r\nmport is seen as @import
+	let text = css.replace(/\0/g, '').replace(/\r\n?|\f/g, '\n');
 	let previous;
+	let passes = 0;
 
 	do {
+		// Each removal can join the text around it into a new one (java<</style>script:): normal CSS
+		// settles in a pass or two, so text that keeps changing is built to do that and is dropped.
+		if (++passes > 10) {
+			return '';
+		}
 		previous = text;
 
 		// Comments go first, so a name split by one (@im/**/port) is seen whole below
@@ -252,16 +294,18 @@ export const sanitizeCustomCSS = (css) => {
  * elements are removed with their content. Comments and any other attribute (onerror, onclick,
  * src…) are dropped. Links that open a new tab get rel="noopener noreferrer".
  *
- * The input is parsed in an inert DOMParser document, so nothing in it runs or loads while it is
- * cleaned.
+ * The input is parsed into an inert <template>, so nothing in it runs or loads while it is cleaned.
  *
  * HTML from another server (api.bplugins.com, api.wordpress.org, the template server) must not go
  * into dangerouslySetInnerHTML at all, even cleaned: render it with <SafeHTML> (Components/SafeHTML),
  * which builds React elements instead.
  */
 export const sanitizeHTML = (input, { style = true } = {}) => {
-	const parser = new DOMParser();
-	const doc = parser.parseFromString(String(input ?? ''), 'text/html');
+	// A <template>'s content is inert and is a fragment. Unlike a document, a fragment's properties
+	// can't be replaced by an element's name (<img name=body>).
+	const template = document.createElement('template');
+	template.innerHTML = String(input ?? '');
+	const { content } = template;
 
 	// Inline formatting is kept. Other tags are unwrapped, so their text stays,
 	// except these, which go with their content.
@@ -269,16 +313,28 @@ export const sanitizeHTML = (input, { style = true } = {}) => {
 	const droppedTags = ['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'template', 'noscript', 'noembed', 'noframes', 'svg', 'math', 'textarea', 'select', 'option', 'button', 'input', 'form', 'link', 'meta', 'base', 'title', 'head', 'xmp', 'plaintext', 'audio', 'video', 'canvas'];
 	const allowedAttrs = ['href', 'target', 'rel', 'class', 'title', ...(style ? ['style'] : [])];
 
+	// A <form> answers form.nodeType, form.tagName, form.remove… with its field of that name
+	// (<input name=nodeType>), which would let it pass as text with everything in it. So the dropped
+	// elements, forms among them, go before any node is read, removed with the browser's own method.
+	const removeNode = Element.prototype.remove;
+	content.querySelectorAll(droppedTags.join()).forEach(node => removeNode.call(node));
+
+	// Read through the browser's own getters too, so no element left can answer for itself
+	const nodeType = Object.getOwnPropertyDescriptor(Node.prototype, 'nodeType').get;
+	const tagName = Object.getOwnPropertyDescriptor(Element.prototype, 'tagName').get;
+
 	const clean = parent => [...parent.childNodes].forEach(node => {
-		if (8 === node.nodeType) { // Comment
+		const type = nodeType.call(node);
+
+		if (8 === type) { // Comment
 			node.remove();
 			return;
 		}
-		if (1 !== node.nodeType) return; // Text stays
+		if (1 !== type) return; // Text stays
 
-		const tag = node.tagName.toLowerCase();
+		const tag = tagName.call(node).toLowerCase();
 		if (droppedTags.includes(tag)) {
-			node.remove();
+			removeNode.call(node);
 			return;
 		}
 
@@ -320,9 +376,9 @@ export const sanitizeHTML = (input, { style = true } = {}) => {
 			node.setAttribute('rel', [...rel].join(' '));
 		}
 	});
-	clean(doc.body);
+	clean(content);
 
-	return doc.body.innerHTML;
+	return template.innerHTML;
 }
 
 export const sanitizeInput = (input) => {
@@ -330,6 +386,9 @@ export const sanitizeInput = (input) => {
 };
 
 //-------- Sanitize SVG ----------//
+// An icon's elements: SVG, or no namespace at all (an icon written without xmlns, which HTML reads as SVG)
+const SVG_NAMESPACES = ['http://www.w3.org/2000/svg', null];
+
 export class SVGSanitizer {
 	constructor(options = {}) {
 		this.defaultOptions = {
@@ -394,15 +453,47 @@ export class SVGSanitizer {
 
 		// Malformed markup does not throw: the parser hands back a <parsererror>
 		// tree, which would otherwise be serialised straight into the page.
-		if (!root || 'svg' !== root.localName.toLowerCase() || doc.getElementsByTagName('parsererror').length) {
+		// The root must be a real SVG element: <s:svg> or an <svg> in the HTML namespace is no SVG once
+		// the output is read as HTML, so neither would its content be.
+		if (!root || 'svg' !== root.nodeName.toLowerCase() || !SVG_NAMESPACES.includes(root.namespaceURI) || doc.getElementsByTagName('parsererror').length) {
 			return '';
 		}
 
+		this.removeForeignElements(root);
 		this.removeNonElementNodes(root);
 		this.removeScripts(doc);
 		this.sanitizeElements(doc);
 
-		return new XMLSerializer().serializeToString(doc.documentElement);
+		// The root itself can be removed (too many attributes)
+		return doc.documentElement ? new XMLSerializer().serializeToString(doc.documentElement) : '';
+	}
+
+	// The output is injected as HTML, which reads some elements differently from XML:
+	// - An HTML element (xmlns="http://www.w3.org/1999/xhtml") is live HTML there, and an HTML form
+	//   answers form.remove, form.localName… with its field of that name, which stops the cleaning.
+	// - A prefixed element (<s:style>) is an unknown HTML element there, not the SVG one that was checked.
+	// - <title> and <desc> hold HTML: an empty <style/> in one is an open <style> there, which turns
+	//   the text after it into live CSS for the page. They keep only their text.
+	// So these go first, removed with the browser's own method, before any of their properties is read.
+	removeForeignElements(root) {
+		const removeNode = Element.prototype.remove;
+		const prefix = Object.getOwnPropertyDescriptor(Element.prototype, 'prefix').get;
+		const namespace = Object.getOwnPropertyDescriptor(Element.prototype, 'namespaceURI').get;
+
+		Array.from(root.querySelectorAll('*')).forEach(element => {
+			if (null !== prefix.call(element) || !SVG_NAMESPACES.includes(namespace.call(element))) {
+				removeNode.call(element);
+			}
+		});
+
+		// By name, any case: the cleaning matches tags case-insensitively, so a <TITLE> is kept, and the
+		// HTML parser reads it as a title. A selector is case-sensitive in this XML document.
+		Array.from(root.querySelectorAll('*')).forEach(element => {
+			if (['title', 'desc'].includes(element.localName.toLowerCase()) && element.firstElementChild) {
+				const text = element.textContent;
+				element.textContent = text;
+			}
+		});
 	}
 
 	// The output is injected as HTML, which reads comments, CDATA sections and processing instructions
@@ -464,6 +555,12 @@ export class SVGSanitizer {
 	}
 
 	sanitizeAttributes(element) {
+		// No real SVG element has this many; removing thousands one at a time would take seconds
+		if (element.attributes.length > 200) {
+			Element.prototype.remove.call(element);
+			return;
+		}
+
 		Array.from(element.attributes).forEach(attr => {
 			// The case-preserved name: removeAttribute() is case sensitive on an XML
 			// document, so removing by a lower-cased name silently does nothing.
@@ -521,7 +618,9 @@ export class SVGSanitizer {
 
 		const css = this.stripCssComments(value).replace(/url\(\s*(['"]?)#[\w.:-]*\1\s*\)/gi, '');
 
-		return cssLoadsResource(css) || /(?:behavior|binding)\s*:/i.test(css);
+		// The properties (-ms-)behavior and (-moz-)binding, not overscroll-behavior or scroll-behavior. An
+		// escaped name (\62 ehavior) has a backslash, which cssLoadsResource() refuses anyway.
+		return cssLoadsResource(css) || /(?:^|[^\w-])(?:(?:-ms-)?behavior|(?:-moz-)?binding)\s*:/i.test(css);
 	}
 
 	stripCssComments(css) {
