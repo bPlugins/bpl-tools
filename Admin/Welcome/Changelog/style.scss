@@ -106,7 +106,7 @@
 
 		.time {
 			font-size: 14px;
-			color: rgba(var(--bpl-dashboard-content-color-rgb, $contentColor), .75);
+			color: rgba(var(--bpl-dashboard-content-color-rgb, 27, 46, 75), .75);
 			margin: 0;
 		}
 	}

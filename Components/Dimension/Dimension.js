@@ -66,9 +66,10 @@ const Dimension = ({ dimension, onChange, title = __('Dimension'), enabled, devi
 	</PanelBody>
 }
 export default withSelect((select) => {
-	const { getDeviceType } = select('core/editor');
+	// No core/editor store in the Widgets editor or the Customizer
+	const { getDeviceType } = select('core/editor') || {};
 
 	return {
-		device: getDeviceType()?.toLowerCase()
+		device: getDeviceType?.()?.toLowerCase() || 'desktop'
 	}
 })(Dimension);

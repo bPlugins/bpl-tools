@@ -22,6 +22,7 @@ import BtnGroup from '../BtnGroup/BtnGroup';
 import { ColorControl } from '../ColorControl/ColorControl';
 import { bgTypes } from '../../utils/options';
 import { gradient } from '../../utils/data';
+import { sanitizeCSSValue } from '../../utils/common';
 
 const ColorsControl = props => {
 	const { className = '', label = __('Colors:'), labelPosition = 'left', value, onChange, defaults = {}, fallbacks = {}, gradients } = props;
@@ -33,7 +34,8 @@ const ColorsControl = props => {
 
 	// A property with a fallback keeps its empty value; the fallback is only what it shows.
 	const getValue = property => value?.[property] || (getFallback(property) ? '' : getDefault(property));
-	const getShown = property => getValue(property) || getFallback(property);
+	// What the swatch shows is one CSS value that loads nothing (sanitizeCSSValue)
+	const getShown = property => sanitizeCSSValue(getValue(property) || getFallback(property));
 	const setValue = (property, val) => onChange({ ...value, [property]: val });
 
 	const finalLabel = <>
@@ -51,11 +53,14 @@ const ColorsControl = props => {
 			<ColorDropdown {...{ getValue, setValue, getDefault, getFallback, gradients, bgTypes }} />
 		</>
 }
+// An editor without theme gradients (or without the setting) gets none, not a crash
+const noGradients = [];
+
 export default withSelect((select) => {
-	const { gradients } = select('core/block-editor').getSettings();
+	const { gradients } = select('core/block-editor')?.getSettings?.() || {};
 
 	return {
-		gradients: gradients.length > 12 ? gradients.slice(0, 12) : gradients
+		gradients: !Array.isArray(gradients) ? noGradients : gradients.length > 12 ? gradients.slice(0, 12) : gradients
 	};
 })(ColorsControl);
 

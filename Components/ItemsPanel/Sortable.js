@@ -89,6 +89,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
 	DndContext,
 	closestCenter,
+	KeyboardSensor,
 	PointerSensor,
 	useSensor,
 	useSensors
@@ -98,6 +99,7 @@ import {
 	SortableContext,
 	useSortable,
 	arrayMove,
+	sortableKeyboardCoordinates,
 	verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 
@@ -105,13 +107,14 @@ import { CSS } from '@dnd-kit/utilities';
 
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 import { closeIcon, copyIcon, gripIcon } from '../../utils/icons';
 import './Sortable.scss';
 
-const DragHandle = ({ listeners }) => (
-	<div className="gripIcon" {...listeners}>
+// The handle can be focused: Space or Enter picks the item up, the arrow keys move it, Space or Enter drops it
+const DragHandle = ({ label, listeners, attributes, setActivatorNodeRef }) => (
+	<div ref={setActivatorNodeRef} className="gripIcon" {...attributes} {...listeners} aria-label={label}>
 		{gripIcon}
 	</div>
 );
@@ -134,12 +137,18 @@ const SortableItem = ({
 	const itemTitle = items?.[index]?.[title] || '';
 
 	const {
+		attributes: sortableAttributes,
 		setNodeRef,
+		setActivatorNodeRef,
 		transform,
 		transition,
 		listeners,
 		isDragging
 	} = useSortable({ id });
+	// The whole header still drags with the mouse; the keyboard drags from the handle only
+	const pointerListeners = { ...listeners };
+	delete pointerListeners.onKeyDown;
+	const itemName = title ? itemTitle : `${itemLabel} ${index + 1}`;
 	const style = {
 		transform: CSS.Transform.toString(transform),
 		transition: isDragging ? transition : 'none'
@@ -147,8 +156,13 @@ const SortableItem = ({
 
 	return (
 		<div ref={setNodeRef} style={style} className="bPlSortablePanelItem">
-			<div className="itemsPanelHeader bPlMT10" {...listeners}>
-				<DragHandle listeners={listeners} />
+			<div className="itemsPanelHeader bPlMT10" {...pointerListeners}>
+				<DragHandle
+					label={sprintf(/* translators: %s: Item name, e.g. Slide 2. */ __('Reorder %s'), itemName || `${itemLabel} ${index + 1}`)}
+					listeners={listeners}
+					attributes={sortableAttributes}
+					setActivatorNodeRef={setActivatorNodeRef}
+				/>
 				<div className="panel-header-title">
 					<div
 						className="repeater-panel-title"
@@ -157,7 +171,7 @@ const SortableItem = ({
 							setActiveIndex?.(index);
 						}}
 					>
-						{title ? itemTitle : `${itemLabel} ${index + 1}`}
+						{itemName}
 					</div>
 					<div className="itemAction">
 						<button type="button" aria-label={__('Duplicate')} title={__('Duplicate')} onClick={(e) => duplicateItem(e, index)}>{copyIcon}</button>
@@ -191,7 +205,8 @@ const Sortable = (props) => {
 	}, [activeIndex]);
 
 	const sensors = useSensors(
-		useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
+		useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+		useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
 	);
 
 	// After a removal the open item stays open: it moves up one when an earlier item goes, and only

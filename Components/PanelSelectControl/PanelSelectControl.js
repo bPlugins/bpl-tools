@@ -2,7 +2,7 @@
 	* PanelSelectControl Component
 	*
 	* @props className (optional): (String)
-	* @props value (optional): [] Selected values (Array)
+	* @props value (optional): [] Selected values (Array). Without it the control keeps its own list.
 	* @props options (required): Available options (Array)
 	* @props onChange (optional): (Function)
 	*/
@@ -12,15 +12,23 @@ import { Popover } from '@wordpress/components';
 
 import './PanelSelectControl.scss';
 
-const PanelSelectControl = ({ value = [], options, onChange = () => { }, className }) => {
+const PanelSelectControl = ({ value, options = [], onChange = () => { }, className }) => {
 	const [visible, setVisible] = useState(false);
 	const refHeadingTag = useRef();
-	const [newValue, setValue] = useState(value);
+
+	// Controlled by value (so undo shows); a control given no value keeps its own list. onChange runs
+	// only when the user adds or removes an item, never on its own.
+	const [ownValue, setOwnValue] = useState([]);
+	const isControlled = undefined !== value;
+	const newValue = isControlled ? (Array.isArray(value) ? value : []) : ownValue;
+	const setValue = (val) => {
+		isControlled || setOwnValue(val);
+		onChange(val);
+	};
+
 	const addValue = (option) => {
-		const restVal = [...newValue];
-		if (!restVal.includes(option)) {
-			restVal.push(option);
-			setValue(restVal);
+		if (!newValue.includes(option)) {
+			setValue([...newValue, option]);
 		}
 	};
 
@@ -35,13 +43,10 @@ const PanelSelectControl = ({ value = [], options, onChange = () => { }, classNa
 			document.removeEventListener('mousedown', handle);
 		};
 	});
-	useEffect(() => {
-		onChange(newValue);
-	}, [newValue]);
 
 	return <div className={className}>
 		<ul className='bPlAnchorListAdminPanel'>
-			{newValue && newValue.map((val, idx) => <li key={idx} className='anchorAdminPanelList'>
+			{newValue.map((val, idx) => <li key={idx} className='anchorAdminPanelList'>
 				<svg stroke='currentColor' className='deleteIcon'
 					onClick={() =>
 						setValue(newValue.filter((val, i) => i !== idx))
@@ -49,7 +54,7 @@ const PanelSelectControl = ({ value = [], options, onChange = () => { }, classNa
 				{val}
 			</li>)}
 
-			{value && value.length < options.length && <li onClick={() => setVisible(!visible)} className='anchorAdminPanelListPlusIcon'>
+			{newValue.length < options.length && <li onClick={() => setVisible(!visible)} className='anchorAdminPanelListPlusIcon'>
 				<svg stroke='currentColor' className='squirePlusIcon' fill='currentColor' strokeWidth='0' viewBox='0 0 16 16' height='1em' width='1em' xmlns='http://www.w3.org/2000/svg'><path d='M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm6.5 4.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3a.5.5 0 0 1 1 0z'></path></svg>
 			</li>}
 

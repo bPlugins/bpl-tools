@@ -10,6 +10,7 @@
 import { __ } from '@wordpress/i18n';
 
 import Button from '../../../Components/Button/Button';
+import { sanitizeHTML } from '../../../utils/common';
 import './style.scss';
 
 const BADGE_MAP = {
@@ -20,7 +21,7 @@ const BADGE_MAP = {
 	security: 'security', secure: 'security'
 };
 
-const processItem = (html) => html.replace(
+const processItem = (html) => String(html ?? '').replace(
 	/^<strong>([^<]+)<\/strong>/i,
 	(_, label) => {
 		const clean = label.replace(':', '').trim();
@@ -32,7 +33,7 @@ const processItem = (html) => html.replace(
 const Changelog = (props) => {
 	const { slug, changelogs, limit = 5, loadMoreLabel } = props;
 
-	return changelogs?.length && <div className='bPlDashboardChangelog bPlDashboardCard'>
+	return changelogs?.length > 0 ? <div className='bPlDashboardChangelog bPlDashboardCard'>
 		<h3>{__('Release Notes(Changelog)...')}</h3>
 
 		<div className='allChangelogs'>
@@ -41,7 +42,7 @@ const Changelog = (props) => {
 
 				return <div key={index} className={`changelog ${type}`}>
 					<ul className='list'>
-						{list?.map((item, token) => <li key={token} dangerouslySetInnerHTML={{ __html: processItem(item) }} />)}
+						{list?.map((item, token) => <li key={token} dangerouslySetInnerHTML={{ __html: sanitizeHTML(processItem(item)) }} />)}
 					</ul>
 
 					<p className='time'>{version}</p>
@@ -53,6 +54,6 @@ const Changelog = (props) => {
 			<br />
 			<Button className='bPlMT20' target='_blank' rel='noopener noreferrer' href={`https://wordpress.org/plugins/${slug}/#developers`}>{loadMoreLabel}</Button>
 		</>}
-	</div>
+	</div> : null;
 };
 export default Changelog;

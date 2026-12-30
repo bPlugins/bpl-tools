@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { getVideoLink } from '../../utils/video';
+import { sanitizeHTML } from '../../../utils/common';
 
 import './style.scss';
 
@@ -10,7 +11,7 @@ import './style.scss';
  *
  * @param {object}		props
  * @param {object[]}	props.tabs		- Tab definitions: [{key, label, icon?, video?, isYoutube?, docs?, steps: [{num, title, body, link?: {url, label}}]}]
- * `body` is rendered as HTML via dangerouslySetInnerHTML.
+ * `body` is rendered as HTML, cleaned with sanitizeHTML (inline formatting and links are kept).
  * A tab with `video` gets a "Watch Tutorial" link that slides in next to the docs link and opens the video in a new tab (nothing is embedded).
  * A tab with `docs` overrides the bottom documentation link with its own tab-specific URL and heading.
  * @param {object}		[props.pages]	- {docs?} — URL for the "Open Documentation" link at the bottom
@@ -68,7 +69,7 @@ const GettingStarted = ({ tabs = [], pages }) => {
 
 							<div className='stepBody'>
 								<h3>{step.title}</h3>
-								<p dangerouslySetInnerHTML={{ __html: step.body }} />
+								<p dangerouslySetInnerHTML={{ __html: sanitizeHTML(step.body) }} />
 								{step.link && <a className='stepLink' href={step.link.url}>{step.link.label} →</a>}
 							</div>
 						</div>)}

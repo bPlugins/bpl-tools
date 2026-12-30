@@ -8,10 +8,11 @@
 	* @props onChange (required): (Function)
 	*/
 
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	DndContext,
 	closestCenter,
+	KeyboardSensor,
 	PointerSensor,
 	useSensor,
 	useSensors
@@ -20,6 +21,7 @@ import {
 	SortableContext,
 	useSortable,
 	arrayMove,
+	sortableKeyboardCoordinates,
 	verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -42,8 +44,12 @@ const SortableItem = ({ id, text, className }) => {
 		transition: isDragging ? transition : 'none'
 	};
 
+	// The item is its own handle: it can be focused, Space or Enter picks it up, the arrow keys move it
+	const name = 'string' === typeof text || 'number' === typeof text ? String(text) : '';
+	const label = name ? sprintf(/* translators: %s: Item name. */ __('Reorder %s'), name) : __('Reorder item');
+
 	return (
-		<li ref={setNodeRef} style={style} className={`bplSortableListItem ${className}`} {...attributes} {...listeners}>
+		<li ref={setNodeRef} style={style} className={`bplSortableListItem ${className}`} {...attributes} {...listeners} aria-label={label}>
 			{text}
 		</li>
 	);
@@ -57,7 +63,8 @@ const SortableControl = ({
 	onChange
 }) => {
 	const sensors = useSensors(
-		useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+		useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+		useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
 	);
 
 	const items = value.map((item, index) => {

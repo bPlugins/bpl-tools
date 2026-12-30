@@ -7,7 +7,7 @@
  * @props children (required): (Node)
  */
 
-import { crownIcon } from '../../utils/icons';
+import { trendIcon } from '../../utils/icons';
 import './style.scss';
 
 const Notice = ({ className = 'bPlMT10', status = 'info', isIcon = false, children }) => {
@@ -24,7 +24,7 @@ const Notice = ({ className = 'bPlMT10', status = 'info', isIcon = false, childr
 		danger: <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
 			<circle cx='12' cy='12' r='10' /><line x1='12' y1='8' x2='12' y2='12' /><line x1='12' y1='16' x2='12.01' y2='16' />
 		</svg>,
-		premium: crownIcon
+		premium: trendIcon
 	};
 
 	return <div className={`bPlNotice ${status} ${className}`}>

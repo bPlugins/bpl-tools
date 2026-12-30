@@ -9,6 +9,12 @@ import './style.scss';
 
 import { checkCircleIcon, closeIcon, searchIcon } from '../utils/icons';
 
+// The plans to compare, each with a features list: a plan may come without features, and the
+// product without plans.
+const getVisiblePlans = (product, planNames) => (Array.isArray(product?.plans) ? product.plans : [])
+	.filter(p => planNames.includes(p?.name))
+	.map(p => ({ ...p, features: Array.isArray(p.features) ? p.features : [] }));
+
 /**
  * Free vs Pro feature comparison table for plan data the plugin bundles (it requests nothing):
  * plan price cards, a searchable feature breakdown table, and a Pro CTA banner.
@@ -30,7 +36,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 
 	useEffect(() => {
 		if (!product?.id) return;
-		const visiblePlans = product?.plans?.filter(p => planNames.includes(p.name)) || [];
+		const visiblePlans = getVisiblePlans(product, planNames);
 		const proPlan = visiblePlans.find(p => p.name !== 'free') || visiblePlans[0] || {};
 		const singlePrices = proPlan?.pricing?.[0];
 
@@ -49,7 +55,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 
 	if (!product?.id) return null;
 
-	const visiblePlans = product?.plans?.filter(p => planNames.includes(p.name)) || [];
+	const visiblePlans = getVisiblePlans(product, planNames);
 	const proPlan = visiblePlans.find(p => p.name !== 'free');
 
 	const baseFeatures = visiblePlans[visiblePlans.length - 1]?.features || [];
@@ -86,7 +92,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 	const proOnlyCount = features.filter(f => f.plans.length === 1 && proPlan && f.plans[0] === proPlan.id).length;
 
 	const q = query.trim().toLowerCase();
-	const filteredFeatures = q ? features.filter(f => f.title.replace(/<[^>]+>/g, '').toLowerCase().includes(q)) : features;
+	const filteredFeatures = q ? features.filter(f => String(f.title ?? '').replace(/<[^>]+>/g, '').toLowerCase().includes(q)) : features;
 
 	const hero = {
 		eyebrow: heroProp?.eyebrow ?? __('Compare'),

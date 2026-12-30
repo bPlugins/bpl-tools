@@ -39,7 +39,7 @@ import Changelog from 'bpl-tools/Admin/Welcome/Changelog';
 | `version` | string | yes | Version and date string, e.g. `'1.3.0 - 17 May 2026'` |
 | `type` | `'new'` \| `'update'` \| `'fix'` | yes | Sets the colour-coded bar on the entry |
 | `list` items | — | — | A leading `<strong>Label:</strong>` becomes a coloured badge: New, Update, Improvement, Fix, Security (teal); anything else is grey |
-| `list` | string[] | yes | Bullet list of changes |
+| `list` | string[] | yes | Bullet list of changes. Each item is rendered as HTML after `sanitizeHTML`, so only inline formatting is kept |
 
 ## Example
 

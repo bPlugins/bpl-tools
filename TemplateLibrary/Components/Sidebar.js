@@ -18,7 +18,7 @@
 	* @props onConsent (optional): Connects (true) or disconnects (false) (Function)
 	*/
 
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Spinner } from '@wordpress/components';
 
@@ -45,8 +45,16 @@ const Sidebar = ({
 	onConsent,
 	consentBusy
 }) => {
+	// The last search word sent to the list: typing that ends on the same word (a space added and
+	// removed) keeps the list and its loaded pages.
+	const lastSearch = useRef('');
+
 	const handleSearch = useMemo(() => debounce((sq) => {
-		setSearch(sq);
+		const word = 'string' === typeof sq ? sq.trim() : '';
+		if (word === lastSearch.current) return;
+
+		lastSearch.current = word;
+		setSearch(word);
 		setPageNumber(1);
 		setTemplates([]);
 	}, 600), []);
@@ -118,9 +126,10 @@ const Sidebar = ({
 
 	return <aside className={`modalBodySidebar ${sidebarOpen ? 'isOpen' : ''}`}>
 		<div className='sidebarSearch'>
-			<div onClick={handleInputChange} className='searchIconWrapper'>{searchIcon}</div>
+			{/* The list searches as you type: the magnifier is only a picture */}
+			<div className='searchIconWrapper' aria-hidden='true'>{searchIcon}</div>
 
-			<input type='text' placeholder={__('Search templates…')} onChange={handleInputChange} />
+			<input type='text' placeholder={__('Search templates…')} aria-label={__('Search templates')} onChange={handleInputChange} />
 		</div>
 
 		{hasPro && <div className='sidebarAccess'>

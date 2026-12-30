@@ -9,7 +9,7 @@
  * @returns {JSX.Element} React component
  */
 
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AceEditor from 'react-ace';
 
 import 'ace-builds/src-noconflict/ext-language_tools';
@@ -23,13 +23,41 @@ import 'ace-builds/src-noconflict/theme-monokai';
 
 const CustomCodeEditor = (props) => {
 	const { value, onChange, height = '300px', width = '100%', wrap = false } = props;
-	const id = Math.floor(Math.random() * 99999999);
+	const [id] = useState(() => Math.floor(Math.random() * 99999999));
 
+	// Typed text is saved 600 ms after the last key. Until then the editor shows it from here (the value
+	// prop is still the old one), and it is saved with the latest onChange, so a setting changed in the
+	// meantime isn't undone by an old copy of the attributes.
+	const [draft, setDraft] = useState(null);
+	const onChangeRef = useRef(onChange);
+	onChangeRef.current = onChange;
 	const timeoutRef = useRef(null);
-	const debouncedOnChange = useCallback((newVal) => {
+	const pendingRef = useRef(null);
+
+	const save = useCallback(() => {
 		clearTimeout(timeoutRef.current);
-		timeoutRef.current = setTimeout(() => onChange(newVal), 600);
-	}, [onChange]);
+		timeoutRef.current = null;
+		if (null === pendingRef.current) return;
+
+		const newVal = pendingRef.current;
+		pendingRef.current = null;
+		onChangeRef.current?.(newVal);
+	}, []);
+
+	const debouncedOnChange = useCallback((newVal) => {
+		pendingRef.current = newVal;
+		setDraft(newVal);
+		clearTimeout(timeoutRef.current);
+		timeoutRef.current = setTimeout(save, 600);
+	}, [save]);
+
+	// Once the text is saved, the value prop takes over again (also when it is changed from outside, e.g. undo)
+	useEffect(() => {
+		if (null === pendingRef.current) setDraft(null);
+	}, [value]);
+
+	// Text typed just before the editor closes is saved, not lost
+	useEffect(() => save, [save]);
 
 	return <div className="bPlCustomCodeEditor">
 		<AceEditor
@@ -45,7 +73,7 @@ const CustomCodeEditor = (props) => {
 			showGutter
 			highlightActiveLine
 			wrapEnabled={wrap}
-			value={value}
+			value={null !== draft ? draft : value}
 			setOptions={{
 				useWorker: false,
 				enableBasicAutocompletion: true,

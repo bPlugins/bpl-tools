@@ -3,6 +3,7 @@ import { __ } from '@wordpress/i18n';
 import Video, { resolveVideo } from './Video';
 import Field from './fields';
 import { checkIcon, chevronLeftIcon, chevronRightIcon, externalIcon } from '../utils/icons';
+import { sanitizeHTML } from '../../utils/common';
 
 /**
  * One wizard screen: heading, optional video, bullets, fields, tips, footer.
@@ -55,7 +56,7 @@ const Step = (props) => {
 			{bullets.length > 0 && <ul className='stepList'>
 				{bullets.map((item, i) => <li key={i}>
 					<span className='listIcon' aria-hidden='true'>{checkIcon}</span>
-					<span dangerouslySetInnerHTML={{ __html: item }} />
+					<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(item) }} />
 				</li>)}
 			</ul>}
 
@@ -67,7 +68,7 @@ const Step = (props) => {
 
 					<div className='featureBody'>
 						<h4 className='featureTitle'>
-							<span dangerouslySetInnerHTML={{ __html: feature.title }} />
+							<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(feature.title) }} />
 							{feature.badge && <span className={`featureBadge ${feature.muted ? 'isFilled' : 'isIncluded'}`}>
 								{feature.badge}
 							</span>}
@@ -75,7 +76,7 @@ const Step = (props) => {
 
 						{feature.description && <p
 							className='featureDescription'
-							dangerouslySetInnerHTML={{ __html: feature.description }}
+							dangerouslySetInnerHTML={{ __html: sanitizeHTML(feature.description) }}
 						/>}
 					</div>
 				</li>)}
@@ -96,7 +97,7 @@ const Step = (props) => {
 				<ul className='stepList'>
 					{tips.map((tip, i) => <li key={i}>
 						<span className='listIcon' aria-hidden='true'>{checkIcon}</span>
-						<span dangerouslySetInnerHTML={{ __html: tip }} />
+						<span dangerouslySetInnerHTML={{ __html: sanitizeHTML(tip) }} />
 					</li>)}
 				</ul>
 			</div>}

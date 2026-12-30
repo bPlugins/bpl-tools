@@ -7,8 +7,9 @@ Shared, reusable template library modal component for WordPress block plugins.
 > **The "Connect" step is required for every plugin hosted on WordPress.org.** WordPress.org does
 > not allow a plugin to contact an outside server until the user agrees (Plugin Directory
 > guideline 7). The library therefore shows a **Connect** screen first and sends nothing until an
-> administrator clicks it. Follow all four steps below. Skipping step 3 or 4 leaves the library
-> contacting templates.bplugins.com as soon as it opens, which got Advanced Post Block closed.
+> administrator clicks it. Follow all four steps below. Without the `consent` prop the library
+> stays on the Connect screen and sends nothing; skipping step 4 leaves your PHP contacting
+> templates.bplugins.com without consent, which got Advanced Post Block closed.
 
 ### 1. Create plugin wrapper (src/template-library/TemplateLibrary.js)
 
@@ -217,11 +218,15 @@ canImport={(item) => isPremium || !item.category?.includes('pro')}
   type, the PHP answers without markup, and the copy already in the browser is inserted.
 
 ### Consent (required for a WordPress.org plugin)
-- **consent** (object): `{ granted, canGrant, ajaxAction, host, termsUrl, privacyUrl }`. When set,
-  the modal shows a "Connect" screen and **no request is made** until the site is connected:
+- **consent** (object | `false`): `{ granted, canGrant, ajaxAction, host, termsUrl, privacyUrl, tracking }`.
+  The modal shows a "Connect" screen and **no request is made** until the site is connected:
   every hook waits for it. `ajaxAction` receives `{ _wpnonce, allow: '1' | '0' }` and must answer
-  `{ granted }`; the sidebar gets a "Disconnect" link for users with `canGrant`. Omit the prop and
-  the library loads as soon as it opens.
+  `{ granted }`; the sidebar gets a "Disconnect" link for users with `canGrant`. Without
+  `ajaxAction` the Connect button is not offered.
+  - **Missing prop** (since 3.2.1): "not connected". The Connect screen shows and nothing is
+    requested. (Before 3.2.1 a missing prop loaded the library without asking.)
+  - **`consent={false}`**: loads as soon as the library opens, without asking. Only for a plugin
+    that is not hosted on WordPress.org; a WordPress.org plugin must never pass it.
 
 The plugin's PHP must enforce the same thing: every handler that contacts the template server
 refuses until consent is stored, and the requests set their own `user-agent` so the site URL is
@@ -329,9 +334,9 @@ The following are **not configurable** (standardized for consistency):
 - ✅ **Multi-Field Search** — Title, category, and keywords
 - ✅ **Responsive Layout** — Flexbox grid with 350px minimum width
 - ✅ **Modal Portal** — Appends to body, removes on close
-- ✅ **Load More** — Infinite scroll pagination
+- ✅ **Load More** — Pages through the server's results for the request (category, or `pro` for All + Pro, and the search); the Free filter only hides Pro templates in the browser, so a loaded page where none match keeps Load More
 - ✅ **Preview Support** — Supports custom preview_url meta field
-- ✅ **Favorites** — Heart toggle on each card; saved per site in the `{prefix}FavoritesTemplates` option and shown in a dedicated Favorites tab (patterns and pages mixed, filtered client-side)
+- ✅ **Favorites** — Heart toggle on each card; saved per site in the `{prefix}FavoritesTemplates` option and shown in a dedicated Favorites tab (patterns and pages mixed, filtered client-side). The tab reads the catalog 100 templates a page (at most 10 pages) until every favorite is found
 
 ## Backend Requirements
 
@@ -343,7 +348,7 @@ Your plugin needs two backend files — copy both from the reference implementat
 	- `{prefix}_template_consent` — Connects (`allow=1`) or disconnects (`allow=0`) the library; administrators only. Saves the `template_consent` flag in the plugin's options and answers `{ granted }` (see [Consent](#consent-required-for-a-wordpressorg-plugin))
 	- `{prefix}_template_favorites` — Reads (and saves, when a `favorites` JSON payload is posted) the favorite template IDs in the `{prefix}FavoritesTemplates` option as `{ patterns: [...ids], pages: [...ids] }`
 	- `{prefix}_templates_main` — Fetches categories for the sidebar (filtered to categories that have templates for this plugin)
-	- `{prefix}_templates` — Fetches the paginated template list; accepts `type`, `category`, `pageNumber`, `perPage`, and `search`, and proxies them to the templates server (`https://templates.bplugins.com`) as `start={pageNumber-1}&end={pageNumber}&limit={perPage}` with the `plugin` taxonomy filter
+	- `{prefix}_templates` — Fetches the paginated template list; accepts `type`, `category`, `pageNumber`, `perPage`, and `search`, and proxies them to the templates server (`https://templates.bplugins.com`) as `start={pageNumber-1}&end={pageNumber}&limit={perPage}` with the `plugin` taxonomy filter. Answers `{ patterns, count }`: `count` is the server's total for that request (category and search), and Load More uses it
 	- `{prefix}_template_import` — Imports a template's content: downloads its images into the site's media library (via Image.php) and returns the rewritten block markup
 	- `{prefix}_template_counts` — Returns All/Free/Pro counts overall and per category for the sidebar badges
 - **Image.php** — Image importer used by the import endpoint; sideloads every remote image found in the template content into the local media library and swaps the URLs/IDs in the block markup, deduplicating already-imported images

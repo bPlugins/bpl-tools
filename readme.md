@@ -236,8 +236,16 @@ Each control is a thin wrapper around `@wordpress/components` that adds responsi
 ### Hooks and Utilities
 
 ```js
-import { useDeviceType } from '../../../bpl-tools/hooks/useDeviceType';
-import { getDeviceValue } from '../../../bpl-tools/utils/getDeviceValue';
+import { useDeviceWidth } from '../../../bpl-tools/hooks';
+import { tabBreakpoint } from '../../../bpl-tools/utils/data';
+import { getBoxValue } from '../../../bpl-tools/utils/functions';
+
+// 'desktop' | 'tablet' | 'mobile', from the window width (breakpoints 1024px and 640px)
+const { device } = useDeviceWidth();
+const padding = attributes.padding[device]; // a responsive attribute's value for this screen
+
+// The same breakpoints for the block's CSS
+const css = `${tabBreakpoint} { .myBlock { padding: ${getBoxValue(attributes.padding.tablet)}; } }`;
 ```
 
 Browse [hooks/](./hooks/) and [utils/](./utils/) for the full surface — each file is self-documenting with JSDoc.
@@ -260,8 +268,9 @@ Transparency about network activity is important — both for plugin reviewers a
 
 | Resource | Loaded by | Purpose |
 |---|---|---|
-| `https://bplugins.com/wp-content/themes/b-technologies/assets/images/products/*.png` | `Demos`, `Welcome` | Product thumbnails and screenshots shown on the dashboard, when the plugin passes these URLs. |
-| `https://ps.w.org/<plugin-slug>/assets/*` | `Header`, `Welcome` | The plugin's official WordPress.org icon and banner image (served from the WP.org CDN), when the plugin passes these URLs. |
+| The plugin's own images (`media.logo`, `media.banner`, `media.thumbnail`), bundled in its build | `Header`, `Welcome` | The plugin's icon, banner and screenshot on the dashboard. |
+
+No library code builds an image URL of its own. A WordPress.org plugin passes its own files (imported from its `src/`, see [Admin/readme.md](./Admin/readme.md)), never a remote image: no `ps.w.org` icon or banner and no `bplugins.com` product picture, which the browser would load from another server as soon as the dashboard opens.
 
 ### 3. Google Fonts — `https://fonts.googleapis.com`, `https://fonts.gstatic.com`
 
@@ -305,15 +314,20 @@ This project re-uses the following open-source packages (see [package.json](./pa
 
 - `@wordpress/components`, `@wordpress/scripts` — GPLv2+
 - `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/modifiers`, `@dnd-kit/utilities`
-- `react-router-dom`
-- `react-sortable-hoc`
-- `react-ace`
-- `dompurify`
+- `react-ace`, with `ace-builds` (BSD-3-Clause), used by `Components/CustomCodeEditor`
 - `immer`
-- `select-pure`
-- `slick-carousel`
 
 Each library's own license file is preserved inside `node_modules/` after `npm install`.
+
+### Icon sets
+
+`Components/IconLibrary/icons/` bundles SVG icons from three sets:
+
+- [Font Awesome Free](https://fontawesome.com/license/free) (`font-awesome.json`: solid, regular and brands) — icons CC BY 4.0. Brand icons are trademarks of their owners.
+- [Bootstrap Icons](https://github.com/twbs/icons/blob/main/LICENSE) (`bootstrap.json`) — MIT
+- [Lucide](https://lucide.dev/license) (`lucidicons.json`) — ISC
+
+A plugin that ships the icon library (it imports `Components/IconLibrary` or a control built on it) credits these sets in its readme.txt, for example under "Credits".
 
 ---
 
@@ -347,7 +361,7 @@ Issues and pull requests are welcome. Because this library is consumed by many p
 1. **Backwards compatibility matters.** A breaking change here can break every bPlugins product at once. If you must change a component's API, add a new component or a new prop rather than modifying existing behavior.
 2. **No new dependencies without discussion.** Every byte added here ships inside every consumer plugin.
 3. **Keep components presentational.** Business logic belongs in the consumer plugin, not in `bpl-tools`.
-4. **Keep modules free of import-time side effects.** `package.json` marks only stylesheets and the `Components` barrel as having side effects, so webpack drops any other bpl-tools file a plugin doesn't use by name. If a file has to do work when it is imported, add it to `sideEffects`. If a barrel `index.js` imports a stylesheet, add the barrel.
+4. **Keep modules free of import-time side effects.** `package.json` marks only stylesheets, the `Components` barrel and `Advanced/style.js` (it styles blocks on the page when imported) as having side effects, so webpack drops any other bpl-tools file a plugin doesn't use by name. If a file has to do work when it is imported, add it to `sideEffects`. If a barrel `index.js` imports a stylesheet, add the barrel.
 5. **Never put content from another server into `dangerouslySetInnerHTML`.** Feature names, plugin descriptions, template labels and anything else fetched at runtime are rendered with [`SafeHTML`](./Components/SafeHTML/readme.md), which builds React elements instead of injecting HTML. URLs from another server go through `sanitizeURL()` before they reach an `href` or `src`. `dangerouslySetInnerHTML` is only for markup bundled in the plugin's build.
 6. **Every SVG string goes through `sanitizeSVG()` before `dangerouslySetInnerHTML`.** This applies to saved block attributes, plugin data, the bundled icon sets and the plugin's own constants. Write `dangerouslySetInnerHTML={{ __html: sanitizeSVG(svg) }}`, never `{{ __html: svg }}`, so nobody has to work out where a string came from. All 4,354 icons in `Components/IconLibrary/icons/` survive it unchanged. Icons written as JSX (`<svg>…</svg>`) need nothing.
 7. **Run `npm run lint` before submitting.**

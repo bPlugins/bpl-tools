@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { __ } from '@wordpress/i18n';
 
 import './style.scss';
@@ -44,7 +44,9 @@ const Onboarding = (props) => {
 	// page, so reverting the button here would flash it back to its idle label
 	// for the duration of the navigation.
 	const [isLeaving, setIsLeaving] = useState(false);
-	const pendingUrl = useRef('');
+	// Set when the final save fails: the next Exit or Finish leaves without
+	// saving, so a server that keeps failing cannot trap the user here.
+	const [saveFailed, setSaveFailed] = useState(false);
 
 	const params = { nonce };
 	if (ajaxModel) {
@@ -56,26 +58,9 @@ const Onboarding = (props) => {
 
 	// `|| {}` because useWPAjax bails out early when wp-util is missing.
 	// `isLoading` is intentionally not read — see the isSaving prop below.
-	const { data, saveData, error } = useWPAjax(ajaxAction, params, false) || {};
-
-	// Navigating away cancels an in-flight request, so the final save has to
-	// land before we leave. Intermediate saves are fire-and-forget.
-	useEffect(() => {
-		if (data && pendingUrl.current) {
-			const url = pendingUrl.current;
-			pendingUrl.current = '';
-			onComplete?.(values);
-			window.location.href = url;
-		}
-	}, [data]);
-
-	// A failed final save must not strand the user on a dead button.
-	useEffect(() => {
-		if (error) {
-			pendingUrl.current = '';
-			setIsLeaving(false);
-		}
-	}, [error]);
+	// `isError` rather than `error`: a failure without a message (wp_send_json_error()
+	// with no data) still counts.
+	const { saveData, isError } = useWPAjax(ajaxAction, params, false) || {};
 
 	if (!steps.length) {
 		return null;
@@ -117,13 +102,39 @@ const Onboarding = (props) => {
 		setCurrent(i => Math.min(i + 1, steps.length - 1));
 	};
 
+	const navigate = (url) => {
+		try {
+			onComplete?.(values);
+		} finally {
+			window.location.href = url;
+		}
+	};
+
+	// Navigating away cancels an in-flight request, so the final save has to
+	// land before we leave. Intermediate saves are fire-and-forget. The request
+	// itself is watched, not the hook's data: a success may carry no data at all
+	// (wp_send_json_success() with nothing in it).
 	const leave = (url) => {
 		if (!url || isLeaving) {
 			return;
 		}
 		setIsLeaving(true);
-		pendingUrl.current = url;
-		persist({ completed: true });
+
+		// Without wp-util there is nothing to save with, and after a failed save
+		// the user asked to leave again: go without saving.
+		const request = saveFailed ? null : persist({ completed: true });
+		if ('function' !== typeof request?.then) {
+			navigate(url);
+			return;
+		}
+
+		request.then(
+			() => navigate(url),
+			() => {
+				setSaveFailed(true);
+				setIsLeaving(false);
+			}
+		);
 	};
 
 	return <div className='bPlOnboarding'>
@@ -153,7 +164,9 @@ const Onboarding = (props) => {
 				// so surfacing `isLoading` there just flickered the next step's
 				// button while the previous step's request was still in flight.
 				isSaving={isLeaving}
-				error={error ? __('Could not save your settings. Please try again.') : ''}
+				error={saveFailed
+					? __('Could not save your settings. Click again to leave without saving.')
+					: (isError ? __('Could not save your settings. Please try again.') : '')}
 				finishButton={finishButton}
 				exitUrl={exitUrl}
 				onChange={handleChange}

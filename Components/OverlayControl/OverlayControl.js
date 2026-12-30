@@ -34,8 +34,15 @@ const OverlayControl = (props) => {
 	const { isEnabled = false, colors = {}, opacity = 1, blend = 'normal', filter = '', blur = 0, brightness = 100, contrast = 100, saturation = 100, hue = 0, position = positionDef, zIndex = -1 } = value || {};
 
 	const updateOverlay = (property, val, childP = null) => {
-		const newBG = produce(value || {}, (draft) => {
+		// PHP sends an empty `{}` default as `[]`: a named key can't be set on an array, so start from `{}`
+		const base = value && 'object' === typeof value && !Array.isArray(value) ? value : {};
+
+		const newBG = produce(base, (draft) => {
 			if (null !== childP) {
+				const current = draft[property];
+				if (!current || 'object' !== typeof current || (Array.isArray(current) && !current.length)) {
+					draft[property] = 'position' === property ? { ...positionDef } : {};
+				}
 				draft[property][childP] = val;
 			} else {
 				draft[property] = val;

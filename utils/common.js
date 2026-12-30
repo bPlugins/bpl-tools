@@ -23,6 +23,10 @@ export const isExist = (value) => {
  * an unquoted or slash-separated attribute (<a onclick=…>, <b/onmouseover=…>) can't get through;
  * href must be a safe URL (sanitizeURL) and style must not load anything. Links that open a new tab
  * get rel="noopener noreferrer".
+ *
+ * A tag name is read as the browser reads it, up to a space, / or > (<a_ onfocus=…> is the tag
+ * a_, not a). A tag that is never closed (<img src=x onerror=…) would take its > from the markup
+ * printed after this text, so a < that starts one after the last > is shown as text too.
  */
 export const escapeHTML = (input = '') => {
 	if (!input) {
@@ -32,7 +36,7 @@ export const escapeHTML = (input = '') => {
 	const allowedTags = ['b', 'strong', 'i', 'em', 'span', 'a', 'br'];
 	const allowedAttrs = ['style', 'href', 'target', 'rel', 'class'];
 
-	return String(input).replace(/<([a-z][a-z0-9]*)\b([^>]*)>/gi, (match, tagName, attrs) => {
+	const html = String(input).replace(/<([a-z][^\t\n\f\r />]*)([^>]*)>/gi, (match, tagName, attrs) => {
 		const tag = tagName.toLowerCase();
 
 		if (!allowedTags.includes(tag)) {
@@ -71,18 +75,28 @@ export const escapeHTML = (input = '') => {
 
 		return `<${tag}${attrText}>`;
 	});
+
+	// Every tag before the last > was matched above; one after it is never closed. Nor is a comment
+	// opened after the last -->, which would hide the markup that follows this text.
+	const end = html.lastIndexOf('>') + 1;
+	const commentEnd = html.lastIndexOf('-->');
+
+	return (html.slice(0, end) + html.slice(end).replace(/<(?=[a-z!/?])/gi, '&lt;'))
+		.replace(/<!--/g, (match, offset) => offset > commentEnd ? '&lt;!--' : match);
 }
 
-// Text of an attribute value as the browser reads it (&amp; → &, &#106; → j). A <textarea>'s content
-// is only text, so nothing in the value is parsed as markup or runs.
+// Text of an attribute value as the browser reads it (&amp; → &, &#106; → j), read from an attribute
+// of an inert <template>, where nothing is loaded or run. Attribute rules, not text rules: a name
+// without ; that is followed by = or a letter stays as written (?a=1&section=2&copy=3 is not ?a=1§ion=2©=3).
 const decodeEntities = (value) => {
 	if (!value.includes('&') || 'undefined' === typeof document) {
 		return value;
 	}
 
-	const textarea = document.createElement('textarea');
-	textarea.innerHTML = value;
-	return textarea.value;
+	const template = document.createElement('template');
+	template.innerHTML = `<i title="${value.replace(/"/g, '&quot;')}"></i>`;
+
+	return template.content.firstElementChild?.getAttribute('title') ?? value;
 }
 
 const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -149,6 +163,83 @@ export const cssLoadsResource = (css) => {
 	const text = String(css ?? '');
 
 	return /\\|\/\*/.test(text) || /(?:url|src|image|image-set|cross-fade|element|expression|paint)\s*\(|@import|javascript:/i.test(text);
+}
+
+// A CSS name as the browser reads it, escapes resolved (\69 → i, \m → m), lower-cased.
+const decodeCSSName = (name) => name.replace(/\\(?:([0-9a-f]{1,6})\s?|([^\n]))/gi, (match, hex, char) => {
+	if (undefined === hex) {
+		return char;
+	}
+	const code = parseInt(hex, 16);
+
+	return !code || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF) ? '\uFFFD' : String.fromCodePoint(code);
+}).toLowerCase();
+
+// A CSS name (ident chars or escapes of up to six hex digits) and, when one follows it, the ( of a
+// function or the : of a property or scheme. A name is always taken whole, so the scan is linear.
+const cssNamePattern = /((?:[\w-]|[^\x00-\x7F]|\\(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))\s?|\\[^\n0-9a-f])+)(\s*[(:])?/gi; // eslint-disable-line no-control-regex
+
+// Removes every @import rule, as written or escaped (@\69mport), up to its ; (or the end).
+const removeCSSImports = (text) => {
+	const atKeyword = /@((?:[\w-]|\\(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))\s?|\\[^\n0-9a-f])+)/gi;
+	let result = '';
+	let last = 0;
+	let match;
+
+	while ((match = atKeyword.exec(text))) {
+		if ('import' !== decodeCSSName(match[1])) {
+			continue;
+		}
+		const semicolon = text.indexOf(';', atKeyword.lastIndex);
+		const end = -1 === semicolon ? text.length : semicolon + 1;
+
+		result += text.slice(last, match.index);
+		last = end;
+		atKeyword.lastIndex = end;
+	}
+
+	return result + text.slice(last);
+}
+
+/**
+ * Custom CSS (the Advanced panel's CSS box), cleaned so it stays CSS: comments, @import and the
+ * script-like constructs (expression(), behavior:, -moz-binding:, javascript:) are removed, escaped
+ * forms included (@\69mport), and so is anything that would end the <style> element it is printed in
+ * (</style, <!--, -->). Selectors, media queries, url() backgrounds and fonts stay as written.
+ * Anything that is not a string gives ''.
+ */
+export const sanitizeCustomCSS = (css) => {
+	if ('string' !== typeof css) {
+		return '';
+	}
+
+	let text = css.replace(/\0/g, '');
+	let previous;
+
+	do {
+		previous = text;
+
+		// Comments go first, so a name split by one (@im/**/port) is seen whole below
+		text = removeCSSImports(text.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, '').replace(/<\/style|<!--|-->/gi, ''))
+			.replace(cssNamePattern, (match, name, next, offset, source) => {
+				// A class or id in a selector (.javascript:hover) is not a property or a scheme
+				if (!next || ['.', '#'].includes(source[offset - 1])) {
+					return match;
+				}
+				const decoded = decodeCSSName(name).replace(/[\t\n\r]/g, '');
+
+				if (next.endsWith('(')) {
+					return 'expression' === decoded ? next : match;
+				}
+				if (['javascript', 'vbscript'].includes(decoded)) {
+					return '';
+				}
+				// The property name goes; its value is then a parse error the browser skips
+				return ['behavior', '-moz-binding', 'binding'].includes(decoded) ? next : match;
+			});
+	} while (text !== previous);
+
+	return text;
 }
 
 /**
@@ -288,6 +379,9 @@ export class SVGSanitizer {
 		// otherwise survive here and turn back into a live handler in the page.
 		this.allowedTagSet = new Set(this.options.allowedTags.map(tag => tag.toLowerCase()));
 		this.allowedAttributeSet = new Set(this.options.allowedAttributes.map(attr => attr.toLowerCase()));
+
+		// Attributes that hold words rather than CSS (aria-* too)
+		this.textAttributes = new Set(['id', 'class', 'role', 'focusable']);
 	}
 
 	sanitize(svgString) {
@@ -304,10 +398,31 @@ export class SVGSanitizer {
 			return '';
 		}
 
+		this.removeNonElementNodes(root);
 		this.removeScripts(doc);
 		this.sanitizeElements(doc);
 
 		return new XMLSerializer().serializeToString(doc.documentElement);
+	}
+
+	// The output is injected as HTML, which reads comments, CDATA sections and processing instructions
+	// differently from XML (<!--> closes a comment at once, <?…> ends at the first >), so what was inside
+	// one could become live markup. They are serialised as written, not escaped. Only elements and text
+	// are kept; a CDATA section becomes text, which the serialiser escapes.
+	removeNonElementNodes(root) {
+		const stack = [root];
+
+		while (stack.length) {
+			Array.from(stack.pop().childNodes).forEach(node => {
+				if (1 === node.nodeType) { // Element
+					stack.push(node);
+				} else if (4 === node.nodeType) { // CDATA section
+					node.replaceWith(node.ownerDocument.createTextNode(node.data));
+				} else if (3 !== node.nodeType) { // Comment, processing instruction…
+					node.remove();
+				}
+			});
+		}
 	}
 
 	// Sanitize from a File object / URL
@@ -373,8 +488,9 @@ export class SVGSanitizer {
 			}
 
 			// url() may only reference a fragment of this same document; anything
-			// else - fill, clip-path, mask, style - is an external reference.
-			if (this.options.removeExternalResources && this.hasExternalUrl(value)) {
+			// else - fill, clip-path, mask, style - is an external reference. Text
+			// attributes (aria-label="Image (1)") are only checked for url().
+			if (this.options.removeExternalResources && (this.textAttributes.has(lowerName) || lowerName.startsWith('aria-') ? this.hasUrl(value) : this.hasExternalUrl(value))) {
 				element.removeAttribute(name);
 				return;
 			}
@@ -385,13 +501,31 @@ export class SVGSanitizer {
 		});
 	}
 
-	hasExternalUrl(value) {
+	// Whether a text attribute holds a url() to anything but a fragment of this document.
+	hasUrl(value) {
 		if ('string' !== typeof value || !/url\s*\(/i.test(value)) {
 			return false;
 		}
 
 		return Array.from(value.matchAll(/url\s*\(\s*['"]?([^'")]*)/gi))
 			.some(([, target]) => !target.trim().startsWith('#'));
+	}
+
+	// Whether CSS (a style, or a value such as fill) would load something or run script once its
+	// comments are gone: image-set(), an escaped u\72l() or @\69mport, behavior: … (cssLoadsResource).
+	// A url() that points at a fragment of this document (url(#gradient)) is not loading anything.
+	hasExternalUrl(value) {
+		if ('string' !== typeof value) {
+			return false;
+		}
+
+		const css = this.stripCssComments(value).replace(/url\(\s*(['"]?)#[\w.:-]*\1\s*\)/gi, '');
+
+		return cssLoadsResource(css) || /(?:behavior|binding)\s*:/i.test(css);
+	}
+
+	stripCssComments(css) {
+		return String(css || '').replace(/\/\*[\s\S]*?(?:\*\/|$)/g, '');
 	}
 
 	isAllowedUrl(url) {
@@ -413,14 +547,12 @@ export class SVGSanitizer {
 		}
 	}
 
+	// CSS without its comments, or '' when anything in it would load or run (hasExternalUrl): a style
+	// is dropped whole rather than patched, so no half-removed construct is left to rebuild itself.
 	sanitizeCss(css) {
-		return String(css || '')
-			.replace(/expression\s*\(/gi, '')
-			.replace(/javascript:/gi, '')
-			.replace(/behavior\s*:/gi, '')
-			.replace(/binding\s*:/gi, '')
-			.replace(/@import[^;]*;?/gi, '')
-			.replace(/url\s*\(\s*(['"]?)(?!#)[^)]*\)/gi, 'none');
+		const text = this.stripCssComments(css);
+
+		return this.hasExternalUrl(text) ? '' : text;
 	}
 }
 

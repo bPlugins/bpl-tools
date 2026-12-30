@@ -26,4 +26,9 @@ $primaryColor: #146EF5;
 	&.hide {
 		opacity: 0.5;
 	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wp-admin-theme-color, #007cba);
+		outline-offset: 2px;
+	}
 }

@@ -9,6 +9,8 @@
 	* @props templatesLoading (optional): Whether templates are currently loading (Boolean)
 	* @props access (optional): 'all' Access filter applied to templates (String)
 	* @props children (optional): Footer content rendered below the gallery (Node)
+	* @props hasMore (optional): false. Whether the server has more pages for this list (Boolean). With it, a list
+	*   whose loaded templates are all hidden by the access filter keeps its footer (Load More)
 	* @props nonce (required): Nonce for the import AJAX request (String)
 	* @props ajaxActionImport (optional): 'prefix_template_import' (String)
 	* @props sendContent (optional): true. Whether the import request carries the template's markup (Boolean)
@@ -23,7 +25,7 @@ import { Spinner } from '@wordpress/components';
 
 import { sanitizeURL } from '../../utils/common';
 import { ajaxErrorText } from '../utils';
-import { externalIcon, plusIcon, heartIcon, heartFillIcon, crownIcon } from '../../utils/icons';
+import { externalIcon, plusIcon, heartIcon, heartFillIcon, trendIcon } from '../../utils/icons';
 
 const isProItem = (item) => Array.isArray(item.category) && item.category.includes('pro');
 
@@ -40,6 +42,7 @@ const Templates = ({
 	templatesLoading,
 	access = 'all',
 	children,
+	hasMore = false,
 	nonce,
 	ajaxActionImport,
 	sendContent = true,
@@ -65,6 +68,10 @@ const Templates = ({
 	// yet — never when items already exist (e.g. Load More), so the gallery
 	// stays put, and never fall through to "Not Found" during that window.
 	const isBusy = (templatesLoading || mainLoading) && !templates?.length;
+
+	// Templates are loaded but the Free/Pro filter hides every one of them, and the server has more
+	// pages (or one is loading): say so and keep Load More, instead of "No Templates Found!!".
+	const hiddenByFilter = !visible.length && !!templates?.length && (hasMore || templatesLoading);
 
 	return <div className='modalBodyCanvas'>
 		{/* The Favorites tab shows this error in place of its list */}
@@ -92,7 +99,12 @@ const Templates = ({
 
 						const hasAccess = !!canImport(item);
 
-						const linkProps = hasAccess ? {
+						const importProps = {
+							type: 'button',
+							// aria-disabled, not disabled: a disabled button would drop the keyboard focus
+							'aria-disabled': isLoading === ID || undefined,
+							'aria-busy': isLoading === ID || undefined,
+							'aria-label': isLoading === ID ? __('Importing…') : undefined,
 							onClick: () => {
 								if (isLoading) return;
 								setIsLoading(ID);
@@ -138,10 +150,6 @@ const Templates = ({
 										setImportError({ id: ID, message: ajaxErrorText(error, __('Import failed. Please try again.')) });
 									});
 							}
-						} : {
-							href: pricingUrl,
-							target: '_blank',
-							rel: 'noreferrer'
 						};
 
 						return <div className={`template ${itemType === 'pages' ? 'isPages' : ''}`} key={`${itemType}-${ID}`}>
@@ -185,15 +193,18 @@ const Templates = ({
 									}
 								</>}
 
-								<a className={`templateImportBtn ${hasAccess ? '' : 'toPricing'} ${isLoading === ID ? 'disabled' : ''}`} {...linkProps}>
-									{isLoading === ID ? <Spinner className='bPlSpinner' /> : hasAccess ? <>
-										{plusIcon}
-										{__('Import')}
-									</> : <>
-										{crownIcon}
+								{/* Import is a real button (Tab, Enter and Space reach it); Get Access is a link */}
+								{hasAccess ?
+									<button className={`templateImportBtn ${isLoading === ID ? 'disabled' : ''}`} {...importProps}>
+										{isLoading === ID ? <Spinner className='bPlSpinner' /> : <>
+											{plusIcon}
+											{__('Import')}
+										</>}
+									</button> :
+									<a className='templateImportBtn toPricing' href={pricingUrl} target='_blank' rel='noreferrer'>
+										{trendIcon}
 										{__('Get Access')}
-									</>}
-								</a>
+									</a>}
 							</div>
 
 							{importError?.id === ID && <p className='templateImportError' role='alert'>{importError.message}</p>}
@@ -203,6 +214,13 @@ const Templates = ({
 
 				{children}
 			</> :
+				hiddenByFilter ? <>
+					<div className='bPlPlaceCenter templatesNotFound templatesFilteredOut'>
+						{__('None of the templates loaded so far match this filter.')}
+					</div>
+
+					{children}
+				</> :
 				templatesError ?
 					<div className='bPlPlaceCenter templatesNotFound templatesError' role='alert'>
 						{templatesError}

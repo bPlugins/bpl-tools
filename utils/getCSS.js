@@ -93,7 +93,7 @@ export const getIconCSS = (icon, isSize = true, isColor = true) => {
 	const { fontSize = 16, colorType = 'solid', color = 'inherit', gradient = defaultGradient } = icon || {};
 
 	const colorCSS = 'gradient' === colorType ?
-		`color: transparent; background-image: ${gradient}; -webkit-background-clip: text; background-clip: text;` : isValidCSS('color', color);
+		`color: transparent; ${isValidCSS('background-image', gradient)} -webkit-background-clip: text; background-clip: text;` : isValidCSS('color', color);
 
 	const styles = `
 		${[undefined, null, ''].includes(fontSize) || !isSize ? '' : isValidCSS('font-size', `${fontSize}px`)}
@@ -165,6 +165,9 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 	const tabletFontSize = fontSize?.tablet || desktopFontSize;
 	const mobileFontSize = fontSize?.mobile || tabletFontSize;
 
+	// A number is in px. A text size is kept when it is a CSS length in any unit (16px, 1.2rem, 12pt,
+	// 40ch, 2vw…), a bare number (16 → 16px) or a function such as clamp(), calc(), var(), min() or
+	// max(); where the browser can check it (CSS.supports), it must be a valid font-size too.
 	const checkUnit = (size) => {
 		const value = String(size);
 
@@ -173,10 +176,22 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 		if (units.some(unit => value.endsWith(unit))) {
 			return value;
 		} else if (typeof size === 'number') {
-			return `${value}px`;
+			return Number.isFinite(size) ? `${value}px` : '';
+		} else if (typeof size !== 'string') {
+			return '';
 		}
 
-		return '';
+		const text = value.trim();
+
+		if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)) {
+			return `${text}px`;
+		}
+
+		const isLength = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:px|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|q|mm|cm|in|pt|pc|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))$/i.test(text);
+		const isFunction = /^(?:calc|clamp|min|max|var|env)\(.*\)$/is.test(text);
+		const canCheck = 'undefined' !== typeof CSS && 'function' === typeof CSS.supports;
+
+		return (isLength || isFunction) && (!canCheck || CSS.supports('font-size', text)) ? text : '';
 	}
 
 	const styles = `
@@ -191,7 +206,9 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 	`;
 
 	// Google font link
-	const linkQuery = !fontVariant || 400 === fontVariant ? '' : '400i' === fontVariant ? ':ital@1' : fontVariant?.includes('00i') ? `: ital, wght@1, ${fontVariant?.replace('00i', '00')} ` : `: wght@${fontVariant} `;
+	// A weight saved as a number (700) is read as text: numbers have no includes()
+	const variant = String(fontVariant ?? '');
+	const linkQuery = !fontVariant || 400 === fontVariant ? '' : '400i' === variant ? ':ital@1' : variant.includes('00i') ? `: ital, wght@1, ${variant.replace('00i', '00')} ` : `: wght@${variant} `;
 
 	const link = isEmptyFamily ? '' : `https://fonts.googleapis.com/css2?family=${fontFamily?.split(' ').join('+')}${linkQuery.replace(/ /g, '')}&display=swap`;
 
@@ -215,19 +232,20 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 	}
 }
 
+// Each value is cleaned (sanitizeCSSValue), so a saved box can't leave its declaration.
 export const getBoxCSS = (val) => {
 	if (!val) return '';
 
-	if (typeof val === 'string') return val;
+	if (typeof val === 'string') return sanitizeCSSValue(val);
 
 	if (typeof val === 'object' && !Array.isArray(val)) {
 		const order = ['top', 'right', 'bottom', 'left'];
 
-		const values = order.map(side => val[side] || '');
+		const values = order.map(side => sanitizeCSSValue(val[side] || ''));
 
 		const allEmpty = values.every(value => !value);
 
-		return allEmpty ? '' : order.map(side => val[side] || '0').join(' ');
+		return allEmpty ? '' : values.map(value => value || '0').join(' ');
 	}
 
 	return '';
@@ -249,13 +267,12 @@ export const getGradientCSS = (gradient) => {
 const getImagePosition = (img) => {
 	const { position = 'center center', xPosition = 0, yPosition = 0, attachment = '', repeat = 'no-repeat', size = 'cover', customSize = '0px' } = img || {};
 
-	const cd = v => 'initial' !== v || isExist(v);
-
+	// Every value is cleaned (isValidCSS), so a saved one can't leave its declaration or rule
 	return `
-		${cd(position) ? `background-position: ${'custom' === position ? `${xPosition} ${yPosition}` : position};` : ''}
-		${attachment && cd(attachment) ? `background-attachment: ${attachment};` : ''}
-		${cd(repeat) ? `background-repeat: ${repeat};` : ''}
-		${cd(size) ? `background-size: ${'custom' === size ? `${customSize} auto` : size};` : ''}
+		${isValidCSS('background-position', 'custom' === position ? `${sanitizeCSSValue(xPosition)} ${sanitizeCSSValue(yPosition)}`.trim() : position)}
+		${isValidCSS('background-attachment', attachment)}
+		${isValidCSS('background-repeat', repeat)}
+		${isValidCSS('background-size', 'custom' === size ? `${sanitizeCSSValue(customSize)} auto` : size)}
 	`;
 }
 

@@ -14,7 +14,7 @@
 	* @props setActiveIndex (optional): (Function)
 	* @props design (optional): 'single' | 'all' (String)
 	* @props title (optional): '' (String)
-	* @props minItem (optional): 1 (Number)
+	* @props minItem (optional): 1 Fewest items: Remove is hidden at this count (Number). In 'single' and 'all' never below 1.
 	* @props handleCopy (optional): (Function)
 	* @props handleDelete (optional): (Function)
 	* @props handleAdd (optional): (Function)
@@ -114,6 +114,9 @@ const ItemsPanel = (properties) => {
 
 	const props = { value, onChange, attributes, setAttributes, clientId, arrKey, ItemSettings, removeItem, duplicateItem, itemLabel, activeIndex, setActiveIndex, title, minItem, ...restProps }
 
+	// 'single' and 'all' always keep one item: the panel shows an item's settings
+	const minItems = Math.max(1, Number(minItem) || 1);
+
 	const itemProps = { value, onChange, attributes, setAttributes, clientId, arrKey, setActiveIndex, ...restProps }
 
 	return <>
@@ -122,14 +125,14 @@ const ItemsPanel = (properties) => {
 
 			<ItemSettings {...itemProps} index={activeIndex} />
 
-			<ItemAction items={items} index={activeIndex} duplicateItem={duplicateItem} removeItem={removeItem} />
+			<ItemAction items={items} index={activeIndex} duplicateItem={duplicateItem} removeItem={removeItem} minItems={minItems} />
 		</>}
 
 		{'all' === design && items.map((item, index) => {
 			return <PanelBody key={index} className='bPlPanelBody itemPanelBody' title={sprintf(/* translators: 1: Item label, e.g. Card. 2: Item number. */ __('%1$s %2$d:'), itemLabel, index + 1)} opened={openPanels.includes(index)} onToggle={isOpen => togglePanel(index, isOpen)}>
 				<ItemSettings {...itemProps} index={index} />
 
-				<ItemAction items={items} index={index} duplicateItem={duplicateItem} removeItem={removeItem} />
+				<ItemAction items={items} index={index} duplicateItem={duplicateItem} removeItem={removeItem} minItems={minItems} />
 			</PanelBody>
 		})}
 
@@ -145,12 +148,12 @@ const ItemsPanel = (properties) => {
 };
 export default ItemsPanel;
 
-const ItemAction = ({ items, index, duplicateItem, removeItem }) => <PanelRow className='itemAction bPlMT20 bPlMB15'>
+const ItemAction = ({ items, index, duplicateItem, removeItem, minItems = 1 }) => <PanelRow className='itemAction bPlMT20 bPlMB15'>
 	<Button className='duplicateItem' label={__('Duplicate')} onClick={e => duplicateItem(e, index)}>
 		{copyIcon}{__('Duplicate')}
 	</Button>
 
-	{1 < items?.length && <Button className='removeItem' label={__('Remove')} onClick={e => removeItem(e, index)}>
+	{minItems < items?.length && <Button className='removeItem' label={__('Remove')} onClick={e => removeItem(e, index)}>
 		<Dashicon icon='no' />
 		{__('Remove')}
 	</Button>}

@@ -44,31 +44,30 @@ export const tabController = () => {
 	}, 500);
 }
 
+const isArrayIndex = (key) => 'number' === typeof key ? Number.isInteger(key) && 0 <= key : 'string' === typeof key && /^(0|[1-9]\d*)$/.test(key);
+
+// The object a key is set on. PHP sends an empty block.json `{}` default as `[]`, and a named key
+// can't be set on an array (Immer throws, and JSON drops it), so an empty array starts as `{}`.
+// So do null, undefined and anything that isn't an object. A list (an array with items, or an
+// empty one given an index) stays an array.
+const getUpdateBase = (attr, key) => {
+	if (Array.isArray(attr)) {
+		return 0 === attr.length && !isArrayIndex(key) ? {} : attr;
+	}
+	return null !== attr && 'object' === typeof attr ? attr : {};
+}
+
 export const updateData = (attr, value, ...props) => {
 	if (props.length === 0) {
 		return value;
 	}
 	const [currentProp, ...remainingProps] = props;
-	if (remainingProps.length === 0) {
-		return produce(attr, (draft) => {
-			if (
-				Array.isArray(draft[currentProp]) &&
-				(draft === null || draft === undefined)
-			) {
-				draft = {};
-			}
-			draft[currentProp] = value;
-		});
-	}
-	return produce(attr, (draft) => {
-		if (draft === null || draft === undefined) {
-			draft = {};
-		}
-		if (!Object.prototype.hasOwnProperty.call(draft, currentProp)) {
-			draft[currentProp] = {};
-		}
-		draft[currentProp] = updateData(
-			draft[currentProp],
+	const base = getUpdateBase(attr, currentProp);
+
+	return produce(base, (draft) => {
+		// Nested keys are updated from the original (not the draft), so no produce runs on a draft
+		draft[currentProp] = remainingProps.length === 0 ? value : updateData(
+			Object.prototype.hasOwnProperty.call(base, currentProp) ? base[currentProp] : undefined,
 			value,
 			...remainingProps
 		);

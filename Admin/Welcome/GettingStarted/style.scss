@@ -227,9 +227,9 @@
 		z-index: 2;
 		color: var(--bpl-dashboard-primary-color, $primaryColor);
 		// background: var(--bpl-dashboard-primary-color, $primaryColor);
-		background: rgba(var(--bpl-dashboard-primary-color-rgb, #6155F5), 0.1);
+		background: rgba(var(--bpl-dashboard-primary-color-rgb, 97, 85, 245), 0.1);
 		// background: #CD201F;
-		border: 1px solid rgba(var(--bpl-dashboard-primary-color-rgb, #6155F5), 0.5);
+		border: 1px solid rgba(var(--bpl-dashboard-primary-color-rgb, 97, 85, 245), 0.5);
 		transition: transform 0.2s ease;
 		padding: 0 10px;
 		text-decoration: none;

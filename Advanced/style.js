@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	const regenerateCSS = (element) => {
 		const dataAdvanced = element.getAttribute('data-bblocks-advanced');
 
-		if (dataAdvanced) {
+		// The id is printed as a selector (#id>div), so it must be a plain name like bBlocksIconBox-1.
+		// Any element in the content can carry this attribute; its custom CSS is cleaned in generateCSS().
+		if (dataAdvanced && /^[a-z][\w-]*$/i.test(element.id)) {
 			try {
 				const advanced = JSON.parse(dataAdvanced);
 				const { animation } = advanced;
@@ -35,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
 	if (css) {
-		style.innerHTML = css;
+		style.textContent = css;
 		document.head.appendChild(style);
 	}
 });

@@ -28,7 +28,6 @@ export { default as Notice } from './Notice';
 export { default as SafeHTML, htmlToReact } from './SafeHTML/SafeHTML';
 export { default as OverlayControl } from './OverlayControl/OverlayControl';
 export { default as PanelSelectControl } from './PanelSelectControl/PanelSelectControl';
-export { default as SelectPureControl } from './SelectPureControl/SelectPureControl';
 export { default as SelectTokenField } from './SelectTokenField/SelectTokenField';
 export { default as SeparatorControl } from './SeparatorControl/SeparatorControl';
 export { default as ShadowControl } from './ShadowControl/ShadowControl';

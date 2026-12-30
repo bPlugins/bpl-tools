@@ -38,7 +38,6 @@ WordPress.org reviewers treat a request to `api.bplugins.com` on page load as ph
 ```js
 // Single plan mode
 export const pricingInfo = {
-	logo: 'https://ps.w.org/my-plugin/assets/icon-128x128.png', // shown in checkout overlay
 	pluginId: 14262,
 	planId: '23856', // string = single plan
 	licenses: [1, 3, null], // site counts; null = Unlimited Sites
@@ -48,7 +47,6 @@ export const pricingInfo = {
 
 // Multi-plan mode
 export const pricingInfo = {
-	logo: 'https://ps.w.org/my-plugin/assets/icon-128x128.png',
 	pluginId: 14262,
 	planId: ['23856', '23857', '23858'], // array = multiple plans
 	licenses: [1, 3, null],
@@ -56,6 +54,8 @@ export const pricingInfo = {
 	featured: { selected: 3 }
 }
 ```
+
+There is no `logo`: the hosted checkout shows the product's own icon, and a logo URL would make the browser contact another server (a WordPress.org plugin must not load remote images).
 
 ### `planId` modes
 
@@ -103,7 +103,6 @@ export const pricingInfo = {
 import Pricing from 'bpl-tools/Admin/Pricing';
 
 export const pricingInfo = {
-	logo: 'https://s3-us-west-2.amazonaws.com/freemius/plugins/8795/icons/8b48bbb7a8453157c40438b56e77a408.png',
 	pluginId: '8795',
 	planId: '14970', // Pro plan ID
 	licenses: [1, 3, null],
@@ -117,7 +116,6 @@ export const pricingInfo = {
 ### Multiple Plans (Pro, Max)
 ```js
 export const pricingInfo = {
-	logo: 'https://s3-us-west-2.amazonaws.com/freemius/plugins/8795/icons/8b48bbb7a8453157c40438b56e77a408.png',
 	pluginId: '8795',
 	planId: ['14970', '52950'], // [Pro, Max]
 	licenses: [1, 3, null],

@@ -909,16 +909,14 @@ $onbMuted: #667085;
 	}
 }
 
-/* Chrome-free host page: the wizard owns the viewport. */
+/* Chrome-free host page: the wizard owns the viewport. Admin notices stay
+   visible: WordPress, other plugins and the site owner need them to be seen. */
 body.bpl-onboarding-fullscreen {
 	background: #f7f8fa;
 
 	#adminmenumain,
 	#wpadminbar,
-	#wpfooter,
-	.update-nag,
-	.notice,
-	.fs-notice {
+	#wpfooter {
 		display: none !important;
 	}
 

@@ -30,6 +30,7 @@ import { settingsInfo } from '../utils/data';
 | `uninstallNonce` | string | yes | WP nonce for the AJAX call — pass `uninstallNonce` from PHP |
 | `ajaxAction` | string | yes | WP Ajax action name (e.g. `'apbSaveUninstallOption'`) |
 | `cleanupItems` | string[] | — | Overrides the default list of items that will be deleted on uninstall |
+| `cleanupTexts` | object | — | `{ status?, description?, confirm? }`: overrides the sentences that say what uninstall removes, for a plugin that removes less than "all data". `status`: the status strip while deletion is on; `description`: under the Danger Zone heading; `confirm`: the confirm dialog. Each part left out keeps the default sentence |
 | `children` | ReactNode | — | Your own setting cards, shown between the status strip and the Danger Zone. See [Adding setting cards](#adding-setting-cards) |
 
 ## Adding setting cards
@@ -93,20 +94,22 @@ export const settingsInfo = {
 
 ```php
 'deleteDataOnUninstall' => (bool) get_option( 'my_plugin_delete_data_on_uninstall', false ),
-'uninstallNonce' => wp_create_nonce( 'bPlLicenseActivation' ),
+'uninstallNonce' => wp_create_nonce( 'myPluginSaveUninstallOption' ),	// one nonce for this action only
 ```
 
 ### 2. Register the AJAX handler
 
-The action name must match `settingsInfo.ajaxAction`.
+The action name must match `settingsInfo.ajaxAction`. `<Settings>` sends `uninstallNonce` as `nonce`. The handler checks that nonce (made for this action only, never a nonce shared with another action such as the licence one) and that the user may manage options.
 
 ```php
 add_action( 'wp_ajax_myPluginSaveUninstallOption', [ $this, 'saveUninstallOption' ] );
 
 public function saveUninstallOption() {
-	$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
-	if ( ! wp_verify_nonce( $nonce, 'bPlLicenseActivation' ) ) {
-		wp_send_json_error( 'Invalid nonce' );
+	// Dies with 403 when the nonce is missing or wrong
+	check_ajax_referer( 'myPluginSaveUninstallOption', 'nonce' );
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( __( 'You are not allowed to change this setting.', 'my-plugin' ), 403 );
 	}
 
 	$enabled = isset( $_POST['enabled'] ) && 'true' === sanitize_text_field( wp_unslash( $_POST['enabled'] ) );

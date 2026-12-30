@@ -18,21 +18,24 @@ import SafeHTML from '../../Components/SafeHTML/SafeHTML';
 import { getCheckoutUrl } from '../utils/checkout';
 import './style.scss';
 
-import { checkCircleIcon, chevronDownIcon, moneyBackIcon, refreshIcon, chatIcon, lockIcon } from '../utils/icons';
+import { checkCircleIcon, chevronDownIcon, moneyBackIcon, refreshIcon, chatIcon, shieldIcon } from '../utils/icons';
 
 export const getFeatures = (plans, planId) => {
-	const freeFeatures = plans.find(p => p.name === 'free')?.features?.map(f => f.title);
-	const proFeatures = plans.find(p => p.name === 'pro')?.features?.filter(f => !freeFeatures.includes(f.title)).map(f => f.title);
+	const list = Array.isArray(plans) ? plans : [];
+	// A product may have no free plan, and a plan may come without features.
+	const titlesOf = plan => (Array.isArray(plan?.features) ? plan.features : []).map(f => f?.title);
 
-	const features = {
-		'free': freeFeatures,
-		'pro': proFeatures
-	};
+	const freePlan = list.find(p => p?.name === 'free');
+	const proPlan = list.find(p => p?.name === 'pro');
+	const freeFeatures = titlesOf(freePlan);
 
-	const planName = plans.find(p => parseInt(p.id) === parseInt(planId))?.name;
-	const planFeatures = features[planName] || plans.find(p => parseInt(p.id) === parseInt(planId))?.features?.map(f => f.title);
+	const plan = list.find(p => parseInt(p?.id) === parseInt(planId));
 
-	return planFeatures || [];
+	if (freePlan && plan?.name === 'free') return freeFeatures;
+	// Pro lists only what the free plan doesn't have
+	if (proPlan && plan?.name === 'pro') return titlesOf(proPlan).filter(title => !freeFeatures.includes(title));
+
+	return titlesOf(plan);
 };
 
 const getCycleMeta = () => ({
@@ -57,7 +60,7 @@ const Pricing = ({ pricingInfo, options, product = {} }) => {
 		included: includedProp,
 		trustBadges: customTrustBadges,
 		faqs: customFaqs,
-	} = pricingInfo;
+	} = pricingInfo || {};
 
 	const [cycles, setCycles] = useState([]);
 	const [cycle, setCycle] = useState('');
@@ -125,7 +128,7 @@ const Pricing = ({ pricingInfo, options, product = {} }) => {
 		{ title: __('14 days money back'), body: __('Risk-free purchase'), icon: moneyBackIcon },
 		{ title: isLifetimeOnly ? __('Lifetime updates') : __('Plugins updates'), body: __('On every plan'), icon: refreshIcon },
 		{ title: __('Priority support'), body: __('Get help when you need it'), icon: chatIcon },
-		{ title: __('Secure checkout'), body: __('Powered by Freemius'), icon: lockIcon }
+		{ title: __('Secure checkout'), body: __('Powered by Freemius'), icon: shieldIcon }
 	];
 
 	const faqs = customFaqs || [
@@ -234,7 +237,7 @@ const Pricing = ({ pricingInfo, options, product = {} }) => {
 						target='_blank'
 						rel='noopener noreferrer'
 					>
-						{button.label}
+						{button?.label || __('Buy Now')}
 					</Button>
 				</div>;
 			}) : <p className='pricingEmpty'>{__('No plans available right now.')}</p>}

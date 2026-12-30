@@ -23,7 +23,7 @@ import useFavoriteTemplates from './hooks/useFavoriteTemplates';
  * @param {string}		props.modalTitle			- Modal header title (e.g. "Templates Library")
  * @param {string}		props.nonce					- WordPress nonce for AJAX
  * @param {Function}		props.canImport				- (template) => boolean: whether the template can be imported. Default: the plugin's PHP sent its content (original_content). Otherwise its button links to pricingUrl
- * @param {object}		props.consent				- Makes the library wait for consent before it contacts the template server: { granted, canGrant, ajaxAction, host, termsUrl, privacyUrl, tracking }. `tracking: false` hides the "Templates you import or favorite" row of the Connect screen, for a plugin that never reports them. `ajaxAction` receives { _wpnonce, allow: '1'|'0' } and answers { granted }. Omit to load without asking
+ * @param {object|false}	props.consent				- Connection to the template server: { granted, canGrant, ajaxAction, host, termsUrl, privacyUrl, tracking }. Nothing is requested until `granted` is true or an administrator connects on the Connect screen. `tracking: false` hides the "Templates you import or favorite" row of the Connect screen, for a plugin that never reports them. `ajaxAction` receives { _wpnonce, allow: '1'|'0' } and answers { granted }. A missing prop means "not connected": the Connect screen shows and nothing is requested. Only `consent={false}` loads without asking, which a WordPress.org plugin must never pass (Plugin Directory guideline 7)
  * @param {object}		props.textDomain			- i18n text domain
  * @param {string}		props.ajaxActionMain		- AJAX action for categories (default: 'prefix_templates_main')
  * @param {string}		props.ajaxActionTemplates	- AJAX action for templates (default: 'prefix_templates')
@@ -41,7 +41,7 @@ const TemplateLibrary = ({
 	modalTitle = __('Templates Library'),
 	nonce,
 	canImport,
-	consent = null,
+	consent,
 	ajaxActionMain = 'prefix_templates_main',
 	ajaxActionTemplates = 'prefix_templates',
 	ajaxActionImport = 'prefix_template_import',
@@ -59,9 +59,12 @@ const TemplateLibrary = ({
 	const [search, setSearch] = useState('');
 	const [templates, setTemplates] = useState([]);
 
-	// Without `consent` the library loads as soon as it opens. With it, nothing is fetched until
-	// the site is connected to the template server.
-	const [granted, setGranted] = useState(!consent || !!consent.granted);
+	// Nothing is fetched until the site is connected to the template server. A missing `consent`
+	// is "not connected" (the Connect screen, no request); only `consent={false}` loads without asking.
+	const askConsent = false !== consent;
+	const consentSettings = askConsent ? (consent && 'object' === typeof consent ? consent : {}) : null;
+
+	const [granted, setGranted] = useState(!askConsent || !!consentSettings.granted);
 	const [consentBusy, setConsentBusy] = useState(false);
 	const [consentError, setConsentError] = useState('');
 
@@ -81,13 +84,13 @@ const TemplateLibrary = ({
 
 	// Connects or disconnects the library. The plugin's PHP stores the choice and answers { granted }.
 	const onConsent = (allow) => {
-		if (!consent?.ajaxAction || consentBusy) return;
+		if (!consentSettings?.ajaxAction || consentBusy) return;
 
 		setConsentBusy(true);
 		setConsentError('');
 
 		wp.ajax
-			.post(consent.ajaxAction, { _wpnonce: nonce, allow: allow ? '1' : '0' })
+			.post(consentSettings.ajaxAction, { _wpnonce: nonce, allow: allow ? '1' : '0' })
 			.done((res) => {
 				setConsentBusy(false);
 				setGranted(!!res?.granted);
@@ -189,7 +192,7 @@ const TemplateLibrary = ({
 		<Portal show={show}>
 			<Modal {...{
 				canImport,
-				consent,
+				consent: consentSettings,
 				granted,
 				onConsent,
 				consentBusy,

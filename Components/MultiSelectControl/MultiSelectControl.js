@@ -44,7 +44,7 @@ const MultiSelectControl = ({ value = [], onChange, limit = 10, options = [] }) 
 				const selectedItem = options.find(opt => opt.value === val);
 
 				return <li key={idx} className='valueItem'>
-					{selectedItem.label}
+					{selectedItem?.label ?? val}
 					<Dashicon onClick={() => onChange(value.filter((_, i) => i !== idx))} icon='no-alt' />
 				</li>
 			}) : ''}

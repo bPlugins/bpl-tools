@@ -77,15 +77,18 @@ const TinyEditor = ({ value = '', onChange, media_button = true, quicktags = tru
 		// Initialize editor
 		wp.editor.initialize(`bpl-wp-${randomId}editor`, editorSettings);
 
-		// The Code tab edits the textarea itself, not TinyMCE
+		// The Code tab edits the textarea itself, not TinyMCE. Typing fires 'input'; its buttons (b, i, link…)
+		// change the text by script, which fires only 'change'.
 		const textarea = document.getElementById(`bpl-wp-${randomId}editor`);
 		const onTextInput = e => emitChange(e.target.value);
 		textarea?.addEventListener('input', onTextInput);
+		textarea?.addEventListener('change', onTextInput);
 
 		// Cleanup function
 		return () => {
 			textarea?.removeEventListener('input', onTextInput);
-			const editor = window.tinymce.editors[`bpl-wp-${randomId}editor`];
+			textarea?.removeEventListener('change', onTextInput);
+			const editor = window.tinymce?.editors?.[`bpl-wp-${randomId}editor`];
 			if (editor) {
 				editor.off('keyup');
 				editor.off('change');

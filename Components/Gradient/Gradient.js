@@ -8,7 +8,6 @@
 import { __ } from '@wordpress/i18n';
 import { Button, Dashicon, __experimentalNumberControl as NumberControl, RangeControl, Tooltip } from '@wordpress/components';
 import { produce } from 'immer';
-import { useEffect } from 'react';
 
 import { primaryColor } from '../../utils/data';
 import { ColorControl } from '../ColorControl/ColorControl';
@@ -41,10 +40,6 @@ const Gradient = (props) => {
 		});
 		onChange({ ...value, colors: newColor });
 	};
-
-	useEffect(() => {
-		onChange(value);
-	}, [value, value]);
 
 	return <>
 		<BButtonGroup className='bPlMT10' label={__('Gradient Type')} value={type} onChange={(val) => onChange({ ...value, type: val })} options={[

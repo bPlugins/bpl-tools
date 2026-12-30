@@ -60,7 +60,7 @@ Both are omitted by default, so nothing extra is sent unless you ask for it.
 | `nonce` | string | yes | Nonce matching whatever your handler verifies. **Must pair with `ajaxAction`** — see Gotchas |
 | `exitUrl` | string | yes | Where "Exit Guided Setup" and "Go to Dashboard" navigate |
 | `finishButton` | object | yes | `{label, url}` — the primary CTA on the final step |
-| `onComplete` | function | — | Called after the final save resolves, before navigation |
+| `onComplete` | function | — | Called before navigation when the wizard leaves: after the final save resolves, and also when it leaves without saving (after a failed save, or with no wp-util). The first failed final save shows "Could not save your settings. Click again to leave without saving."; the next Exit leaves |
 
 ## Step definitions
 
@@ -99,7 +99,7 @@ features: [
 ]
 ```
 
-`title` and `description` are rendered as HTML.
+`title` and `description` are rendered as HTML, cleaned with `sanitizeHTML`: only inline formatting (and links) is kept. The same goes for `bullets`, `tips` and `help.body`.
 
 A step with no `fields` is informational: **Next** advances immediately with no AJAX round-trip.
 
@@ -153,7 +153,7 @@ Conditionally hide a field or a whole choice option with `condition: (values) =>
     description: 'Adds a shortcode builder to the block editor',
     help: {
         title: 'Gutenberg shortcode generator',
-        body: [ 'First paragraph…', 'Second paragraph…' ],   // string or array; HTML allowed
+        body: [ 'First paragraph…', 'Second paragraph…' ],   // string or array; inline HTML kept (sanitizeHTML)
         example: '[html5_video id="12"]'                      // optional monospace block
     }
 }

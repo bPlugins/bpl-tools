@@ -12,10 +12,10 @@ import Button from '../Button/Button';
 import './style.scss';
 
 export const AdvertiseCard = ({ className = '', planLink = 'https://bplugins.com/pricing/' }) => <div className={`bPlAdvertiseCard ${className} getPro`}>
-	<div className='badge'>{__('Recommended')}</div>
+	<div className='bPlAdvertiseCardBadge'>{__('Recommended')}</div>
 
 	<h4>{__('Go for Pro Plan')}</h4>
-	<p>{__('Remove barriers and unlock premium features.')}</p>
+	<p>{__('See what the Pro plan adds to the free version.')}</p>
 
 	<Button variant='primary' href={planLink} target='_blank' rel='noopener noreferrer'>
 		{__('Get Pro Access')}

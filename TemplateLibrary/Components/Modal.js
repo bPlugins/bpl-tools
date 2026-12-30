@@ -7,7 +7,7 @@
 	* @props show (required): Controls modal visibility (Boolean)
 	* @props setShow (required): Modal visibility setter (Function)
 	* @props setTemplates (required): Templates list setter (Function)
-	* @props totalCount (required): Total number of available templates (Number)
+	* @props totalCount (required): How many templates the server has for the request sent (category or 'pro', and search) (Number)
 	* @props templatesLoading (required): Whether templates are currently loading (Boolean)
 	* @props setType (required): Template type setter (Function)
 	* @props setCategory (required): Category setter (Function)
@@ -28,7 +28,6 @@ import { closeIcon, filterIcon } from '../../utils/icons';
 
 const Modal = (props) => {
 	const {
-		consent,
 		granted = true,
 		logo,
 		show,
@@ -39,14 +38,11 @@ const Modal = (props) => {
 		types = ['patterns', 'pages'],
 		type,
 		setType,
-		category,
 		setCategory,
-		access,
 		pageNumber,
 		setPageNumber,
 		modalTitle = __('Templates Library'),
 		perPage = 9,
-		accessCounts,
 		templates = [],
 		templatesError = '',
 		retryTemplates
@@ -58,18 +54,12 @@ const Modal = (props) => {
 
 	const contentRef = useRef();
 
-	// Total count matching the active category and access filters
-	const getFilteredTotal = () => {
-		if (!accessCounts) return totalCount;
-
-		if ('all' !== category) {
-			const catCounts = accessCounts.categories?.[category];
-			if (!catCounts) return totalCount;
-			return 'pro' === access ? catCounts.pro : 'free' === access ? catCounts.free : catCounts.total;
-		}
-
-		return 'pro' === access ? accessCounts.pro : 'free' === access ? accessCounts.free : accessCounts.all;
-	};
+	// Pages are the server's pages: the server gets the category (or 'pro' for All + Pro) and the
+	// search, never the Free filter, which hides Pro templates in the browser only. So whether
+	// there is another page is the server's own total for that request (its `count`), not a
+	// Free/Pro count from accessCounts: a filtered count would end Load More too early, and one
+	// without the search would offer pages that don't exist.
+	const hasMore = 'favorites' !== type && (perPage * pageNumber) < (parseInt(totalCount) || 0);
 
 	// Known tab names get a translated title; any other type falls back to its capitalized name
 	const typeTitles = { patterns: __('Patterns'), pages: __('Pages') };
@@ -154,7 +144,7 @@ const Modal = (props) => {
 
 				{sidebarOpen && <div className='sidebarBackdrop' onClick={closeSidebar} />}
 
-				<Templates {...props} {...{ setShow, perPage }}>
+				<Templates {...props} {...{ setShow, perPage, hasMore }}>
 					{/* A failed request while templates are already listed (Load More): the error and a
 						retry of the same page go under the list, and nothing already listed goes away. */}
 					{templatesError && !templatesLoading && templates.length ?
@@ -162,7 +152,7 @@ const Modal = (props) => {
 							<p>{templatesError}</p>
 							{retryTemplates && <button className='templatesLoadMore' onClick={retryTemplates}>{__('Try again')}</button>}
 						</div> :
-					'favorites' !== type && (templatesLoading || (perPage * pageNumber) < getFilteredTotal()) ?
+					'favorites' !== type && (templatesLoading || hasMore) ?
 						<div className='modalBodyBottom'>
 							{templatesLoading ?
 								<Spinner className='bPlSpinner' /> :

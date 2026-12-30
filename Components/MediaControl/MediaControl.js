@@ -219,7 +219,7 @@ export const MediaPlaceholder = props => {
 				aria-label={__('URL')}
 				placeholder={placeholder}
 				onChange={src => setMediaSource(src.target.value)}
-				value={mediaSource}
+				value={mediaSource ?? ''}
 			/>
 			<Button label={__('Apply')} type='submit' onClick={e => {
 				e.preventDefault();

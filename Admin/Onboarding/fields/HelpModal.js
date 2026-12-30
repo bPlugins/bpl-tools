@@ -3,6 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 
 import useModalDismiss from '../useModalDismiss';
 import { infoIcon, closeIcon } from '../../utils/icons';
+import { sanitizeHTML } from '../../../utils/common';
 
 /**
  * "What is this?" affordance for a setting whose name isn't self-explanatory.
@@ -58,7 +59,7 @@ const HelpModal = ({ help, label = '' }) => {
 				</header>
 
 				<div className='helpBody'>
-					{paragraphs.map((text, i) => <p key={i} dangerouslySetInnerHTML={{ __html: text }} />)}
+					{paragraphs.map((text, i) => <p key={i} dangerouslySetInnerHTML={{ __html: sanitizeHTML(text) }} />)}
 
 					{help.example && <pre className='helpExample'>{help.example}</pre>}
 				</div>

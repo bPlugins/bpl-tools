@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 
 import OverviewBase from './Base';
-import { crownIcon, arrowRightIcon } from '../../utils/icons';
+import { trendIcon, arrowRightIcon } from '../../utils/icons';
 
 /**
  * Overview: the Free Plan badge and a link to the dashboard's Pricing tab.
@@ -11,7 +11,7 @@ const Overview = (props) => <OverviewBase
 	{...props}
 	planBadge={<span className='planBadge isFree'>{__('Free Plan')}</span>}
 	upgradeLink={<a className='ghostBtn' href='#pricing'>
-		{crownIcon}
+		{trendIcon}
 		{__('Upgrade to Pro')}
 		{arrowRightIcon}
 	</a>}

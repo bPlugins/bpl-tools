@@ -15,32 +15,46 @@ import { trashIcon, alertIcon, shieldIcon, checkCircleIcon, closeIcon } from '..
  * @param {object}	props
  * @param {string} props.name					- Plugin name shown in description text
  * @param {boolean} props.deleteDataOnUninstall - Current setting value (from PHP option)
- * @param {string} props.uninstallNonce			- wp_create_nonce('bPlLicenseActivation')
+ * @param {string} props.uninstallNonce			- wp_create_nonce('myPluginSaveUninstallOption'): a nonce made for this action only
  * @param {string} props.ajaxAction				- WP Ajax action to call on toggle (e.g. 'apbSaveUninstallOption')
  * @param {string} [props.version]				- Plugin version shown in the status strip
  * @param {string[]} [props.cleanupItems]		- Overrides default list of items deleted on uninstall
+ * @param {object} [props.cleanupTexts]		- Overrides the sentences that say what uninstall removes, for a plugin that removes less than "all data":
+ *                                          {status?, description?, confirm?} — status: the status strip while deletion is on;
+ *                                          description: under the Danger Zone heading; confirm: the confirm dialog. Each defaults to the current text.
  * @param {React.ReactNode} [props.children]	- Extra setting cards, shown above the Danger Zone
  */
-const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAction = '', cleanupItems, children }) => {
+const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAction = '', cleanupItems, cleanupTexts = {}, children }) => {
 	const [enabled, setEnabled] = useState(deleteDataOnUninstall);
-	const [notice, setNotice] = useState('');
+	// { message, isError }: a failed save shows its own warning toast
+	const [notice, setNotice] = useState(null);
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [confirmInput, setConfirmInput] = useState('');
 
-	const { data, saveData, isLoading, error } = useWPAjax(ajaxAction, { nonce: uninstallNonce }, false);
+	// `|| {}` because useWPAjax bails out early when wp-util is missing
+	const { data, saveData, isLoading, isError, error } = useWPAjax(ajaxAction, { nonce: uninstallNonce }, false) || {};
 
 	useEffect(() => {
 		if (data) {
 			setEnabled(data.enabled);
-			setNotice(data.message || '');
-			const t = setTimeout(() => setNotice(''), 4000);
+			setNotice(data.message ? { message: data.message, isError: false } : null);
+			// Only hides the success toast: a failure that came after it stays
+			const t = setTimeout(() => setNotice(n => (n?.isError ? n : null)), 4000);
 			return () => clearTimeout(t);
 		}
 	}, [data]);
 
+	// `isError`, not `error`: a failure without a message (wp_send_json_error() with no data) still
+	// counts. The switch keeps its old value: it only changes on a successful reply.
 	useEffect(() => {
-		if (error) setNotice(__('Failed to save setting.'));
-	}, [error]);
+		if (isError) {
+			const message = 'string' === typeof error ? error : error?.message;
+			setNotice({
+				message: ('string' === typeof message && message.trim()) ? message : __('Failed to save setting.'),
+				isError: true
+			});
+		}
+	}, [isError, error]);
 
 	const defaultCleanupItems = [
 		__('All plugin posts and custom post types'),
@@ -59,15 +73,15 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 			setShowConfirm(true);
 			return;
 		}
-		setNotice('');
-		saveData({ enabled: String(false) });
+		setNotice(null);
+		saveData?.({ enabled: String(false) });
 	};
 
 	const confirmEnable = () => {
 		if (confirmInput.trim().toUpperCase() !== 'DELETE') return;
 		setShowConfirm(false);
-		setNotice('');
-		saveData({ enabled: String(true) });
+		setNotice(null);
+		saveData?.({ enabled: String(true) });
 	};
 
 	return <div className='bPlDashboardSettings'>
@@ -90,7 +104,7 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 				<h2>{enabled ? __('Data deletion is enabled') : __('Your data is protected')}</h2>
 				<p>
 					{enabled
-						? __('All plugin data will be permanently removed if the plugin is uninstalled.')
+						? (cleanupTexts?.status || __('All plugin data will be permanently removed if the plugin is uninstalled.'))
 						: __('Even if you deactivate or uninstall the plugin, your settings and data stay intact.')}
 				</p>
 			</div>
@@ -109,7 +123,7 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 
 				<div>
 					<h2>{__('Delete plugin data on uninstall')}</h2>
-					<p>{sprintf(
+					<p>{cleanupTexts?.description || sprintf(
 						/* translators: %s: Plugin name. */
 						__('When enabled, every piece of %s data is wiped from your database the moment the plugin is uninstalled.'),
 						name
@@ -156,10 +170,13 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 			</footer>
 		</section>
 
-		{notice && <div className={`settingsToast ${enabled ? 'warning' : 'success'}`} role='status'>
-			{checkCircleIcon}
-			<span>{notice}</span>
-			<button onClick={() => setNotice('')} aria-label={__('Dismiss')}>
+		{notice?.message && <div
+			className={`settingsToast ${(notice.isError || enabled) ? 'warning' : 'success'}`}
+			role={notice.isError ? 'alert' : 'status'}
+		>
+			{notice.isError ? alertIcon : checkCircleIcon}
+			<span>{notice.message}</span>
+			<button onClick={() => setNotice(null)} aria-label={__('Dismiss')}>
 				{closeIcon}
 			</button>
 		</div>}
@@ -177,7 +194,7 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 				</header>
 
 				<div className='confirmBody'>
-					<p>{__('Switching this on means that the next time this plugin is uninstalled, all data, configurations, and settings will be permanently removed from your database.')}</p>
+					<p>{cleanupTexts?.confirm || __('Switching this on means that the next time this plugin is uninstalled, all data, configurations, and settings will be permanently removed from your database.')}</p>
 
 					<div className='confirmCallout'>
 						{alertIcon}

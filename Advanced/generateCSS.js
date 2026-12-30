@@ -1,4 +1,4 @@
-import { queryEditorElement, secondsToMs } from '../utils/common';
+import { queryEditorElement, sanitizeCustomCSS, secondsToMs } from '../utils/common';
 import { deskBreakpoint, mobileBreakpoint, tabBreakpoint, tabOnlyBreakpoint } from '../utils/data';
 import { getAdvBGCSS, getBorderBoxCSS, getBoxCSS, getMultiShadowCSS, getOverlayCSS, isValidCSS } from '../utils/getCSS';
 
@@ -238,7 +238,7 @@ export const generateCSS = (id, advanced, isBackend = false, isFirstChild = true
 		${getAdvBGCSS(background?.hover, selector, true)}
 		${getOverlayCSS(background?.overlay, selector)}
 		${getOverlayCSS(background?.hoverOverlay, selector, true)}
-		${css}
+		${sanitizeCustomCSS(css)}
 	`.replace(/\s+/g, ' ');
 }
 export default generateCSS;

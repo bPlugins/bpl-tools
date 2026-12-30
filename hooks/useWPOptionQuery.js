@@ -26,7 +26,13 @@ const useWPOptionQuery = (key) => {
 		}, fail);
 	}, []);
 
+	// Options saved as JSON text are parsed. A value that isn't text (never saved: null; or already an
+	// array, object or number) or is empty is returned as it is. Text that isn't JSON is an error.
 	const prepareData = (data) => {
+		if ('string' !== typeof data || '' === data.trim()) {
+			return data;
+		}
+
 		let newData = data;
 		try {
 			newData = JSON.parse(data);

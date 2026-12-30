@@ -72,7 +72,7 @@
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
-			color: rgba(var(--bpl-dashboard-title-color-rgb, $titleColor), .75);
+			color: rgba(var(--bpl-dashboard-title-color-rgb, 0, 23, 55), .75);
 			border: none;
 			outline: none;
 			border-bottom: 2px solid transparent;

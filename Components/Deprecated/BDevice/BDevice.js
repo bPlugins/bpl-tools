@@ -5,7 +5,7 @@
  * @return Selected device
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import './BDevice.scss';
 import { desktopIcon, tabletIcon, mobileIcon } from '../../../utils/icons';
@@ -13,7 +13,12 @@ import { desktopIcon, tabletIcon, mobileIcon } from '../../../utils/icons';
 const BDevice = ({ device = 'desktop', onChange, className = 'iconButton', style }) => {
 	const [show, setShow] = useState(false);
 
-	window.addEventListener('click', () => setShow(false));
+	// One listener while mounted (it closes the popup on a click elsewhere)
+	useEffect(() => {
+		const hide = () => setShow(false);
+		window.addEventListener('click', hide);
+		return () => window.removeEventListener('click', hide);
+	}, []);
 
 	return <div className={'bDevice'} style={style}>
 		{!show && <button className={className} title={device[0].toUpperCase() + device.slice(1)} onClick={(event) => {

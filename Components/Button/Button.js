@@ -19,10 +19,10 @@ const Button = ({ type = 'button', href = '', target = '', onClick = null, class
 	const cls = `bPlButton ${variant ? `variant-${variant}` : ''} ${size ? `size-${size}` : ''} ${className ? className : ''} ${disabled ? 'bPlButton-disabled' : ''}`;
 
 	return ('function' === typeof onClick || !href) ?
-		<button type={type} className={cls} {...props} onClick={onClick}>
+		<button type={type} className={cls} {...props} onClick={onClick} disabled={disabled}>
 			{children}
 		</button> :
-		<a href={href} target={target} className={cls} {...props}>
+		<a href={href} target={target} className={cls} {...props} {...(disabled ? { 'aria-disabled': true, onClick: e => e.preventDefault() } : {})}>
 			{children}
 		</a>
 }

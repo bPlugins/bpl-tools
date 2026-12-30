@@ -48,7 +48,7 @@ import GettingStarted from 'bpl-tools/Admin/Welcome/GettingStarted';
 |---|---|---|---|
 | `num` | number | yes | Step number badge |
 | `title` | string | yes | Step heading |
-| `body` | string | yes | Step description. HTML is rendered via `dangerouslySetInnerHTML` — use `<strong>`, `<code>`, `<a>`, etc. |
+| `body` | string | yes | Step description. Rendered as HTML after `sanitizeHTML`: inline formatting such as `<strong>`, `<code>` and `<a>` is kept, anything else is removed |
 | `link` | object | — | `{url, label}` — optional action link below the body |
 
 ## Example

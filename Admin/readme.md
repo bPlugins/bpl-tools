@@ -34,7 +34,7 @@ static function renderDashboard() { ?>
 			'version'			=> MY_PLUGIN_VERSION,
 			'adminUrl'			=> admin_url(),
 			'nonce'				=> wp_create_nonce( 'myPluginCreatePage' ),
-			'uninstallNonce'	=> wp_create_nonce( 'bPlLicenseActivation' ),
+			'uninstallNonce'	=> wp_create_nonce( 'myPluginSaveUninstallOption' ),
 		] ) ); ?>'
 	></div>
 <?php }
@@ -53,7 +53,7 @@ public function adminEnqueueScripts( $hook ) {
 **Fields:**
 - `adminUrl` — `admin_url()` — used for internal links inside the dashboard
 - `nonce` — checked by the Start Button filters (step 8)
-- `uninstallNonce` — checked by the Settings AJAX handler (step 9)
+- `uninstallNonce` — checked by the Settings AJAX handler (step 9). Each AJAX action has its own nonce, named after the action: never reuse one nonce (such as the licence nonce) for another action
 
 ---
 
@@ -87,6 +87,12 @@ Split into four named exports. `dashboardInfo` holds plugin identity; `welcomeIn
 ```js
 import { gutenbergTabIcon, shortcodeTabIcon } from './icons';
 
+// The plugin's own images, in its src/admin/images folder. wp-scripts copies them into build/ and
+// the imports become their URLs on the site.
+import logoImage from '../images/icon.png';
+import bannerImage from '../images/banner.png';
+import thumbnailImage from '../images/thumbnail.png';
+
 const slug = 'my-plugin';
 
 // ─── Identity & shared props ──────────────────────────────────────────────────
@@ -102,9 +108,9 @@ export const dashboardInfo = (info) => {
 		adminUrl,
 		displayOurPlugins: true,
 		media: {
-			logo: `https://ps.w.org/${slug}/assets/icon-128x128.png`,
-			banner: `https://ps.w.org/${slug}/assets/banner-772x250.png`,
-			thumbnail: `https://bplugins.com/wp-content/themes/b-technologies/assets/images/products/${slug}.png`,
+			logo: logoImage,
+			banner: bannerImage,
+			thumbnail: thumbnailImage,
 			video: 'https://www.youtube.com/watch?v=XXXXXXXX',
 			isYoutube: true
 		},
@@ -220,6 +226,8 @@ export const settingsInfo = {
 ```
 
 > **Note:** `changelogs` live inside `welcomeInfo`, not `dashboardInfo`. They are only consumed by the Welcome page.
+
+> **Images:** `media.logo`, `media.banner` and `media.thumbnail` are the plugin's own files, imported from its `src/` as above (or built from an `assetsUrl` the PHP passes in `data-info`, e.g. `plugins_url( 'assets/', __FILE__ )`). A WordPress.org plugin uses its own files, never a remote image: no `ps.w.org` icon or banner and no `bplugins.com` product picture, because the browser would request them from another server as soon as the page opens.
 
 ---
 
@@ -385,13 +393,17 @@ add_filter( 'default_content', function( $content, $post ) {
 
 Required when using the `<Settings>` route. The action name must match `settingsInfo.ajaxAction`.
 
+The handler checks the nonce made for this action only (`uninstallNonce` in step 1, sent by `<Settings>` as `nonce`) and that the user may manage options.
+
 ```php
 add_action( 'wp_ajax_myPluginSaveUninstallOption', [ $this, 'saveUninstallOption' ] );
 
 public function saveUninstallOption() {
-	$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
-	if ( ! wp_verify_nonce( $nonce, 'bPlLicenseActivation' ) ) {
-		wp_send_json_error( 'Invalid nonce' );
+	// Dies with 403 when the nonce is missing or wrong
+	check_ajax_referer( 'myPluginSaveUninstallOption', 'nonce' );
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( __( 'You are not allowed to change this setting.', 'my-plugin' ), 403 );
 	}
 
 	$enabled = isset( $_POST['enabled'] ) && 'true' === sanitize_text_field( wp_unslash( $_POST['enabled'] ) );

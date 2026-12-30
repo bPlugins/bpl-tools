@@ -209,7 +209,8 @@ const OurPlugins = ({ slug, slugs, installedPlugins }) => {
 			</div>
 			: <div className='ourPlugGrid'>
 				{filteredSorted.map((plugin) => {
-					const installed = installedPlugins?.find((i) => i?.plugin?.includes(plugin.slug)) ?? null;
+					// The folder name must match exactly: 'pdf-poster' must not match 'pdf-poster-pro/…'
+					const installed = (Array.isArray(installedPlugins) ? installedPlugins : []).find((i) => 'string' === typeof i?.plugin && i.plugin.split('/')[0] === plugin.slug) ?? null;
 					const activated = installed ? installed.status === 'active' : false;
 					const status = activated ? 'activated' : (installed ? 'installed' : 'notfound');
 					return <PluginCard key={plugin.slug} plugin={plugin} status={status} />;
@@ -220,7 +221,8 @@ const OurPlugins = ({ slug, slugs, installedPlugins }) => {
 };
 
 export default withSelect((select) => {
-	const { getPlugins } = select('core');
+	// The core store may not be registered on this screen
+	const { getPlugins } = select('core') || {};
 	return {
 		installedPlugins: getPlugins?.({ per_page: -1 })
 	};

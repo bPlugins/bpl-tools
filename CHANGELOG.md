@@ -18,11 +18,57 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 ## Unreleased
 
-- Immer updated to 11.2.26 (was 11.2.14): `package.json` asks for `^11.2.26` and the lockfile pins it.
+## 3.2.1 — 2026-12-30
 
-## 3.2.1 — 2026-12-27
+### Security
 
-- `crownIcon` (`utils/icons.js`, `Admin/utils/icons.js`) is now a rising-arrow icon instead of a crown; the export keeps its name. It shows in the Welcome page's "Upgrade to Pro" link, in `<Notice status='premium'>` and in the Template Library's "Get Access" button. The Welcome link's icon is filled instead of outlined (`Admin/Welcome/Overview/style.scss`).
+- `sanitizeSVG` keeps only elements and text. XML comments, processing instructions and CDATA (now plain text) can no longer turn into live HTML once the SVG is injected (`<!--><img onerror=…>-->`). Styles and url-valued attributes are checked with `cssLoadsResource` after removing comments, so `image-set()`, escaped `u\72l()` / `@\69mport` and comment-split names are caught; `url(#gradient)` still works. **Behaviour change:** a style that would load anything is dropped whole, and XML comments are gone from the output.
+- `escapeHTML` reads tag names the way the browser does (`<a_ onfocus=…>` is shown as text), and a tag or `<!--` left open at the end is shown as text, so it can't take its `>` from the markup printed after it.
+- `escapeHTML` decodes links with the browser's attribute rules again: `?a=1&section=2&copy=3` keeps its URL instead of becoming `§ion` / `©` (broken in 3.2.0). Encoded `javascript:` is still caught.
+- New `sanitizeCustomCSS()` (`utils/common.js`), used by `Advanced/generateCSS.js` on Custom CSS: removes `@import` (escaped forms too), `expression()`, `behavior:`, `-moz-binding:`, `javascript:`, comments, `</style`, `<!--` and `-->`. Selectors, media queries and `url()` backgrounds stay. Who may save Custom CSS (`unfiltered_html`) is still for each plugin's PHP to check.
+- `Advanced/style.js` builds CSS only for elements with a plain id and writes it with `textContent`.
+- `utils/getCSS.js` cleans every background-image option, the icon gradient and `getBoxCSS()` values (`isValidCSS` / `sanitizeCSSValue`), so a saved value can't end its rule. Normal values give the same CSS; empty options print nothing instead of `background-position: ;`.
+- `SolidBackground` and `ColorsControl` clean the colours they print in the editor.
+- Getting Started step texts, changelog items, Onboarding bullets, features, tips and help texts go through `sanitizeHTML`. Bold, italic, code, links and line breaks stay; other HTML keeps only its text.
+
+### WordPress.org
+
+- Pricing shows a shield for "Secure checkout" instead of a padlock.
+- `AdvertiseCard` says "See what the Pro plan adds to the free version." instead of "unlock premium features"; its badge class is `bPlAdvertiseCardBadge` (was `badge`).
+- The Onboarding wizard no longer hides admin notices (`.notice`, `.update-nag`, `.fs-notice`).
+- **Behaviour change:** the Template Library counts a missing `consent` prop as "not connected" (Connect screen, no request). Only `consent={false}` loads without asking. Every current plugin already passes `consent`.
+- Readmes: dashboard images are the plugin's own bundled files (no `ps.w.org` / `bplugins.com` URLs, no Pricing `logo`); the PHP samples check a nonce made for each action, `manage_options` (403) and clean posted data; the library list drops unused packages, adds `ace-builds` and credits the icon sets (Font Awesome Free CC BY 4.0, Bootstrap Icons MIT, Lucide ISC), which plugins shipping the icon library credit in readme.txt.
+
+### Fixes
+
+- `updateData` and `OverlayControl` start from `{}` when the saved value is `[]` (a block.json `{}` sent by PHP), `null` or missing, so the setting is saved instead of throwing or being lost on reload.
+- `CustomCodeEditor` shows typed CSS during its 600 ms delay and saves it with the latest `onChange`, so a setting changed meanwhile is kept; text typed just before closing is saved.
+- `TinyEditor` saves Code-tab button changes and doesn't crash on close without TinyMCE.
+- `Gradient` and `PanelSelectControl` no longer call `onChange` on load (the post was marked changed). `PanelSelectControl` follows `value`.
+- `BButtonGroup` highlights `0` and `''`, goes back to the first button when the value is removed, and doesn't crash without options.
+- No crash without the `core/editor` / `core` store (Widgets, Customizer): `Dimension`, `Visibility`, `AdvBackground`, `FrontShortCode`, `OurPlugins`; without theme gradients: `Background`, `ColorsControl`, `IconControl`, `SolidBackground`; with a missing option in `MultiSelectControl`, a numeric font weight, or a product without a free plan / plan features in Pricing and Feature Compare.
+- `getTypoCSS` keeps text sizes in other units (`pt`, `ch`, `vmin`…) and `clamp()`, `calc()`, `var()`; `'16'` becomes `16px`.
+- Template Library: the magnifier no longer empties the list; with the Free/Pro filter a page without a match keeps Load More; Load More uses the server's total; Favorites finds favorites past the first 100; Import can be reached with the keyboard.
+- Onboarding leaves after a save that returns no data, shows a message when a save fails, and a second Exit after a failed save leaves without saving.
+- Settings shows a failed save as a warning (it showed a green tick). New optional `cleanupTexts` prop says what a plugin's uninstall really removes.
+- Our Plugins matches installed plugins by exact folder name, so a Pro folder no longer marks the free plugin as active.
+- **Behaviour change:** `Button` with `disabled` is really disabled (`onClick` doesn't run). `ItemsPanel` honours `minItem` in the 'single' and 'all' designs too.
+- `ItemsPanel` (sortable) and `SortableControl` can be sorted with the keyboard (focusable handle, Space, arrow keys).
+- `FrontShortCode` copies the whole shortcode (it cut it at 30 characters). `BDevice` no longer adds a click listener on every render. The changelog card no longer prints "0". `useWPOptionQuery` no longer reports an error for an option that was never saved. `MediaPlaceholder` no longer warns.
+- Dashboard colour fallbacks like `rgba(var(--…-rgb, #6155F5), .1)` were invalid CSS; they are now RGB numbers.
+- `SolidBackground` class names are `bPlSolidBgDropdown` / `bPlSolidBgPopover` (were `my-container-class-name` / `my-popover-content-classname`).
+
+### Package
+
+- **Breaking for plugins that import it:** `SelectPureControl` and the `select-pure` package are removed. Use `MultiSelectControl`, which takes the same `value`, `options` and `onChange` (it allows 10 choices unless you pass `limit`).
+- Immer updated to 11.2.26 (was 11.2.14).
+- **Breaking for plugins that import it:** `crownIcon` is renamed `trendIcon` in `utils/icons.js` and `Admin/utils/icons.js`, and draws a rising arrow instead of a crown (the Welcome link's icon is filled). `Notice`, the Template Library and the Welcome page use the new name.
+- `dompurify` and `react-router-dom` removed (nothing in the library imports them). Unused `Components/IconControl/iconss.js` and `advancedSchema.json` deleted. `Advanced/style.js` added to `sideEffects`; `npm run lint` lints the real folders; `bin/release.sh` writes and commits the lock file too; `.vscode/` is no longer tracked; the dead `.css-wdf2ti-Wrapper` rule is removed.
+- Unused `Admin/assets/image/support.png` deleted.
+
+### Corrections to the 3.2.0 notes
+
+- `escapeHTML` in 3.2.0 damaged links with `&section`, `&copy` etc. (fixed above). There is no `bPlGap30` class. Clicking the selected `BButtonGroup` option clears it only when the control gets a `defaultValue`.
 
 ## 3.2.0 — 2026-12-24
 

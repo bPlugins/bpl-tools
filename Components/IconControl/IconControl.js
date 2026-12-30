@@ -82,10 +82,13 @@ const IconControl = props => {
 		</>}
 	</>
 };
+// An editor without theme gradients (or without the setting) gets none, not a crash
+const noGradients = [];
+
 export default withSelect((select) => {
-	const { gradients } = select('core/block-editor').getSettings();
+	const { gradients } = select('core/block-editor')?.getSettings?.() || {};
 
 	return {
-		gradients: gradients.length > 12 ? gradients.slice(0, 12) : gradients
+		gradients: !Array.isArray(gradients) ? noGradients : gradients.length > 12 ? gradients.slice(0, 12) : gradients
 	};
 })(IconControl);

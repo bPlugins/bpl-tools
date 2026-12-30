@@ -5,7 +5,7 @@
 #   bash bin/release.sh patch|minor|major|x.y.z [--dry-run]
 #
 #   1. refuses unless main is checked out, clean and the same as origin/main
-#   2. bumps "version" in package.json
+#   2. bumps "version" in package.json and package-lock.json (npm version, no git tag of its own)
 #   3. turns "## Unreleased" in CHANGELOG.md into "## x.y.z — YYYY-MM-DD" and opens a new empty Unreleased
 #   4. commits "Release x.y.z", tags vx.y.z (its message is that changelog section), pushes both together
 #   5. with the gh CLI logged in, also publishes a GitHub Release with the same notes
@@ -50,6 +50,7 @@ tag="v$next"
 notes=$(awk '/^## Unreleased[[:space:]]*$/ { on = 1; next } on && /^## / { exit } on { print }' CHANGELOG.md | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}')
 grep -q '^## Unreleased[[:space:]]*$' CHANGELOG.md || fail "CHANGELOG.md has no '## Unreleased' section"
 [ -n "$(printf '%s' "$notes" | tr -d '[:space:]')" ] || fail "Nothing under '## Unreleased' in CHANGELOG.md — add what changed first"
+[ -f package-lock.json ] || fail "package-lock.json is missing: run npm install first, the release commits it"
 
 if [ "$dry" = "--dry-run" ]; then
 	echo "Would release $current → $next (tag $tag) with these notes:"
@@ -68,14 +69,12 @@ if git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git ls-remote --exit
 	fail "Tag $tag already exists."
 fi
 
-# ---- 2. package.json ------------------------------------------------------------------
-NEXT=$next node -e '
-	const fs = require("fs");
-	const text = fs.readFileSync("package.json", "utf8");
-	const out = text.replace(/("version"\s*:\s*")[^"]*(")/, `$1${process.env.NEXT}$2`);
-	if (out === text) { process.exit(1); }
-	fs.writeFileSync("package.json", out);
-' || fail "Could not update the version in package.json"
+# ---- 2. package.json + package-lock.json ------------------------------------------------
+# npm version writes both files (the lock file's two "version" fields too); the commit and tag are made below
+npm version "$next" --no-git-tag-version --ignore-scripts >/dev/null || fail "Could not update the version in package.json and package-lock.json"
+for f in package.json package-lock.json; do
+	[ "$(node -p "require('./$f').version")" = "$next" ] || fail "$f still names version $(node -p "require('./$f').version"), not $next"
+done
 
 # ---- 3. CHANGELOG.md --------------------------------------------------------------------
 NEXT=$next DATE=$(date +%Y-%m-%d) perl -i -pe '
@@ -86,7 +85,7 @@ NEXT=$next DATE=$(date +%Y-%m-%d) perl -i -pe '
 	}' CHANGELOG.md
 
 # ---- 4. commit, tag, push -----------------------------------------------------------------
-git add package.json CHANGELOG.md
+git add package.json package-lock.json CHANGELOG.md
 git commit -qm "Release $next"
 printf 'bpl-tools %s\n\n%s\n' "$next" "$notes" | git tag -a "$tag" -F -
 git push -q --atomic origin "$BRANCH" "refs/tags/$tag"
