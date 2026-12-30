@@ -206,13 +206,13 @@ The matching PHP side simply enqueues the compiled bundle and prints the host no
 
 ### Using Gutenberg Editor Controls
 
-Inside a block's `edit.js`, import controls just like any other module:
+Inside a block's `edit.js` (here `src/my-block/edit.js`), import each control from its own file. Most component folders have no `index.js`, so name the file; `ColorControl` is a named export. `Components/style.scss` holds the shared spacing classes the controls use (`Components/index.js` loads it for you):
 
 ```jsx
-import Dimension from '../../../bpl-tools/Components/Dimension';
-import ColorControl from '../../../bpl-tools/Components/ColorControl';
-import Device from '../../../bpl-tools/Components/Device';
-import BoxControl from '../../../bpl-tools/Components/BoxControl';
+import '../../../bpl-tools/Components/style.scss';
+import BoxControl from '../../../bpl-tools/Components/BoxControl/BoxControl';
+import { ColorControl } from '../../../bpl-tools/Components/ColorControl/ColorControl';
+import Device from '../../../bpl-tools/Components/Device/Device';
 
 export default function Edit({ attributes, setAttributes }) {
 	const { padding, color } = attributes;
@@ -220,9 +220,9 @@ export default function Edit({ attributes, setAttributes }) {
 	return <>
 		<Device />
 
-		<Dimension
+		<BoxControl
 			label="Padding"
-			value={padding}
+			values={padding}
 			onChange={value => setAttributes({ padding: value })}
 		/>
 
@@ -236,6 +236,36 @@ export default function Edit({ attributes, setAttributes }) {
 ```
 
 Each control is a thin wrapper around `@wordpress/components` that adds responsive (desktop / tablet / mobile) handling and a consistent visual style across all bPlugins blocks.
+
+### Custom CSS: Only for Trusted Users
+
+The Advanced panel's custom CSS is cleaned (no `@import`, no script) and limited to its own block: `Advanced/generateCSS.js` has the browser read it and prints every rule again so that it matches only the block's element (`#id`) and what is inside it. `.title { color: red }` becomes `:where(#id) :is(.title), :where(#id):is(.title)`, so the selector keeps its own weight and `#id .title` or `#id:hover` still work. `@media`, `@supports` and `@container` stay, and `@keyframes` get a name for the block alone (`spin` becomes `spin-<id>`, and the block's `animation` follows). Rules that act on the whole page are dropped: `@font-face`, `@import`, `@layer`, `@property`, `@page`, `@scope`, `@starting-style`, `@counter-style`, `@namespace`. Very deeply nested CSS (more than 10 levels of rules, or more than 64 levels of brackets) is dropped completely. Without a DOM (a server or a build step) the custom part is left out.
+
+What the limit can't stop: the CSS can still load images and fonts from other hosts with `url()` (`background: url(https://…)`), and a block can still cover the page with `position: fixed`. So the custom CSS is still for trusted users only. `Advanced/style.js` reads the settings from the `data-bblocks-advanced` attribute of **any** element, and WordPress lets a Contributor type `data-*` attributes. A plugin that loads `Advanced/style.js` must do both of these in PHP:
+
+1. When it prints a block, leave `advanced.css` out unless a user with `unfiltered_html` saved it.
+2. Remove the attribute when a user without `unfiltered_html` types it into the content:
+
+```php
+add_filter( 'content_save_pre', function ( $content ) {
+	if ( current_user_can( 'unfiltered_html' ) || false === stripos( $content, 'data-bblocks-advanced' ) ) {
+		return $content;
+	}
+
+	$tags = new WP_HTML_Tag_Processor( wp_unslash( $content ) );
+	while ( $tags->next_tag() ) {
+		$tags->remove_attribute( 'data-bblocks-advanced' );
+	}
+
+	return wp_slash( $tags->get_updated_html() );
+} );
+```
+
+This is for blocks that PHP renders. A block whose `save()` writes the attribute into the content needs a check when the page is shown instead, or it becomes invalid.
+
+`Advanced/style.js` prints one `<style>` per block, so CSS that the browser can't read in one block (an unclosed `{` or quote) can't affect the next block.
+
+**Upgrade note:** custom CSS that styled something outside its block on purpose no longer does. Examples: `body { … }`, `.site-header { … }`, another block's `#id`, `#id + .next`, `.wp-block-group:has(#id)`, a `@font-face` for a custom font. Move such CSS to the theme (Appearance › Customize › Additional CSS), or into the block it styles.
 
 ### Hooks and Utilities
 
@@ -289,7 +319,7 @@ No library code builds an image URL of its own. A WordPress.org plugin passes it
 
 - **Used by:** [`TemplateLibrary/`](./TemplateLibrary/README.md), in the block editor and the dashboard.
 - **When:** Only after an administrator clicks **Connect** on the library's Connect screen. Until then the library makes no request at all; the Connect screen's icons are inline. Disconnect is at the bottom of the library's sidebar.
-- **What is sent:** The plugin's name and version, the template type, category and results page, and search keywords. Template imports and favorites are reported only if the site also allows usage tracking. Thumbnails load in the browser without a referrer, so the server sees the IP address but not the site address.
+- **What is sent:** The plugin's name and version, the template type, category and results page, and search keywords. Template imports and favorites are reported only if the site also allows usage tracking. Thumbnails load in the browser without a referrer, so the server sees the IP address but not the site address. Images of an imported template that the plugin does not copy to the media library load from this server on the published page, and the visitor's browser then sends the site address.
 - **Why this exists:** The templates are kept on one server so every plugin shows the current set without a plugin update.
 - **Details:** [Consent](./TemplateLibrary/README.md#consent-required-for-a-wordpressorg-plugin) and [Analytics](./TemplateLibrary/README.md#analytics) in the Template Library readme.
 
@@ -297,10 +327,10 @@ No library code builds an image URL of its own. A WordPress.org plugin passes it
 
 - It does **not** make any unsolicited tracking, telemetry, or analytics requests.
 - It does **not** phone home on plugin activation, deactivation, or page load on the public site.
-- It does **not** transmit the site URL, admin email, posts, pages, comments, or any user content anywhere.
+- It does **not** send the site URL (except as the referrer of the template images named in 4), admin email, posts, pages, comments, or any user content anywhere.
 - It does **not** insert HTML from these responses into the page. Text from them is rendered with [`SafeHTML`](./Components/SafeHTML/readme.md) as React elements (simple inline formatting only), and their URLs must be `http(s)`.
 - It does **not** fetch or execute remote JavaScript at runtime, and bundles no third-party checkout script: buy buttons are plain links to the Freemius hosted checkout.
-- None of the requests above run on the public-facing site. The checkout opens only from a buy button in the dashboard, and the Template Library runs only in the editor and dashboard after Connect. The one exception is a Google Font, after an administrator turns Google Fonts on (3).
+- None of the requests above run on the public-facing site. The checkout opens only from a buy button in the dashboard, and the Template Library runs only in the editor and dashboard after Connect. The exceptions are a Google Font, after an administrator turns Google Fonts on (3), and the images of an imported template that the plugin did not copy to the media library (4).
 
 Any usage tracking that exists in a consumer plugin (e.g. the Freemius opt-in dialog in Advanced Post Block) is implemented in **that plugin**, not here, and is always opt-in.
 

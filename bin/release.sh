@@ -63,7 +63,8 @@ fi
 [ "$(git branch --show-current)" = "$BRANCH" ] || fail "Release from '$BRANCH' (you are on '$(git branch --show-current)'). Merge your branch first."
 [ -z "$(git status --porcelain)" ] || fail "Uncommitted changes. Commit or stash them first:
 $(git status --short)"
-git fetch -q origin --tags
+# A tag moved on GitHub makes the fetch fail (would clobber existing tag); -q hides git's reason, so name it
+git fetch -q origin --tags || fail "Could not fetch the tags from origin. If a tag was moved on GitHub, your copy still has the old one; to see which: git fetch origin --tags"
 [ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$BRANCH")" ] || fail "Local $BRANCH differs from origin/$BRANCH. Pull or push first."
 if git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
 	fail "Tag $tag already exists."
@@ -87,7 +88,8 @@ NEXT=$next DATE=$(date +%Y-%m-%d) perl -i -pe '
 # ---- 4. commit, tag, push -----------------------------------------------------------------
 git add package.json package-lock.json CHANGELOG.md
 git commit -qm "Release $next"
-printf 'bpl-tools %s\n\n%s\n' "$next" "$notes" | git tag -a "$tag" -F -
+# --cleanup=whitespace: the default (strip) would remove the notes' ### headings as comments
+printf 'bpl-tools %s\n\n%s\n' "$next" "$notes" | git tag -a "$tag" --cleanup=whitespace -F -
 git push -q --atomic origin "$BRANCH" "refs/tags/$tag"
 repo_url=$(git remote get-url origin | sed -E 's#^git@github.com:#https://github.com/#; s#^https://[^@]+@github.com/#https://github.com/#; s#\.git$##')
 echo "✔ Released bpl-tools $next: $repo_url/tree/$tag"

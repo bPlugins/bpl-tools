@@ -35,6 +35,9 @@ const TemplateLibrary = () => {
 		// Pricing URL
 		pricingUrl='https://bplugins.com/products/your-plugin/'
 
+		// Favorites: the option yourFavoritesTemplates and the action your_template_favorites
+		prefix='your'
+
 		// AJAX endpoints (customize if your plugin uses different action names)
 		ajaxActionMain='your_templates_main'
 		ajaxActionTemplates='your_templates'
@@ -113,7 +116,9 @@ const OPTIONS_KEY = 'your_options';	// your plugin's existing options array
 
 public function __construct() {
 	add_action( 'wp_ajax_your_template_consent', [ $this, 'template_consent' ] );
-	// ... the other wp_ajax_your_template* actions
+	// ... the other wp_ajax_your_template* actions, your_template_favorites included.
+	// Never build an option name from the posted `prefix`: the browser sends it, so anyone who can
+	// post the nonce could name any option. Write the option name out in PHP (yourFavoritesTemplates).
 }
 
 // Connect (allow=1) or disconnect (allow=0). Administrators only.
@@ -150,6 +155,15 @@ private static function request( $route, $query = [] ) {
 	return 200 === wp_remote_retrieve_response_code( $response ) ? json_decode( wp_remote_retrieve_body( $response ) ) : null;
 }
 ```
+
+The answer comes from another server, so clean the markup before you pass it on. In
+`your_templates` and `your_template_import`, for every template:
+`$template->original_content = wp_kses_post( $template->original_content );`. It also removes HTML
+from the values in the block comments, but leaves a plain `javascript:` value there (checked in
+WordPress 7.2). It removes inline SVG, form fields and iframes, so use your own allowed list when your
+templates hold them, and check that real templates still import as valid blocks afterwards. The
+library itself refuses markup with a script, an `on…` attribute or a `javascript:` address, also in
+the block comments: such a template gets no preview, and Import shows an error.
 
 In each handler that reads templates (`your_templates_main`, `your_templates`,
 `your_template_counts`), answer with an error before doing anything else when `has_consent()` is
@@ -247,7 +261,7 @@ The code to save, read and print it is in [Quick Start](#quick-start) steps 3 an
 **What the Connect screen tells the user** (`Components/Consent.js`): the host and that nothing is
 sent before connecting; what is shared while browsing (plugin name and version, template type,
 category and results page, search keywords, imported or favorited templates only with usage
-tracking on, thumbnails loaded in the browser); what is never shared (site address, content);
+tracking on, thumbnails loaded in the browser); what is not shared while browsing (site address, content);
 the Terms and Privacy links; and how to disconnect. A plugin that never reports imports or
 favorites (no usage tracking at all) passes `tracking: false` in `consent`, which hides that row.
 Keep it in step with the plugin's PHP and
@@ -256,8 +270,15 @@ itself loads nothing from outside.
 
 **Thumbnails** load straight from the template server in the user's browser. They use
 `referrerPolicy='no-referrer'`, because wp-admin's `strict-origin-when-cross-origin` policy would
-otherwise send the site's address as the Referer. A template without a thumbnail falls back to a
-live `BlockPreview` of its content, and images inside it still send the Referer.
+otherwise send the site's address as the Referer. The prop comes before `src`: an image the page has
+already loaded is requested again as soon as `src` is set, before a later prop applies. A template
+without a thumbnail falls back to a live `BlockPreview` of its content; WordPress shows that in a
+`blob:` frame, which sends no Referer (checked in WordPress 7.2).
+
+**Imported images are different.** When your PHP does not copy a template's images to the media
+library (`sendContent={false}`, or a user without `upload_files`), the published page loads them from
+the template server, and visitors' browsers then send the site's address. Copy the images, or name
+this in the "External services" section of your readme.txt.
 
 ## Analytics
 
@@ -363,15 +384,17 @@ The remote API these endpoints call is served by [@bblocks-sites/includes/Rest/P
 bpl-tools/TemplateLibrary/
 ├── index.js					(Main component - fully generic)
 ├── style.scss					(Shared styles)
+├── utils.js					(AJAX error text, template markup check)
 ├── Components/
+│	├── Consent.js				(Connect screen)
 │	├── Modal.js				(Modal header & tabs)
 │	├── Portal.js				(React Portal wrapper)
 │	├── Sidebar.js				(Filters & search)
 │	└── Templates.js			(Template grid & import)
-├── hooks/
-│	├── useTemplates.js			(Fetch & paginate templates)
-│	├── useTemplatesMain.js		(Fetch categories)
-│	└── useAccessCounts.js		(Fetch Free/Pro counts)
-└── utils/
-	└── icons.js				(Generic UI icons)
+└── hooks/
+	├── useTemplates.js			(Fetch & paginate templates)
+	├── useTemplatesMain.js		(Fetch categories)
+	├── useAccessCounts.js		(Fetch Free/Pro counts)
+	├── useFavorites.js			(Saved favorite IDs)
+	└── useFavoriteTemplates.js	(Favorite templates for the Favorites tab)
 ```

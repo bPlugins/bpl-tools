@@ -9,10 +9,8 @@ Config-driven — the component owns layout, navigation, progress, and persisten
 ## Import
 
 ```js
-// Named export from the Admin index
-import { Onboarding } from 'bpl-tools/Admin';
-// or
-import Onboarding from 'bpl-tools/Admin/Onboarding';
+// From the folder itself: Admin/index.js does not export it
+import Onboarding from '../../../../bpl-tools/Admin/Onboarding';
 ```
 
 ## Usage
@@ -56,7 +54,7 @@ Both are omitted by default, so nothing extra is sent unless you ask for it.
 | `values` | object | yes | Current option values keyed by field `id`. Seeds the fields so a re-run shows real state |
 | `ajaxAction` | string | yes | WP Ajax action name (e.g. `'h5vp_ajax_handler'`) |
 | `ajaxModel` | string | — | Model name when your handler routes by model (e.g. `'Onboarding'`). Omit for a flat handler |
-| `ajaxMethod` | string | — | Method name when your handler routes by method. Defaults to `'save'`; pass `''` to omit |
+| `ajaxMethod` | string | — | Method name when your handler routes by method (e.g. `'save'`). Omit for a flat handler: nothing is posted |
 | `nonce` | string | yes | Nonce matching whatever your handler verifies. **Must pair with `ajaxAction`** — see Gotchas |
 | `exitUrl` | string | yes | Where "Exit Guided Setup" and "Go to Dashboard" navigate |
 | `finishButton` | object | yes | `{label, url}` — the primary CTA on the final step |
@@ -90,12 +88,12 @@ Both are omitted by default, so nothing extra is sent unless you ask for it.
 
 ### Feature tour (`features`)
 
-A "here's what you get" screen. Each row shows a tick, or its own `icon`. A row marked `muted` gets a grey icon and a filled badge. The component has no idea of plans or locks, so a WordPress.org build that never passes them ships no lock UI; a Pro build can pass `muted: true` with a padlock `icon` (`lockIcon` from `Admin/utils/icons`) and pair it with `secondaryAction` as the upgrade route.
+A "here's what you get" screen. Each row shows a tick, or its own `icon`. A row marked `muted` gets a grey icon and a filled badge. The component has no idea of plans or locks, so a WordPress.org build that never passes them ships no lock UI; a Pro build can pass `muted: true` with an arrow `icon` (`trendIcon` from `Admin/utils/icons`) and pair it with `secondaryAction` as the upgrade route.
 
 ```js
 features: [
     { title: 'YouTube & Vimeo', badge: 'Included', description: 'Embed from any major source.' },
-    { title: 'Video Chapters',  badge: 'Pro', muted: true, icon: lockIcon, description: 'Clickable timestamp markers.' } // Pro build only
+    { title: 'Video Chapters',  badge: 'Pro', muted: true, icon: trendIcon, description: 'Clickable timestamp markers.' } // Pro build only
 ]
 ```
 
@@ -216,11 +214,12 @@ public function setupPage() { ?>
     <div id='mypluginOnboarding' data-info="<?php echo esc_attr( wp_json_encode( [
         'version'  => MYPLUGIN_VER,
         'adminUrl' => admin_url(),
-        'nonce'    => wp_create_nonce( 'myplugin_ajax_handler' ),
+        'nonce'    => wp_create_nonce( 'myplugin_save_onboarding' ), // the string the handler checks (step 4)
         'values'   => [
-            'editor'        => Settings::get( 'myplugin_onboarding_editor', '' ),
-            'primary_color' => Settings::get( 'myplugin_primary_color', '#00b2ff' ),
-            'pause_others'  => (bool) Settings::get( 'myplugin_pause_others', false ),
+            // The options the handler (step 4) writes: myplugin_{field id}
+            'editor'        => get_option( 'myplugin_editor', '' ),
+            'primary_color' => get_option( 'myplugin_primary_color', '#00b2ff' ),
+            'pause_others'  => (bool) get_option( 'myplugin_pause_others', false ),
         ],
         'hasElementor' => class_exists( '\Elementor\Plugin' ),
     ] ) ); ?>"></div>
@@ -231,11 +230,15 @@ public function setupPage() { ?>
 
 ```php
 register_activation_hook( __FILE__, function () {
-    add_option( 'myplugin_onboarding_redirect', 1 );
+    // Only until the wizard was finished once: a later re-activation goes nowhere
+    if ( ! get_option( 'myplugin_onboarding_completed' ) ) {
+        add_option( 'myplugin_onboarding_redirect', 1 );
+    }
 } );
 
 add_action( 'admin_init', function () {
-    if ( ! get_option( 'myplugin_onboarding_redirect' ) ) {
+    // Not during an AJAX request (it can't follow a redirect): the flag waits for the next admin page
+    if ( wp_doing_ajax() || ! get_option( 'myplugin_onboarding_redirect' ) ) {
         return;
     }
     delete_option( 'myplugin_onboarding_redirect' );

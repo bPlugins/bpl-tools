@@ -22,10 +22,11 @@ import { parseRef, paletteColors, resolveColor, toVar, toThemeVar, isSafeThemeSl
 
 const ThemeColors = withSelect((select) => {
 	return {
-		themeColors: select('core/block-editor').getSettings().colors
+		themeColors: select('core/block-editor')?.getSettings()?.colors
 	}
 })(({ isOpen, onClose, onChange, themeColors }) => {
-	return themeColors.length ? <div className='bPlThemeColors'>
+	// A theme without colours gives none (undefined), not []
+	return themeColors?.length ? <div className='bPlThemeColors'>
 		{themeColors.map(({ color }) => <div key={color} className='bPlColorButtonContainer'>
 			<button type='button' className='bPlColorButton' aria-expanded={isOpen} style={{ backgroundColor: color || 'transparent' }} onClick={() => { onChange(color); onClose(); }} />
 		</div>)}
@@ -165,7 +166,8 @@ export const HexColorControl = props => {
 			renderContent={({ isOpen, onClose }) => <>
 				<ColorPicker className='bPlColorControl' color={value || ''} onChangeComplete={c => {
 					const alphaToHex = disableAlpha ? '' : ('0' + Math.round(c.rgb.a * 255).toString(16)).slice(-2);
-					onChange(c.hex + alphaToHex)
+					// hex already ends in the alpha (#rrggbbaa) when it is below 1: only its first 7 characters are the colour
+					onChange(c.hex.slice(0, 7) + alphaToHex)
 				}} disableAlpha={disableAlpha} />
 
 				<ThemeColors {...{ isOpen, onClose, onChange }} />

@@ -57,6 +57,18 @@ const Typography = props => {
 		return 0 === weights.length ? [400] : weights;
 	}
 
+	// The size shown for a device: its own, else the one it inherits (tablet from desktop, mobile from
+	// tablet), as getTypoCSS() prints it. A size saved as text or a number is the size of every device.
+	const deviceSize = () => {
+		const size = getValue('fontSize');
+		if (!size || 'object' !== typeof size) {
+			return size;
+		}
+		const order = ['desktop', 'tablet', 'mobile'];
+
+		return order.slice(0, order.indexOf(device) + 1).reverse().map(key => size[key]).find(Boolean) ?? '';
+	};
+
 	const setValue = (property, val, otherProperty) => {
 		// A block.json default of {} reaches the editor as [] (PHP sends an empty object as an empty
 		// list), and Immer can't set a named key on a list. An empty or missing value starts as {}.
@@ -64,7 +76,11 @@ const Typography = props => {
 
 		const newTypo = produce(typo, draft => {
 			if (otherProperty) {
-				draft[property] = { ...draft[property], [otherProperty]: val };
+				// A size saved as text or a number (20px) stays the desktop size, which the other devices
+				// inherit; spread as it is, it became { 0: '2', 1: '0', 2: 'p', 3: 'x' }.
+				const saved = draft[property];
+				const perDevice = saved && 'object' === typeof saved && !Array.isArray(saved) ? saved : (saved || 0 === saved ? { desktop: saved } : {});
+				draft[property] = { ...perDevice, [otherProperty]: val };
 			} else {
 				draft[property] = val;
 			}
@@ -117,7 +133,7 @@ const Typography = props => {
 
 					<BDevice device={device} onChange={val => setDevice(val)} />
 
-					<UnitControl value={getValue('fontSize')?.[device] || getValue('fontSize')} onChange={val => setValue('fontSize', val, device)} units={[pxUnit(16), remUnit(1), emUnit(1), vwUnit(0.85)]} style={{ width: '100px' }} />
+					<UnitControl value={deviceSize()} onChange={val => setValue('fontSize', val, device)} units={[pxUnit(16), remUnit(1), emUnit(1), vwUnit(0.85)]} style={{ width: '100px' }} />
 				</Flex>
 
 				{/* Font Style */}

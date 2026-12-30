@@ -389,6 +389,33 @@ export const sanitizeInput = (input) => {
 // An icon's elements: SVG, or no namespace at all (an icon written without xmlns, which HTML reads as SVG)
 const SVG_NAMESPACES = ['http://www.w3.org/2000/svg', null];
 
+// For the <style> of an icon (SVGSanitizer.scopeStyles): a @keyframes name the output can print as it is
+const svgIdentPattern = /^-?[_a-zA-Z\u00A0-\uFFFF][\w\u00A0-\uFFFF-]*$/;
+
+// A @keyframes name without the suffix of an earlier cleaning (spin-bPlSvg-1x2y3z → spin)
+const svgPlainName = name => String(name).replace(/-bPlSvg-[0-9a-z]+$/, '');
+
+// A selector without the scope of an earlier cleaning. Taken apart by length, not by a pattern with a
+// back-reference, which would be slow on a long selector.
+const svgUnscope = selector => {
+	const match = /^:where\(\.bPlSvg-([0-9a-z]+)\) :is\(/.exec(selector);
+	if (!match) {
+		return selector;
+	}
+	const middle = `), :where(.bPlSvg-${match[1]}):is(`;
+	const length = (selector.length - match[0].length - middle.length - 1) / 2;
+	const inner = selector.slice(match[0].length, match[0].length + length);
+
+	return Number.isInteger(length) && length >= 0 && selector === `${match[0]}${inner}${middle}${inner})` ? inner : selector;
+};
+
+// Declarations with each animation name that is one of the icon's @keyframes given that icon's suffix
+const svgAnimationNames = (declarations, names, id) => names.size ? declarations.replace(/(^|;)(\s*(?:-webkit-)?animation(?:-name)?\s*:)([^;]*)/gi, (match, start, property, value) => start + property + value.replace(/[\w\u00A0-\uFFFF-]+/g, word => {
+	const name = svgPlainName(word);
+
+	return names.has(name) ? (id ? `${name}-bPlSvg-${id}` : name) : word;
+})) : declarations;
+
 export class SVGSanitizer {
 	constructor(options = {}) {
 		this.defaultOptions = {
@@ -465,7 +492,131 @@ export class SVGSanitizer {
 		this.sanitizeElements(doc);
 
 		// The root itself can be removed (too many attributes)
-		return doc.documentElement ? new XMLSerializer().serializeToString(doc.documentElement) : '';
+		if (!doc.documentElement) {
+			return '';
+		}
+		this.scopeStyles(doc.documentElement);
+
+		return new XMLSerializer().serializeToString(doc.documentElement);
+	}
+
+	// In the page, a <style> in an icon would style the whole page (p{display:none}). So every rule is
+	// limited to its icon: the root gets a class made from its CSS (bPlSvg-<hash>), and each selector
+	// matches only the root and what is in it. :where() adds no weight, so the page's own CSS wins or loses
+	// as before. @keyframes get a name of their own, which the animations of this icon follow. @media and
+	// @supports stay; everything else (@font-face, @property, @layer, @import, nested rules…) goes.
+	// Cleaning a cleaned icon again gives the same result.
+	scopeStyles(root) {
+		const elements = [root, ...Array.from(root.querySelectorAll('*'))];
+		const styles = elements.filter(element => 'style' === element.localName.toLowerCase());
+
+		if (!styles.length) {
+			return;
+		}
+
+		// The browser reads the CSS, in a document that is never shown. Without one (no DOM) a rule can't
+		// be limited to the icon, so the CSS goes rather than stay page-wide.
+		const inert = 'undefined' !== typeof document && document.implementation?.createHTMLDocument ? document.implementation.createHTMLDocument('') : null;
+		const first = inert && this.scopeCss(inert, styles.map(({ textContent }) => textContent));
+		const scoped = first && this.scopeCss(inert, first.css);
+
+		styles.forEach((style, i) => {
+			const css = scoped?.css[i] || '';
+			// Re-serialised CSS is checked again: nothing the first check removed may come back
+			style.textContent = this.options.sanitizeStyle && this.hasExternalUrl(css) ? '' : css;
+		});
+
+		if (!scoped) {
+			return;
+		}
+
+		const classes = (root.getAttribute('class') || '').split(/\s+/).filter(name => name && !/^bPlSvg-[0-9a-z]+$/.test(name));
+		root.setAttribute('class', [...classes, `bPlSvg-${scoped.id}`].join(' '));
+
+		// An animation named in a style attribute follows its @keyframes
+		if (scoped.names.size) {
+			elements.forEach(element => {
+				const value = element.getAttribute('style');
+				if (value && /animation/i.test(value)) {
+					element.setAttribute('style', svgAnimationNames(value, scoped.names, scoped.id));
+				}
+			});
+		}
+	}
+
+	// The CSS of each <style>, every rule limited to the class bPlSvg-<id>. Run twice (scopeStyles): the
+	// second run reads the first one's output as the browser does, so a third run changes nothing.
+	// null when the browser gives no style sheet to read.
+	scopeCss(inert, texts) {
+		const sheets = texts.map(text => {
+			const style = inert.createElement('style');
+			style.textContent = text;
+			inert.head.appendChild(style);
+			if (style.sheet) {
+				return style.sheet;
+			}
+
+			// A browser that reads no CSS in a document that is never shown
+			style.remove();
+			try {
+				const sheet = new CSSStyleSheet();
+				sheet.replaceSync(text);
+				return sheet;
+			} catch {
+				return null;
+			}
+		});
+		if (!sheets.some(Boolean)) {
+			return null;
+		}
+		const list = rules => Array.from(rules || []);
+
+		// The names of this icon's @keyframes, without an earlier suffix
+		const names = new Set();
+		// @media and @supports deeper than this go: CSS nested thousands deep would overflow the stack
+		const maxDepth = 10;
+		const collect = (rules, depth = 0) => list(rules).forEach(rule => {
+			if (7 === rule.type) { // CSSRule.KEYFRAMES_RULE
+				names.add(svgPlainName(rule.name));
+			} else if ((4 === rule.type || 12 === rule.type) && depth < maxDepth) { // MEDIA_RULE, SUPPORTS_RULE
+				collect(rule.cssRules, depth + 1);
+			}
+		});
+		sheets.forEach(sheet => collect(sheet?.cssRules));
+
+		const print = (rules, id, depth = 0) => list(rules).map(rule => {
+			if (1 === rule.type) { // STYLE_RULE: only the declarations, a nested rule could reach out of the icon
+				// :root is the icon's root, as in the icon's own file (:root{--speed:2s} is common)
+				const plain = svgUnscope(rule.selectorText).replace(/:where\(\.bPlSvg-[0-9a-z]+\)/g, ':root');
+				const selector = id ? plain.replace(/:root(?![\w-])/gi, `:where(.bPlSvg-${id})`) : plain;
+				const declarations = svgAnimationNames(rule.style.cssText, names, id);
+
+				return `${id ? `:where(.bPlSvg-${id}) :is(${selector}), :where(.bPlSvg-${id}):is(${selector})` : selector}{${declarations}}`;
+			}
+			if (7 === rule.type) {
+				const name = svgPlainName(rule.name);
+
+				return svgIdentPattern.test(name) ? `@keyframes ${id ? `${name}-bPlSvg-${id}` : name}{${list(rule.cssRules).map(({ keyText, style }) => `${keyText}{${style.cssText}}`).join('')}}` : '';
+			}
+			if ((4 === rule.type || 12 === rule.type) && depth < maxDepth) {
+				return `@${4 === rule.type ? 'media' : 'supports'} ${4 === rule.type ? rule.media.mediaText : rule.conditionText}{${print(rule.cssRules, id, depth + 1)}}`;
+			}
+
+			return '';
+		}).join('');
+
+		// The id comes from the CSS without any id, so a cleaned icon gets the same one again
+		const plain = sheets.map(sheet => print(sheet?.cssRules, '')).join('\n');
+		let hash = 5381;
+		for (let i = 0; i < plain.length; i++) {
+			hash = ((hash * 33) ^ plain.charCodeAt(i)) >>> 0;
+		}
+		const id = hash.toString(36);
+
+		const css = sheets.map(sheet => print(sheet?.cssRules, id));
+		sheets.forEach(sheet => sheet?.ownerNode?.remove());
+
+		return { css, id, names };
 	}
 
 	// The output is injected as HTML, which reads some elements differently from XML:
@@ -578,6 +729,11 @@ export class SVGSanitizer {
 				return;
 			}
 
+			// A gradient may take its colours from another gradient of this icon (Inkscape, Illustrator)
+			if (('href' === lowerName || 'xlink:href' === lowerName) && /^#[^\s"'()\\<>]+$/.test(value) && ['lineargradient', 'radialgradient'].includes(element.localName.toLowerCase())) {
+				return;
+			}
+
 			const baseName = lowerName.replace('xlink:', '');
 			if (!this.allowedAttributeSet.has(lowerName) && !this.allowedAttributeSet.has(baseName)) {
 				element.removeAttribute(name);
@@ -616,7 +772,8 @@ export class SVGSanitizer {
 			return false;
 		}
 
-		const css = this.stripCssComments(value).replace(/url\(\s*(['"]?)#[\w.:-]*\1\s*\)/gi, '');
+		// Any name of a fragment, quoted or not (Illustrator: url(#Dégradé_sans_nom), url(#_x31_))
+		const css = this.stripCssComments(value).replace(/url\(\s*(?:'#[^'"()\\]*'|"#[^'"()\\]*"|#[^'"()\\\s]*)\s*\)/gi, '');
 
 		// The properties (-ms-)behavior and (-moz-)binding, not overscroll-behavior or scroll-behavior. An
 		// escaped name (\62 ehavior) has a backslash, which cssLoadsResource() refuses anyway.
@@ -658,7 +815,9 @@ export class SVGSanitizer {
 // Shared instance: rebuilding the allow lists on every render is wasted work,
 // and a render sink can run this hundreds of times on one page. Memoise the
 // result at the call site (useMemo on the raw markup) rather than re-sanitizing.
-export const svgSanitizer = new SVGSanitizer();
+// PURE: the constructor only builds the allow lists, so a bundle that uses no SVG function can drop
+// the class (and the fetch() of sanitizeFile) instead of keeping it for this line.
+export const svgSanitizer = /*#__PURE__*/ new SVGSanitizer();
 
 export const sanitizeSVG = (svg) => svgSanitizer.sanitize(svg);
 

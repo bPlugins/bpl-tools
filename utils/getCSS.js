@@ -13,6 +13,40 @@ const safeCSSUrl = (url) => {
 import { gradient as defaultGradient, mobileBreakpoint, primaryColor300, tabBreakpoint } from './data';
 import { isGoogleFontsOn } from './googleFonts';
 
+// One part of a value made of several (0 10px, a shadow's offsets). A part that is filled in but
+// can't be used becomes the fallback: leaving it out would move the next parts into its place
+// (0 10px -> 10px). An empty part stays empty, as before.
+const cssPart = (value, fallback = '0') => sanitizeCSSValue(value) || ([undefined, null, ''].includes(value) ? '' : fallback);
+
+// A font name for a quoted CSS string. L'Oswald, Avenir Image (Pro) and Dégradé keep their letters;
+// only what could end the string, the rule or the <style> element goes, and control characters.
+// A name with an apostrophe is put in double quotes (fontFamilyCSS), so the apostrophe can stay.
+const fontName = (name) => 'string' === typeof name ? name
+	// eslint-disable-next-line no-control-regex
+	.replace(/[\u0000-\u001F\u007F]+/g, ' ')
+	.replace(/["\\{}<>;]/g, '')
+	.trim() : '';
+
+const fontFamilyCSS = (name) => name.includes("'") ? `"${name}"` : `'${name}'`;
+
+// A generic family (sans-serif) or a list of plain names; anything else falls back to sans-serif,
+// because a bad fallback would make the browser drop the whole font-family declaration.
+const fontCategoryCSS = (category) => {
+	const value = sanitizeCSSValue(category);
+
+	return /^-?[a-z_][\w-]*(?:\s*,\s*-?[a-z_][\w-]*)*$/i.test(value) ? value : 'sans-serif';
+};
+
+// A font name in a Google Fonts address: a space is +, and everything but letters, digits and - _ . ~
+// is percent-encoded, so no quote or bracket can reach the url() it is printed in.
+const fontQuery = (name) => name.split(' ').map(word => word.replace(/[^\p{L}\p{N}\p{M}\-_.~]/gu, char => {
+	try {
+		return encodeURIComponent(char).replace(/[!'()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+	} catch {
+		return ''; // A lone surrogate can't be encoded
+	}
+})).join('+');
+
 // Nothing is printed when the value is empty or the cleaning leaves nothing of it. The number 0 is a
 // value (opacity: 0, z-index: 0), although isExist() treats it as empty.
 export const isValidCSS = (p, v) => {
@@ -46,10 +80,12 @@ export const getBorderCSS = (border) => {
 		const bSide = 'string' === typeof side ? side.toLowerCase() : 'all';
 		return bSide?.includes('all') || bSide?.includes(s);
 	}
-	const borderCSS = `${sanitizeCSSValue(width)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)}`;
+	// A width that can't be used is 0, so no border, not the browser's medium one
+	const borderWidth = cssPart(width);
+	const borderCSS = `${borderWidth} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)}`;
 
 	const styles = `
-		${!width || parseFloat(width) === 0 ? '' : ['top', 'right', 'bottom', 'left'].map(side => borderSideCheck(side) ? `border-${side}: ${borderCSS};` : '').join('')}
+		${!borderWidth || parseFloat(borderWidth) === 0 ? '' : ['top', 'right', 'bottom', 'left'].map(side => borderSideCheck(side) ? `border-${side}: ${borderCSS};` : '').join('')}
 		${isValidCSS('border-radius', radius)}
 	`;
 
@@ -59,10 +95,11 @@ export const getBorderCSS = (border) => {
 export const getBorderBoxCSS = (border) => {
 	if (!border) return '';
 
-	// Each part is cleaned on its own, so a bad part drops only itself
+	// Each part is cleaned on its own, so a bad part drops only itself. A bad width is 0 (no border),
+	// not left out, which would give the browser's medium border.
 	const generateBorderCSS = (borderObj) => {
 		const { color = '#000000', style = 'solid', width = '0px' } = 'object' === typeof borderObj && borderObj ? borderObj : {};
-		return [width, style, color].map(sanitizeCSSValue).filter(Boolean).join(' ');
+		return [cssPart(width), sanitizeCSSValue(style), sanitizeCSSValue(color)].filter(Boolean).join(' ');
 	}
 
 	if ('object' === typeof border && !Array.isArray(border)) {
@@ -122,11 +159,12 @@ const oneOf = (value, allowed, fallback = '') => allowed.includes(value) ? value
 const shadowValue = (shadow, type, defColor) => {
 	const { hOffset = '0px', vOffset = '0px', blur = '0px', spreed = '0px', color = defColor, isInset = false } = shadow || {};
 
-	const offsetBlur = `${sanitizeCSSValue(hOffset)} ${sanitizeCSSValue(vOffset)} ${sanitizeCSSValue(blur)}`;
+	// A bad part is 0 (cssPart), so the next part can't take its place (blur read as an offset)
+	const offsetBlur = `${cssPart(hOffset)} ${cssPart(vOffset)} ${cssPart(blur)}`;
 
 	return 'text' === type ?
 		`${offsetBlur} ${sanitizeCSSValue(color)}` :
-		`${offsetBlur} ${sanitizeCSSValue(spreed)} ${sanitizeCSSValue(color)} ${isInset ? 'inset' : ''}`;
+		`${offsetBlur} ${cssPart(spreed)} ${sanitizeCSSValue(color)} ${isInset ? 'inset' : ''}`;
 }
 
 export const getMultiShadowCSS = (value, type = 'box') => {
@@ -142,7 +180,7 @@ export const getSeparatorCSS = (separator) => {
 
 	const styles = `
 		${isValidCSS('width', width)}
-		${0 === parseFloat(height) ? '' : `border-top: ${sanitizeCSSValue(height)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)};`}
+		${0 === parseFloat(height) ? '' : `border-top: ${cssPart(height)} ${sanitizeCSSValue(style)} ${sanitizeCSSValue(color)};`}
 	`;
 
 	return styles;
@@ -153,7 +191,8 @@ export const getShadowCSS = (shadow, type = 'box') => shadowValue(shadow, type, 
 export const getSpaceCSS = (space) => {
 	const { side = 2, vertical = '0px', horizontal = '0px', top = '0px', right = '0px', bottom = '0px', left = '0px' } = space || {};
 
-	const styles = (2 === side ? [vertical, horizontal] : [top, right, bottom, left]).map(sanitizeCSSValue).join(' ');
+	// A bad side is 0 (cssPart): left out, the other sides would move (0 10px -> 10px)
+	const styles = (2 === side ? [vertical, horizontal] : [top, right, bottom, left]).map(part => cssPart(part)).join(' ');
 
 	return styles;
 }
@@ -161,7 +200,8 @@ export const getSpaceCSS = (space) => {
 export const getTypoCSS = (selector, typo, isFamily = true) => {
 	const { fontFamily = 'Default', fontCategory = 'sans-serif', fontVariant = 400, fontWeight, isUploadFont = true, fontSize = { desktop: null, tablet: null, mobile: null }, fontStyle, textTransform, textDecoration, lineHeight, letterSpace } = typo || {};
 
-	const isEmptyFamily = !isFamily || 'string' !== typeof fontFamily || !fontFamily || 'Default' === fontFamily;
+	const family = fontName(fontFamily);
+	const isEmptyFamily = !isFamily || !family || 'Default' === fontFamily;
 	const desktopFontSize = fontSize?.desktop || fontSize;
 	const tabletFontSize = fontSize?.tablet || desktopFontSize;
 	const mobileFontSize = fontSize?.mobile || tabletFontSize;
@@ -184,11 +224,12 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 
 		const text = value.trim();
 
-		if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)) {
+		// \d+(?:\.\d*)? and not \d+\.?\d*: that one tries every split of a long digit run (30,000 digits froze the page)
+		if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) {
 			return `${text}px`;
 		}
 
-		const isLength = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:px|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|q|mm|cm|in|pt|pc|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))$/i.test(text);
+		const isLength = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?(?:px|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|q|mm|cm|in|pt|pc|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))$/i.test(text);
 		const isFunction = /^(?:calc|clamp|min|max|var|env)\(.*\)$/is.test(text);
 		const canCheck = 'undefined' !== typeof CSS && 'function' === typeof CSS.supports;
 
@@ -196,7 +237,7 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 	}
 
 	const styles = `
-		${isEmptyFamily ? '' : `font-family: '${sanitizeCSSValue(fontFamily).replace(/['"]/g, '')}', ${sanitizeCSSValue(fontCategory)};`}
+		${isEmptyFamily ? '' : `font-family: ${fontFamilyCSS(family)}, ${fontCategoryCSS(fontCategory)};`}
 		${isValidCSS('font-weight', fontWeight)}
 		${isValidCSS('font-size', checkUnit(desktopFontSize))}
 		${isValidCSS('font-style', fontStyle)}
@@ -211,12 +252,13 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 	const variant = String(fontVariant ?? '');
 	const linkQuery = !fontVariant || 400 === fontVariant ? '' : '400i' === variant ? ':ital@1' : variant.includes('00i') ? `: ital, wght@1, ${variant.replace('00i', '00')} ` : `: wght@${variant} `;
 
-	const link = isEmptyFamily ? '' : `https://fonts.googleapis.com/css2?family=${fontFamily?.split(' ').join('+')}${linkQuery.replace(/ /g, '')}&display=swap`;
+	const link = isEmptyFamily ? '' : `https://fonts.googleapis.com/css2?family=${fontQuery(family)}${linkQuery.replace(/ /g, '')}&display=swap`;
+	const importURL = sanitizeCSSValue(link).replace(/[()'"\\\s]/g, '');
 
 	return {
 		// The link sits in an unquoted url(), so it must not contain quotes, parentheses, backslashes or whitespace
 		// Only once the plugin has turned Google Fonts on (setGoogleFonts in utils/googleFonts.js): off by default
-		googleFontLink: !isGoogleFontsOn() || !isUploadFont || isEmptyFamily ? '' : `@import url(${sanitizeCSSValue(link).replace(/[()'"\\\s]/g, '')});`,
+		googleFontLink: !isGoogleFontsOn() || !isUploadFont || isEmptyFamily || !importURL ? '' : `@import url(${importURL});`,
 		styles: `${selector}{
 			${styles}
 		}
@@ -271,7 +313,7 @@ const getImagePosition = (img) => {
 
 	// Every value is cleaned (isValidCSS), so a saved one can't leave its declaration or rule
 	return `
-		${isValidCSS('background-position', 'custom' === position ? `${sanitizeCSSValue(xPosition)} ${sanitizeCSSValue(yPosition)}`.trim() : position)}
+		${isValidCSS('background-position', 'custom' === position ? `${cssPart(xPosition)} ${cssPart(yPosition)}`.trim() : position)}
 		${isValidCSS('background-attachment', attachment)}
 		${isValidCSS('background-repeat', repeat)}
 		${isValidCSS('background-size', 'custom' === size ? `${sanitizeCSSValue(customSize)} auto` : size)}

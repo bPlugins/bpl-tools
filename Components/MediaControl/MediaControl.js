@@ -5,6 +5,22 @@ import { useState } from 'react';
 
 import './MediaControl.scss';
 import Label from '../Label/Label';
+import { sanitizeURL } from '../../utils/common';
+
+// The SVG preview of MediaArea: the value is SVG markup or the address of a file. Markup is encoded, as
+// a # (fill='#fff') would end the data: address; an address is used as it is, if it is http(s), relative
+// or an image data: address (javascript: and the like give no picture).
+const svgSrc = (svg) => {
+	if ('string' !== typeof svg || !svg.trim()) {
+		return undefined;
+	}
+	if (svg.trim().startsWith('<')) {
+		return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+	}
+	const url = sanitizeURL(svg, ['http:', 'https:', 'blob:', 'data:']);
+
+	return url && (!/^data:/i.test(url) || /^data:image\//i.test(url)) ? url : undefined;
+};
 
 /**
 	* InlineMediaUpload component
@@ -128,7 +144,7 @@ export const MediaArea = (props) => {
 		}
 	}
 
-	const image = (open) => isSvgEnabled ? <img src={`data:image/svg+xml;utf8,${value?.url || defaults}`} alt='' className='mediaImage' {...imgProps(open)} style={{ height, width }} /> : <img className='mediaImage' src={value?.url || defaults} alt='' {...imgProps(open)} style={{ height, width }} />;
+	const image = (open) => isSvgEnabled ? <img src={svgSrc(value?.url || defaults)} alt='' className='mediaImage' {...imgProps(open)} style={{ height, width }} /> : <img className='mediaImage' src={value?.url || defaults} alt='' {...imgProps(open)} style={{ height, width }} />;
 
 
 	return <div style={style} className={`bPlMediaArea ${className}`}>

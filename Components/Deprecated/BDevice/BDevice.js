@@ -6,12 +6,15 @@
  */
 
 import { useEffect, useState } from 'react';
+import { __ } from '@wordpress/i18n';
 
 import './BDevice.scss';
 import { desktopIcon, tabletIcon, mobileIcon } from '../../../utils/icons';
 
 const BDevice = ({ device = 'desktop', onChange, className = 'iconButton', style }) => {
 	const [show, setShow] = useState(false);
+
+	const titles = { desktop: __('Desktop'), tablet: __('Tablet'), mobile: __('Mobile') };
 
 	// One listener while mounted (it closes the popup on a click elsewhere)
 	useEffect(() => {
@@ -21,7 +24,7 @@ const BDevice = ({ device = 'desktop', onChange, className = 'iconButton', style
 	}, []);
 
 	return <div className={'bDevice'} style={style}>
-		{!show && <button className={className} title={device[0].toUpperCase() + device.slice(1)} onClick={(event) => {
+		{!show && <button className={className} type='button' title={titles[device] || device} onClick={(event) => {
 			setShow(true);
 			event.stopPropagation();
 		}}>
@@ -33,7 +36,7 @@ const BDevice = ({ device = 'desktop', onChange, className = 'iconButton', style
 				{ value: 'desktop', icon: desktopIcon },
 				{ value: 'tablet', icon: tabletIcon },
 				{ value: 'mobile', icon: mobileIcon }
-			].map(({ icon, value }) => <button key={value} className={className} title={value[0].toUpperCase() + value.slice(1)} onClick={() => {
+			].map(({ icon, value }) => <button key={value} className={className} type='button' title={titles[value]} onClick={() => {
 				onChange(value);
 				setShow(false);
 			}}>{icon}</button>)}

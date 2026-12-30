@@ -9,7 +9,8 @@ const useAccessCounts = (nonce, type, enabled, ajaxAction) => {
 	const [counts, setCounts] = useState(null);
 
 	useEffect(() => {
-		if (!enabled || !nonce) {
+		// Without wp-util the counts are left out, as when their request fails
+		if (!enabled || !nonce || !window.wp?.ajax) {
 			return undefined;
 		}
 

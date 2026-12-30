@@ -47,6 +47,8 @@ const Onboarding = (props) => {
 	// Set when the final save fails: the next Exit or Finish leaves without
 	// saving, so a server that keeps failing cannot trap the user here.
 	const [saveFailed, setSaveFailed] = useState(false);
+	// A field changed since the last save: that save's error no longer applies, so it is hidden.
+	const [isEdited, setIsEdited] = useState(false);
 
 	const params = { nonce };
 	if (ajaxModel) {
@@ -70,13 +72,18 @@ const Onboarding = (props) => {
 	const isFirst = 0 === current;
 	const isLast = current === steps.length - 1;
 
-	// A change after a failed final save is new data, so the next Finish tries to save it again.
+	// A change after a failed save is new data: the next Finish tries to save it again, and the old
+	// error goes away.
 	const handleChange = (id, value) => {
 		setValues(prev => ({ ...prev, [id]: value }));
 		setSaveFailed(false);
+		setIsEdited(true);
 	};
 
-	const persist = (extra = {}) => saveData?.({ ...values, ...extra, step: step.key || '' });
+	const persist = (extra = {}) => {
+		setIsEdited(false);
+		return saveData?.({ ...values, ...extra, step: step.key || '' });
+	};
 
 	const handleNext = () => {
 		// Informational steps have nothing to persist — skip the round-trip.
@@ -170,7 +177,7 @@ const Onboarding = (props) => {
 				isSaving={isLeaving}
 				error={saveFailed
 					? __('Could not save your settings. Click again to leave without saving.')
-					: (isError ? __('Could not save your settings. Please try again.') : '')}
+					: (isError && !isEdited ? __('Could not save your settings. Please try again.') : '')}
 				finishButton={finishButton}
 				exitUrl={exitUrl}
 				onChange={handleChange}

@@ -21,7 +21,9 @@ const reducer = (state = initialState, action) => {
 		case 'SAVE_START':
 			return { ...state, isSaving: true, error: '' };
 		case 'SAVE_DONE':
-			return { ...state, isSaving: false, palette: action.palette, saved: action.palette };
+			// A colour changed while saving stays, as an unsaved change: only the palette that was sent is
+			// replaced by what the server stored.
+			return { ...state, isSaving: false, palette: (state.palette || savedPalette(state)) === action.sent ? action.palette : state.palette, saved: action.palette };
 		case 'SAVE_FAIL':
 			return { ...state, isSaving: false, error: action.error };
 		default:
@@ -63,7 +65,7 @@ const actions = {
 		try {
 			const settings = await apiFetch({ path: '/wp/v2/settings', method: 'POST', data: { [option]: optionKey ? { [optionKey]: palette } : palette } });
 			const stored = optionKey ? settings?.[option]?.[optionKey] : settings?.[option];
-			dispatch({ type: 'SAVE_DONE', palette: stored || palette });
+			dispatch({ type: 'SAVE_DONE', palette: stored || palette, sent: current });
 		} catch (error) {
 			dispatch({ type: 'SAVE_FAIL', error: error?.message || __('Could not save the colors.') });
 		}

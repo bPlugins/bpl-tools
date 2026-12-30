@@ -36,6 +36,9 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - `sanitizeCustomCSS` removes a Google Fonts `@import` whole (its address holds `;`), reads `\r\n` as one line break so `@\69\r\nmport` is caught, and drops text that keeps forming new removals after 10 passes.
 - `escapeHTML` and the Custom CSS `@import` scan stay fast on long unclosed tags, strings and `url(` (100 KB took seconds).
 - The colour palette CSS cleans every colour with `sanitizeCSSValue`.
+- `sanitizeSVG` limits an icon's `<style>` to that icon: every rule matches only the icon (`:where(.bPlSvg-<hash>)`, no added weight), `@keyframes` get a name per icon, `@media` / `@supports` stay and other @-rules go. **Behaviour change:** an icon can no longer style the page. Gradient names with accents (`url(#Dégradé_sans_nom)`) and a gradient's `href="#id"` to another gradient of the icon now work.
+- **Behaviour change:** Advanced custom CSS is limited to its own block (`Advanced/scopeCSS.js`): rules for `body`, the theme or other blocks no longer apply, `@font-face`, `@layer` and other page-wide rules are dropped, `@keyframes` get a name per block. Each block gets its own `<style>`, so an unclosed `{` or quote can't remove the next block's CSS. The readme says how plugins must still strip `data-bblocks-advanced` for users without `unfiltered_html`.
+- The Template Library refuses template markup with a script, an `on…` attribute or a `javascript:` address, in the preview and on import. Thumbnails set `referrerPolicy` before `src`, so a reopened library no longer sends the site address.
 
 ### WordPress.org
 
@@ -69,11 +72,20 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - `Button` with `disabled` looks disabled. `BButtonGroup` buttons are `type="button"` with `aria-pressed`. The Template Library consent note uses an info icon, with a warning style.
 - `getGradientCSS`, `getTypoCSS` and `getBorderCSS` no longer throw on malformed saved values (colours not an array, a number as font family or side).
 - `CustomCodeEditor` no longer imports the CSS worker it never used (`useWorker: false`).
+- `getTypoCSS` keeps font names with an apostrophe or brackets (`L'Oswald`, `Avenir Image (Pro)`) and encodes them in the Google Fonts address; an empty category falls back to `sans-serif`. A font size of many digits no longer freezes the page.
+- In spacing, shadow and border values a part that is not valid becomes `0`, so the other parts keep their place.
+- `HexColorControl` adds the transparency once (`#ff000080`, was `#ff00008080`); `ColorControl` works without theme colours.
+- `BoxControl` can edit two named sides, accepts an empty value and its buttons have a type and a label. `Typography` keeps a size saved as text as the desktop size. `MediaArea` encodes SVG previews and refuses unsafe addresses.
+- `CustomCodeEditor` also saves when it loses focus, so text can't move to the next item in a shared editor. Pricing shows a dash for an empty price and only the periods that have one. A failed Blocks switch goes back. The Onboarding error clears after an edit. Global Colors keeps a colour changed during a save.
+- The Template Library shows an error instead of crashing without `wp-util`; its close button reacts to Enter and Space, and Preview / Favourite show with the keyboard and on touch screens.
+- `/*#__PURE__*/` on the shared `svgSanitizer`, so a build that doesn't use it drops the SVG cleaner (and its `fetch`).
+- `normalize-js-pot.js` keeps strings from any library folder next to the plugin (`../bpl-tools-pro/` too), not from `node_modules`. `release.sh` / `source-ref.sh` say why when the tags can't be fetched, and tag notes keep their `###` headings.
 
 ### Translations
 
 - Colour role names, palette messages, `useWPOptionQuery` errors and the `Device` labels go through `__()`.
 - `i18n/babel-plugin-text-domain.js` finds library files by real path, by a folder named `bpl-tools` / `bpl-tools-pro`, or by `package.json` name, and warns once about other outside files. A plugin built with the Pro copy now also adds its domain in `bpl-tools/` files.
+- `BoxControl` side names, `BDevice` titles and the `Badge` default "NEW" are translatable.
 
 ### Package
 
@@ -88,6 +100,7 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 
 - PHP samples: `GetCSS::cssValue()` mirrors `sanitizeCSSValue()`, with no `extract()`; `wp_safe_remote_get`; `edit_pages` / `manage_options` checks answer 403; `is_scalar` checks; translatable messages.
 - Requirements: Node 22.19 for the library's own `npm ci`; `@wordpress/scripts` 27.9 in the plugin. Folder tree and rebuild steps updated.
+- Onboarding readme: the nonce matches the handler, the sample reads back the saved options, `trendIcon` replaces the padlock, and the redirect runs once and not during AJAX. Template Library readme: `prefix` in the Quick Start, `wp_kses_post()` for template content, imported images and the referrer. The main readme's control sample builds. "Never shared" is now "Not shared while you browse".
 
 ### Corrections to the 3.2.0 notes
 

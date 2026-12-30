@@ -121,7 +121,20 @@ const Modal = (props) => {
 					>{() => <></>}</TabPanel>
 				</div>}
 
-				<div onClick={() => setShow(false)} className='modalHeaderClose' role='button' aria-label={__('Close')} tabIndex={0}>
+				<div
+					onClick={() => setShow(false)}
+					// A role='button' must answer the keys a button answers
+					onKeyDown={(e) => {
+						if ('Enter' === e.key || ' ' === e.key) {
+							e.preventDefault();
+							setShow(false);
+						}
+					}}
+					className='modalHeaderClose'
+					role='button'
+					aria-label={__('Close')}
+					tabIndex={0}
+				>
 					{closeIcon}
 				</div>
 			</header>

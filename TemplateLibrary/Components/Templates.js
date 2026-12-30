@@ -17,14 +17,13 @@
 	* @props pricingUrl (optional): 'https://bplugins.com/pricing/' (String)
 	*/
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { BlockPreview } from '@wordpress/block-editor';
-import { parse } from '@wordpress/blocks';
 import { Spinner } from '@wordpress/components';
 
 import { sanitizeURL } from '../../utils/common';
-import { ajaxErrorText } from '../utils';
+import { ajaxErrorText, parseSafeMarkup } from '../utils';
 import { externalIcon, plusIcon, heartIcon, heartFillIcon, trendIcon } from '../../utils/icons';
 
 const isProItem = (item) => Array.isArray(item.category) && item.category.includes('pro');
@@ -32,6 +31,14 @@ const isProItem = (item) => Array.isArray(item.category) && item.category.includ
 // A template can be imported when the plugin's PHP sent its content. One without content is
 // listed only: its button links to where the template is available.
 const hasContent = (item) => !!item.original_content;
+
+// Shown when a template has no thumbnail. Markup with a script in it gets no preview (parseSafeMarkup),
+// and it is read once, not on every render of the list.
+const TemplatePreview = ({ content }) => {
+	const blocks = useMemo(() => parseSafeMarkup(content), [content]);
+
+	return blocks ? <BlockPreview blocks={blocks} viewportWidth={1600} /> : null;
+};
 
 const Templates = ({
 	canImport = hasContent,
@@ -107,6 +114,13 @@ const Templates = ({
 							'aria-label': isLoading === ID ? __('Importing…') : undefined,
 							onClick: () => {
 								if (isLoading) return;
+
+								// Without wp-util there is nothing to send the request with
+								if (!window.wp?.ajax) {
+									setImportError({ id: ID, message: __('Import failed. Please try again.') });
+									return;
+								}
+
 								setIsLoading(ID);
 								setImportError(null);
 
@@ -131,7 +145,11 @@ const Templates = ({
 												.replaceAll(`\\\\u003c/em\\\\u003e`, '</em>');
 
 											try {
-												const blocks = parse(content);
+												// null when the markup holds a script
+												const blocks = parseSafeMarkup(content);
+												if (!blocks) {
+													throw new Error('The template holds a script, or no blocks could be read from it.');
+												}
 												wp.data.dispatch('core/block-editor').insertBlocks(blocks);
 												setShow(false);
 											} catch (error) {
@@ -162,6 +180,7 @@ const Templates = ({
 									</a>}
 
 									<button
+										type='button'
 										className={`templateFavoriteBtn ${isFav ? 'isFav' : ''}`}
 										aria-pressed={isFav}
 										aria-label={isFav ? __('Remove from favorites') : __('Add to favorites')}
@@ -175,8 +194,10 @@ const Templates = ({
 
 								<div className='templateMedia'>
 									{thumbnail ?
-										<img src={thumbnail} alt={title} className='templateThumbnail' referrerPolicy='no-referrer' /> :
-										original_content ? <BlockPreview blocks={parse(original_content)} viewportWidth={1600} /> : null}
+										// referrerPolicy before src: React sets them in this order, and an image the page has
+										// already loaded is fetched again at once when src is set, with the page's policy
+										<img referrerPolicy='no-referrer' src={thumbnail} alt={title} className='templateThumbnail' /> :
+										original_content ? <TemplatePreview content={original_content} /> : null}
 								</div>
 							</div>
 

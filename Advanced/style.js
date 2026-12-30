@@ -2,8 +2,6 @@ import generateCSS from './generateCSS';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const advancedEls = document.querySelectorAll('[data-bblocks-advanced]');
-	const style = document.createElement('style');
-	let css = '';
 
 	const regenerateCSS = (element) => {
 		const dataAdvanced = element.getAttribute('data-bblocks-advanced');
@@ -22,8 +20,13 @@ document.addEventListener('DOMContentLoaded', () => {
 					}, 0);
 				}
 
-				const newCSS = generateCSS(element.id, advanced);
-				css += newCSS;
+				// One <style> per block: CSS the browser can't read in one block can't reach the next
+				const css = generateCSS(element.id, advanced);
+				if (css.trim()) {
+					const style = document.createElement('style');
+					style.textContent = css;
+					document.head.appendChild(style);
+				}
 				element.removeAttribute('data-bblocks-advanced');
 			} catch (error) {
 				// eslint-disable-next-line no-console
@@ -35,9 +38,4 @@ document.addEventListener('DOMContentLoaded', () => {
 	advancedEls.length && advancedEls.forEach(advancedEl => {
 		regenerateCSS(advancedEl);
 	});
-
-	if (css) {
-		style.textContent = css;
-		document.head.appendChild(style);
-	}
 });

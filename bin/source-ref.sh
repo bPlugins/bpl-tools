@@ -26,6 +26,8 @@ repo_url=$(git -C "$TOOLS" remote get-url origin | sed -E 's#^git@github.com:#ht
 repo_label=${repo_url#https://}
 
 fail() { echo "✖ bpl-tools: $*" >&2; exit 1; }
+# A tag moved on GitHub makes the fetch fail (would clobber existing tag); -q hides git's reason, so name it
+fetch_tags() { git -C "$TOOLS" fetch -q origin --tags || fail "could not fetch the tags in $TOOLS. If a tag was moved on GitHub, your copy still has the old one; to see which: git -C '$TOOLS' fetch origin --tags"; }
 has_readme_line() { [ -f "$README" ] && grep -q "$README_LINE" "$README"; }
 
 # Commit a tag points at on GitHub (empty when the tag isn't there)
@@ -44,7 +46,7 @@ check() {
 $dirty"
 
 	sha=$(git -C "$TOOLS" rev-parse HEAD)
-	git -C "$TOOLS" fetch -q origin --tags
+	fetch_tags
 	tag=$(git -C "$TOOLS" describe --exact-match --tags --match 'v[0-9]*' HEAD 2>/dev/null) ||
 		fail "bpl-tools is at $(git -C "$TOOLS" rev-parse --short HEAD), which is not a released version. Release one first:
   cd ../bpl-tools && npm run release:patch   (or release:minor / release:major)
@@ -89,7 +91,7 @@ verify() {
 
 confirm() {
 	recorded
-	git -C "$TOOLS" fetch -q origin --tags
+	fetch_tags
 	local remote
 	remote=$(remote_tag_commit "$rec_tag")
 	[ -n "$remote" ] || fail "tag $rec_tag is not on GitHub. Push it: git -C ../bpl-tools push origin refs/tags/$rec_tag"

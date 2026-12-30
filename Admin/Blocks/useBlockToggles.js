@@ -33,6 +33,10 @@ const useBlockToggles = (disabledBlocks, status, onChange) => {
 		} else if ('success' === status || 'error' === status) {
 			setToast('success' === status ? { message: __('Saved successfully!'), type: 'success' } : { message: __('Failed to save'), type: 'error' });
 			setIsSaving(false);
+			// Not saved: show what the site still has (the parent's list), not the switch just pressed
+			if ('error' === status && disabledBlocks) {
+				setDisableBlockName(disabledBlocks);
+			}
 			timer = setTimeout(() => setToast(null), 3000);
 		}
 

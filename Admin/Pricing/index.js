@@ -49,7 +49,8 @@ export { getCheckoutUrl };
 
 const formatPrice = (amount) => {
 	const num = typeof amount === 'string' ? parseFloat(amount) : amount;
-	if (isNaN(num)) return '—';
+	// An empty price (null) has no number to show
+	if (null === num || undefined === num || isNaN(num)) return '—';
 	return Number.isInteger(num) ? String(num) : num.toFixed(2);
 };
 
@@ -73,10 +74,11 @@ const Pricing = ({ pricingInfo, options, product = {} }) => {
 		const singlePrices = plan?.pricing?.[0];
 
 		if (singlePrices && typeof singlePrices === 'object') {
+			// Only the periods that have a price: a cycle with an empty (null) price can't be bought
 			const all = [];
-			if (singlePrices.monthly !== undefined) all.push({ name: 'monthly', label: __('Monthly') });
-			if (singlePrices.annual !== undefined) all.push({ name: 'annual', label: __('Yearly'), isDefault: true });
-			if (singlePrices.lifetime !== undefined) all.push({ name: 'lifetime', label: __('Lifetime') });
+			if (null != singlePrices.monthly) all.push({ name: 'monthly', label: __('Monthly') });
+			if (null != singlePrices.annual) all.push({ name: 'annual', label: __('Yearly'), isDefault: true });
+			if (null != singlePrices.lifetime) all.push({ name: 'lifetime', label: __('Lifetime') });
 
 			const filtered = all.filter(cc => enabledCycles.includes(cc.name));
 			const c = filtered.length ? filtered : all; // fall back to all if config filters everything out

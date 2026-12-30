@@ -55,7 +55,10 @@ const CustomCodeEditor = (props) => {
 		if (null === pendingRef.current) setDraft(null);
 	}, [value]);
 
-	// Text typed just before the editor closes is saved, not lost
+	// Text typed just before the editor closes is saved, not lost. It is also saved when the editor loses
+	// the focus (onBlur below): one editor may serve several items (ItemsPanel design='single'), and a
+	// click on the next item blurs it first, so the text can't end up in that item. A plugin that
+	// switches the item without a click should give the editor a key per item.
 	useEffect(() => save, [save]);
 
 	return <div className="bPlCustomCodeEditor">
@@ -64,6 +67,7 @@ const CustomCodeEditor = (props) => {
 			theme="monokai"
 			name={`advEditor-${id}`}
 			onChange={debouncedOnChange}
+			onBlur={save}
 			fontSize={14}
 			lineHeight={19}
 			height={height}

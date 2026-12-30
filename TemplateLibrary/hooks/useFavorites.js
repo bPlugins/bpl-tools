@@ -24,6 +24,12 @@ const useFavorites = (nonce, prefix, enabled) => {
 	useEffect(() => {
 		if (!enabled || !nonce || !prefix || 'loaded' === status) return undefined;
 
+		// Without wp-util there is nothing to load with: the normal error, not a crash
+		if (!window.wp?.ajax) {
+			setStatus('error');
+			return undefined;
+		}
+
 		let cancelled = false;
 		setStatus('loading');
 

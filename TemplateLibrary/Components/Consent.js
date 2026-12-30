@@ -69,7 +69,7 @@ const Consent = ({ consent, onConsent, consentBusy, consentError }) => {
 
 				<p className='templatesConsentNever'>
 					{shieldIcon}
-					<span><strong>{__('Never shared:')}</strong> {__('your site address or any of your content.')}</span>
+					<span><strong>{__('Not shared while you browse:')}</strong> {__('your site address or any of your content.')}</span>
 				</p>
 			</div>
 
