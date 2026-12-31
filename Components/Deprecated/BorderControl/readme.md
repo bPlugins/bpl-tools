@@ -29,7 +29,7 @@ Add an attribute in `block.json` file.
 ### Settings.js
 
 ```jsx
-import { BorderControl } from '../../Components';
+import { BorderControl } from '../../Components/Deprecated';
 
 const { border } = attributes;
 
@@ -42,7 +42,7 @@ More props in [Options](#options).
 
 ### Style.js
 ```jsx
-import { getBorderCSS } from '../../Components/utils/getCSS';
+import { getBorderCSS } from '../../utils/getCSS';
 
 const { border } = attributes;
 
@@ -92,6 +92,8 @@ public static function getBorderCSS( $border ) {
 And use in a style tag in `php`.
 ```php
 <?php
+use MyPlugin\GetCSS; // the class from the Typography readme, in your plugin's namespace
+
 $border = $attributes['border'] ?? [];
 
 // '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().
@@ -108,7 +110,7 @@ ob_start(); ?>
 
 ## Options
 ### Props
-Set this options as props of `<Background />` component that used in `Settings.js`.
+Set this options as props of `<BorderControl />` component that used in `Settings.js`.
 
 <br />
 
@@ -123,7 +125,7 @@ Use it to set any `className`.
 
 ### label
 
-Use a custom label for background component
+Use a custom label. Default: `Border:`
 
 - Type: `String`
 - Required: No
@@ -132,7 +134,7 @@ Use a custom label for background component
 
 ### value
 
-The current value of the background.
+The current value of the border: `{ width, style, color, side, radius }`.
 
 - Type: `Object`
 - Required: Yes
@@ -157,33 +159,9 @@ Use defaults value to give option for reset the value.
 
 <br />
 
-### isSolid
+### colorFallback
 
-If don't want to use solid background, set it to `false`.
+The colour the block shows while no border colour is saved, e.g. `var(--apb-color-border, #0c0d3c1a)`. With it, resetting the colour empties the value.
 
-**Note**: if set `false`, also use in `getBackgroundCSS` function like `getBackgroundCSS(background, false)`.
-
-- Type: `Boolean`
-- Required: No
-
-<br />
-
-### isGradient
-
-If don't want to use gradient background, set it to `false`.
-
-**Note**: if set `false`, also use in `getBackgroundCSS` function like `getBackgroundCSS(background, true, false)`.
-
-- Type: `Boolean`
-- Required: No
-
-<br />
-
-### isImage
-
-If don't want to use image background, set it to `false`.
-
-**Note**: if set `false`, also use in `getBackgroundCSS` function like `getBackgroundCSS(background, true, true, false)`.
-
-- Type: `Boolean`
+- Type: `String`
 - Required: No

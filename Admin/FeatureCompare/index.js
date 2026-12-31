@@ -42,9 +42,9 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 
 		if (singlePrices && typeof singlePrices === 'object') {
 			const c = [];
-			if (singlePrices.monthly !== undefined) c.push({ name: 'monthly', label: __('Monthly'), short: __('/mo · billed monthly') });
-			if (singlePrices.annual !== undefined) c.push({ name: 'annual', label: __('Yearly'), short: __('/yr · billed yearly'), isDefault: true });
-			if (singlePrices.lifetime !== undefined) c.push({ name: 'lifetime', label: __('Lifetime'), short: __('one-time') });
+			if (null != singlePrices.monthly) c.push({ name: 'monthly', label: __('Monthly'), short: __('/mo · billed monthly') });
+			if (null != singlePrices.annual) c.push({ name: 'annual', label: __('Yearly'), short: __('/yr · billed yearly'), isDefault: true });
+			if (null != singlePrices.lifetime) c.push({ name: 'lifetime', label: __('Lifetime'), short: __('one-time') });
 			setCycles(c);
 			setCycle(c.find(cc => cc.isDefault)?.name || c[0]?.name || '');
 		} else {
@@ -56,7 +56,8 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 	if (!product?.id) return null;
 
 	const visiblePlans = getVisiblePlans(product, planNames);
-	const proPlan = visiblePlans.find(p => p.name !== 'free');
+	const paidPlans = visiblePlans.filter(p => p.name !== 'free');
+	const proPlan = paidPlans[0];
 
 	const baseFeatures = visiblePlans[visiblePlans.length - 1]?.features || [];
 	const features = baseFeatures.map(bf => {
@@ -73,7 +74,17 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 		});
 	});
 
+	// Pro includes everything in Free: a feature listed only in the free plan's data is ticked in
+	// every paid column too, not shown as "Not included".
 	const freePlan = visiblePlans.find(p => p.name === 'free');
+	if (freePlan) {
+		const paidPlanIds = visiblePlans.filter(p => p !== freePlan).map(p => p.id);
+		features.forEach(f => {
+			if (f.plans.includes(freePlan.id)) {
+				f.plans = [...new Set([...f.plans, ...paidPlanIds])];
+			}
+		});
+	}
 	features.sort((a, b) => {
 		const aInFree = freePlan ? a.plans?.includes(freePlan.id) : false;
 		const bInFree = freePlan ? b.plans?.includes(freePlan.id) : false;
@@ -89,7 +100,9 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 		if (full > 0) annualSavingsPct = Math.round(((full - annual) / full) * 100);
 	}
 
-	const proOnlyCount = features.filter(f => f.plans.length === 1 && proPlan && f.plans[0] === proPlan.id).length;
+	// Exclusive to Pro: in the Pro plan and not in the free one, however many paid plans have it
+	const isProOnlyFeature = f => freePlan ? (!!proPlan && f.plans.includes(proPlan.id) && !f.plans.includes(freePlan.id)) : (!!proPlan && f.plans.length === 1 && f.plans[0] === proPlan.id);
+	const proOnlyCount = features.filter(isProOnlyFeature).length;
 
 	const q = query.trim().toLowerCase();
 	const filteredFeatures = q ? features.filter(f => String(f.title ?? '').replace(/<[^>]+>/g, '').toLowerCase().includes(q)) : features;
@@ -101,7 +114,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 
 	const ctaBanner = {
 		title: ctaBannerProp?.title ?? __('Want the Pro features?'),
-		description: ctaBannerProp?.description ?? __('Upgrade to Pro and get every feature, future updates, and priority support — backed by a 14 days money-back guarantee.'),
+		description: ctaBannerProp?.description ?? __('Upgrade to Pro for the features marked Pro and priority support, backed by a 14-day money-back guarantee.'),
 		ctaLabel: ctaBannerProp?.ctaLabel ?? __('Get Pro now →'),
 	};
 
@@ -213,7 +226,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 							<th>{__('Feature')}</th>
 							{visiblePlans.map(p => (
 								<th key={p.id} className={p.name === 'free' ? 'isFreeCol' : 'isProCol'}>
-									{p.name === 'free' ? __('Free') : __('Pro')}
+									{p.name === 'free' ? __('Free') : (paidPlans.length > 1 && p.title) || __('Pro')}
 								</th>
 							))}
 						</tr>
@@ -226,7 +239,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 								</td>
 							</tr>
 							: filteredFeatures.map((feature, i) => {
-								const isProOnly = proPlan && feature.plans.length === 1 && feature.plans[0] === proPlan.id;
+								const isProOnly = isProOnlyFeature(feature);
 								return <tr key={i} className={isProOnly ? 'isProOnly' : ''}>
 									<td>
 										{/* Feature names come from api.bplugins.com: rendered as React elements, never as raw HTML */}

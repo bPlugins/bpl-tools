@@ -44,6 +44,41 @@ import { onboardingInfo } from '../utils/data';
 
 Both are omitted by default, so nothing extra is sent unless you ask for it.
 
+`model` and `method` come from the browser, so anyone who can post to the action can change them. The dispatcher must:
+
+- check the nonce and `manage_options` **before** it dispatches;
+- look `model` and `method` up in a fixed list it owns, and refuse any pair that isn't in it;
+- never call a class or method named by the request (no `new $model`, `$this->{$method}()` or `call_user_func( [ $class, $_POST['method'] ] )`).
+
+```php
+add_action( 'wp_ajax_myplugin_ajax_handler', [ $this, 'dispatch' ] );
+
+public function dispatch() {
+    check_ajax_referer( 'myplugin_ajax_handler', 'nonce' );
+
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_send_json_error( '403 Forbidden', 403 );
+    }
+
+    // The only model/method pairs this handler runs, each mapped to a callable the plugin chose.
+    // Lower-case keys: sanitize_key() below lower-cases what was posted ('Onboarding' → 'onboarding').
+    $routes = [
+        'onboarding' => [
+            'save' => [ $this->onboarding, 'handle' ],
+        ],
+    ];
+
+    $model  = isset( $_POST['model'] ) ? sanitize_key( wp_unslash( $_POST['model'] ) ) : '';
+    $method = isset( $_POST['method'] ) ? sanitize_key( wp_unslash( $_POST['method'] ) ) : '';
+
+    if ( ! isset( $routes[ $model ][ $method ] ) ) {
+        wp_send_json_error( 'Unknown request', 400 );
+    }
+
+    call_user_func( $routes[ $model ][ $method ] );
+}
+```
+
 ## Props
 
 | Prop | Type | Required | Description |
@@ -53,8 +88,8 @@ Both are omitted by default, so nothing extra is sent unless you ask for it.
 | `steps` | object[] | yes | Step definitions — see below |
 | `values` | object | yes | Current option values keyed by field `id`. Seeds the fields so a re-run shows real state |
 | `ajaxAction` | string | yes | WP Ajax action name (e.g. `'h5vp_ajax_handler'`) |
-| `ajaxModel` | string | — | Model name when your handler routes by model (e.g. `'Onboarding'`). Omit for a flat handler |
-| `ajaxMethod` | string | — | Method name when your handler routes by method (e.g. `'save'`). Omit for a flat handler: nothing is posted |
+| `ajaxModel` | string | — | Model name when your handler routes by model (e.g. `'Onboarding'`). The handler looks it up in its own fixed list ([dispatcher](#usage)). Omit for a flat handler |
+| `ajaxMethod` | string | — | Method name when your handler routes by method (e.g. `'save'`). The handler looks it up in its own fixed list, never calls it by name. Omit for a flat handler: nothing is posted |
 | `nonce` | string | yes | Nonce matching whatever your handler verifies. **Must pair with `ajaxAction`** — see Gotchas |
 | `exitUrl` | string | yes | Where "Exit Guided Setup" and "Go to Dashboard" navigate |
 | `finishButton` | object | yes | `{label, url}` — the primary CTA on the final step |
@@ -222,7 +257,7 @@ public function setupPage() { ?>
             'pause_others'  => (bool) get_option( 'myplugin_pause_others', false ),
         ],
         'hasElementor' => class_exists( '\Elementor\Plugin' ),
-    ] ) ); ?>"></div>
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?>"></div>
 <?php }
 ```
 
@@ -308,7 +343,7 @@ public function handle() {
 
 The action name here, the `ajaxAction` prop, and the string passed to `wp_create_nonce()` must all be the same — that trio is the single most common setup mistake.
 
-If instead you route through a dispatcher, keep verification wherever that dispatcher already does it and have it forward to a method like the above.
+If instead you route through a dispatcher, it checks the nonce and `manage_options` before it dispatches, finds `model` and `method` in a fixed list it owns (see the sample under [Usage](#usage)) and forwards to a method like the above (with the dispatcher's nonce in place of `myplugin_save_onboarding`). It never calls a class or method named by the request.
 
 ### 5. Mark completion
 
@@ -320,13 +355,13 @@ update_option( 'myplugin_onboarding_completed', MYPLUGIN_VER );
 
 ## Reaching existing users
 
-Activation redirects only help new installs. For users who already have the plugin, add a one-time dismissible notice when `myplugin_onboarding_completed` is absent, linking to the setup page. `Base/AdminNotice.php` in HTML5 Video Player is a working template — per-user meta dismissal, nonce-checked AJAX, inline dismiss script.
+Activation redirects only help new installs. For users who already have the plugin, add a one-time dismissible notice when `myplugin_onboarding_completed` is absent, linking to the setup page. `Base/AdminNotice.php` in HTML5 Video Player is a working template — per-user meta dismissal and nonce-checked AJAX. Print the dismiss script with `wp_add_inline_script()` on a script you enqueue, not as a `<script>` tag in the notice's HTML.
 
 ## Gotchas
 
 - **Nonce and action must pair.** The most common failure is localizing a nonce created for one action while the handler verifies another — every save returns 403 with no visible error. Create the nonce with the same string the handler checks. Passing the action name from PHP alongside the nonce keeps the two from drifting apart.
-- **`ajaxModel` / `ajaxMethod` are opt-in.** They exist only for plugins whose AJAX layer dispatches on those keys. Omit them for a plain handler; supplying only one of a pair your dispatcher requires means every save is rejected.
+- **`ajaxModel` / `ajaxMethod` are opt-in.** They exist only for plugins whose AJAX layer dispatches on those keys. Omit them for a plain handler; supplying only one of a pair your dispatcher requires means every save is rejected. The dispatcher treats both as untrusted: it checks the nonce and `manage_options` first, then looks the pair up in its own fixed list, and never calls a class or method the request names.
 - **Capability level.** These are site-wide settings. Handlers that check `edit_posts` (common for content AJAX) are too permissive here; use `manage_options`.
-- **Enqueue guard.** Plugins commonly gate `admin_enqueue_scripts` on `strpos( $hook, 'plugin-slug' )`. A setup page with a different slug will load with no JS. Extend the guard.
+- **Enqueue guard.** Plugins gate `admin_enqueue_scripts` on the hook suffix of their dashboard page: keep the value `add_submenu_page()` returns and compare `$hook` with it exactly. The setup page has its own hook suffix, so it loads with no JS until you add it to the check. Compare whole hook names, not `strpos()` on a slug, which also matches other plugins' pages.
 - **Fresh activation only.** Gate the redirect on an option set in `register_activation_hook`, not on the absence of settings — otherwise it fires again after every update.
 - **`values` must be seeded.** Without it, a re-run shows defaults and a user who only changes one field silently resets the others on the next save.

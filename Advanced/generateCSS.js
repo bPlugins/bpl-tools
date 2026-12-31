@@ -1,7 +1,7 @@
 import { queryEditorElement, sanitizeCustomCSS, secondsToMs } from '../utils/common';
 import { deskBreakpoint, mobileBreakpoint, tabBreakpoint, tabOnlyBreakpoint } from '../utils/data';
 import { getAdvBGCSS, getBorderBoxCSS, getBoxCSS, getMultiShadowCSS, getOverlayCSS, isValidCSS } from '../utils/getCSS';
-import scopeCSS from './scopeCSS';
+import scopeCSS, { scopeMarker } from './scopeCSS';
 
 const dimensionCSS = (dimension) => {
 	const { padding, margin, height, width } = dimension || {};
@@ -109,10 +109,18 @@ const clearAnimationPreview = (element) => {
 	element.classList.remove('aos-init', 'aos-animate');
 };
 
-export const animationFn = (animation, id, isBackend) => {
-	const selector = isBackend ? `#${id} > div` : `#${id}`;
+// scope: the marker Advanced/style.js set on the element (see scopeCSS.js); the editor doesn't use it
+export const animationFn = (animation, id, isBackend, scope = '') => {
+	// On an admin screen the block must be in the editor canvas, so an id like wpwrap can't match wp-admin's own element
+	const canvas = isBackend && inAdmin() ? '.editor-styles-wrapper ' : '';
+	const selector = isBackend ? `${canvas}#${id} > div` : `#${id}${scopeMarker(scope)}`;
 	// In the editor the block is drawn inside the editor's iframe, not in the admin page.
-	const element = isBackend ? queryEditorElement(selector) : document.querySelector(selector);
+	let element = null;
+	try {
+		element = isBackend ? queryEditorElement(selector) : document.querySelector(selector);
+	} catch {
+		// An id that is not a plain name is not a selector: there is no element to animate
+	}
 	if (!element) return;
 
 	if (!animation?.type) {
@@ -183,13 +191,26 @@ export const animationFn = (animation, id, isBackend) => {
 	}
 };
 
-export const generateCSS = (id, advanced, isBackend = false, isFirstChild = true) => {
+// Whether the code runs on an admin screen (the editors, the Customizer), not on the page
+const inAdmin = () => 'undefined' !== typeof document && ['wp-admin', 'wp-customizer'].some(name => document.body?.classList?.contains(name));
+
+// scope: on the page, the marker Advanced/style.js set on the element, so the CSS matches that element only
+// and not another one with the same id (the theme's id="page"). Without it the CSS is for #id, as before.
+// In the editor every selector also needs the block to be in the editor canvas (.editor-styles-wrapper is
+// the iframe's body, or the canvas div when the editor is not in an iframe), so an id like wpwrap can't
+// restyle the wp-admin screen. :where() adds no weight: the selectors keep the weight they had. Only on an
+// admin screen: a block that passes isBackend on the page too (b-blocks scroll-to-top) keeps its CSS there.
+export const generateCSS = (id, advanced, isBackend = false, isFirstChild = true, scope = '') => {
 	const { dimension, background, borderShadow, animation, visibility, responsive, css = '' } = advanced || {};
 
-	const selector = isBackend ? `#${id}>div>div${isFirstChild ? ':first-child' : ''}` : `#${id}>div`;
+	const own = isBackend ? '' : scopeMarker(scope);
+	const ownScope = own ? scope : '';
+
+	const inCanvas = isBackend && inAdmin();
+	const selector = isBackend ? `${inCanvas ? ':where(.editor-styles-wrapper) ' : ''}#${id}>div>div${isFirstChild ? ':first-child' : ''}` : `#${id}${own}>div`;
 
 	// !isBackend && animationFn(animation, id);
-	animationFn(animation, id, isBackend);
+	animationFn(animation, id, isBackend, ownScope);
 
 	const dCSS = dimensionCSS(dimension).desktop + visibilityCSS(visibility).desktop + transitionCSS(background, borderShadow);
 	const tCSS = dimensionCSS(dimension).tablet + visibilityCSS(visibility).tablet;
@@ -239,7 +260,10 @@ export const generateCSS = (id, advanced, isBackend = false, isFirstChild = true
 		${getAdvBGCSS(background?.hover, selector, true)}
 		${getOverlayCSS(background?.overlay, selector)}
 		${getOverlayCSS(background?.hoverOverlay, selector, true)}
-		${scopeCSS(sanitizeCustomCSS(css), id)}
-	`.replace(/\s+/g, ' ');
+		${scopeCSS(sanitizeCustomCSS(css), id, ownScope, inCanvas)}
+	`.replace(/\s+/g, ' ')
+		// Nothing above can hold </ (values lose < and >, image URLs are encoded), but the id is the
+		// caller's: as \3c / no text can end the <style> element the CSS is printed in
+		.replace(/<\//g, '\\3c /');
 }
 export default generateCSS;

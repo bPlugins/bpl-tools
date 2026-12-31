@@ -52,7 +52,7 @@ const GlobalColorsPanel = () => {
 		</div>
 
 		{upgradeUrl && <p className='bPlGCHelp'>
-			{__('Ready-made palettes, saved palettes and custom colors are part of the Pro plugin.')} <a href={upgradeUrl} target='_blank' rel='noopener noreferrer'>{__('Learn more')}</a>
+			{__('Extra named colors, ready-made palettes and saved palettes are part of the Pro plugin.')} <a href={upgradeUrl} target='_blank' rel='noopener noreferrer'>{__('Learn more')}</a>
 		</p>}
 
 		{canEdit && <div className='bPlGCFooter'>

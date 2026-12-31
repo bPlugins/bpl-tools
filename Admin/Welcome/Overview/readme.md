@@ -21,7 +21,8 @@ import Overview from 'bpl-tools/Admin/Welcome/Overview';
 | `name` | string | yes | Plugin name |
 | `version` | string | yes | Version string — displayed as `v{version}` |
 | `description` | string | yes | Tagline paragraph. If `currentUser` is available, prefixed with "Hi {firstName}, …" |
-| `media` | object | — | `{thumbnail?, video?, isYoutube?}` |
+| `media` | object | — | `{thumbnail?, video?}` — a local thumbnail; with `video`, it links to the video |
+| `videoCaption` | string | — | Caption on the video thumbnail. Default "Watch quick start · 2 min"; pass `''` to hide it |
 | `pages` | object | — | `{landing?}` — enables "View Demos" button |
 | `startButton` | object | — | `{label, url}` — primary action button |
 | `keywords` | string[] | — | Chip labels (e.g. `['Grid', 'Masonry', 'Slider']`) |
@@ -31,5 +32,4 @@ import Overview from 'bpl-tools/Admin/Welcome/Overview';
 ## Notes
 
 - `currentUser` is injected via `withSelect(() => ({ currentUser: select('core').getCurrentUser?.() }))`. This fires a `wp/v2/users/me` request; on sites where the user lacks appropriate capabilities it may 403 — that is a WordPress REST permission issue, not a component bug.
-- `thumbnail` renders as a banner image. If `video` is also set, a play button overlays the thumbnail and opens a modal.
-- `isYoutube: true` wraps the video URL in an embed iframe with autoplay; otherwise renders a `<video>` element.
+- `thumbnail` renders as a banner image. If `video` is also set, the thumbnail becomes a link with a play button that opens the video in a new tab (a YouTube URL of any shape opens its watch page). Nothing is embedded, so nothing loads from YouTube until the user follows the link.

@@ -31,12 +31,12 @@ WordPress.org reviewers treat a request to `api.bplugins.com` on page load as ph
 | `plans` | string[] | yes | Plan names to compare — must match the `name` field from the Freemius product (typically `['free', 'pro']`) |
 | `freemius` | object | yes | `{product_id}` from `dashboardInfo` — spread via `{...props}` |
 | `hero` | object | — | Override hero section: `{eyebrow?, title?, description?}` |
-| `ctaBanner` | object | — | Override bottom CTA: `{title?, description?, ctaLabel?}` |
+| `ctaBanner` | object | — | Override bottom CTA: `{title?, description?, ctaLabel?}`. Defaults: "Want the Pro features?", "Upgrade to Pro for the features marked Pro and priority support, backed by a 14-day money-back guarantee." and "Get Pro now →" |
 | `planDescriptions` | object | — | Override plan taglines: `{free?, pro?}` |
 
 ## Data
 
-Features are merged across the visible plans and sorted so free features appear before Pro-only ones.
+Features are merged across the visible plans and sorted so free features appear before Pro-only ones. Every paid plan is ticked for each feature the free plan has, so a feature listed only in the free plan's data never shows as "Not included" under Pro.
 
 ## Features
 

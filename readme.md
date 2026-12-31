@@ -121,7 +121,7 @@ This library does **not** ship a PHP file of its own — it is purely a frontend
 ```
 bpl-tools/
 ├── Admin/			# Dashboard React components (Header, Welcome, Blocks, Demos, Pricing, FeatureCompare, OurPlugins, etc.)
-├── Advanced/		# Advanced block controls (Background, BorderShadow, Animation, Visibility, Responsive, CustomCSS)
+├── Advanced/		# Advanced panel (BorderShadow, Animation, Visibility, Responsive, CustomCSS; its background control is Components/AdvBackground)
 ├── Components/		# Gutenberg editor controls (Dimension, Device, ColorControl, Typography, BoxControl, Badge, ...)
 ├── GlobalColors/	# Per-plugin colour palette (store, sidebar panel, colour references)
 ├── TemplateLibrary/# Template picker shown inside the editor and the dashboard
@@ -136,7 +136,7 @@ bpl-tools/
 └── LICENSE.md
 ```
 
-`Admin/`, `Advanced/`, `GlobalColors/`, `TemplateLibrary/` and `i18n/` each have a `readme.md`; in `Components/` the larger components have their own, next to the component.
+`Admin/`, `GlobalColors/`, `TemplateLibrary/` and `i18n/` each have a `readme.md`. `Advanced/readme.md` is not text: it holds only the default value of the `advanced` attribute, as JSON; in `Components/` the larger components have their own, next to the component.
 
 ---
 
@@ -153,17 +153,16 @@ wp-content/plugins/
 └── ...
 ```
 
-Then install Node dependencies inside the *consumer* plugin (each plugin has its own `package.json`). Most consumer plugins symlink `bpl-tools/node_modules` to share a single install:
+Then install the Node dependencies in **both** folders, each from its own `package.json` and lock file, as in [Versions and the exact source of a release](#versions-and-the-exact-source-of-a-release). Don't link one folder's `node_modules` to the other's:
 
 ```bash
 cd wp-content/plugins/bpl-tools
-npm install
-```
+npm ci
+npm run lint   # checks the library's own code
 
-You can verify a clean build by running:
-
-```bash
-npm run lint
+cd ../my-plugin
+npm ci         # npm install if the plugin has no package-lock.json
+npm run build
 ```
 
 ---
@@ -239,7 +238,11 @@ Each control is a thin wrapper around `@wordpress/components` that adds responsi
 
 ### Custom CSS: Only for Trusted Users
 
-The Advanced panel's custom CSS is cleaned (no `@import`, no script) and limited to its own block: `Advanced/generateCSS.js` has the browser read it and prints every rule again so that it matches only the block's element (`#id`) and what is inside it. `.title { color: red }` becomes `:where(#id) :is(.title), :where(#id):is(.title)`, so the selector keeps its own weight and `#id .title` or `#id:hover` still work. `@media`, `@supports` and `@container` stay, and `@keyframes` get a name for the block alone (`spin` becomes `spin-<id>`, and the block's `animation` follows). Rules that act on the whole page are dropped: `@font-face`, `@import`, `@layer`, `@property`, `@page`, `@scope`, `@starting-style`, `@counter-style`, `@namespace`. Very deeply nested CSS (more than 10 levels of rules, or more than 64 levels of brackets) is dropped completely. Without a DOM (a server or a build step) the custom part is left out.
+The Advanced panel's custom CSS is cleaned (no `@import`, no script) and limited to its own block: `Advanced/generateCSS.js` has the browser read it and prints every rule again so that it matches only the element that carried the settings and what is inside it. `.title { color: red }` becomes `:where(#id) :is(.title), :where(#id):is(.title)`, so the selector keeps its own weight and `#id .title` or `#id:hover` still work. `@media`, `@supports` and `@container` stay, and `@keyframes` get a name for the block alone (on the page `spin` becomes `spin-<id>-<scope>`, with the runtime marker described below, and in the editor `spin-<id>`; the block's `animation` follows). Rules that act on the whole page are dropped: `@font-face`, `@import`, `@layer`, `@property`, `@page`, `@scope`, `@starting-style`, `@counter-style`, `@namespace`. Very deeply nested CSS (more than 10 levels of rules, or more than 64 levels of brackets) is dropped completely. Without a DOM (a server or a build step) the custom part is left out. The output never contains `</`: it is written as the CSS escape `\3c /`, which displays the same, so no text in it can close a `<style>` element, even if a plugin prints it into HTML.
+
+On the page the id alone is not trusted: a hand-typed `id="page"` would otherwise match the theme's `#page`. `Advanced/style.js` sets a runtime marker on each element it reads (`data-bpl-adv-scope`, random per page view) and passes it as the fifth parameter, `scope`, of `generateCSS(id, advanced, isBackend, isFirstChild, scope)` (here `generateCSS(id, advanced, false, true, scope)`), so the panel CSS (`#id:where([data-bpl-adv-scope="…"])>div`), the custom CSS and the animation match only that element. `:where()` adds no weight. A plugin that calls `generateCSS(id, …)` itself, without a scope, gets `#id` as before and should pass an id of its own (`wp_unique_id()`).
+
+In the editor (`isBackend` true, on an admin screen) there is no marker: the CSS is limited to the editor canvas instead (`.editor-styles-wrapper`, the editor iframe's body or the canvas element), so a block's id such as `wpwrap` can't style the wp-admin screen around the editor. The panel CSS becomes `:where(.editor-styles-wrapper) #id>div>div…` and the custom CSS `:where(.editor-styles-wrapper #id) …`; `:where()` adds no weight. A block that passes `isBackend` on the page keeps its plain `#id` CSS there.
 
 What the limit can't stop: the CSS can still load images and fonts from other hosts with `url()` (`background: url(https://…)`), and a block can still cover the page with `position: fixed`. So the custom CSS is still for trusted users only. `Advanced/style.js` reads the settings from the `data-bblocks-advanced` attribute of **any** element, and WordPress lets a Contributor type `data-*` attributes. A plugin that loads `Advanced/style.js` must do both of these in PHP:
 
@@ -247,7 +250,11 @@ What the limit can't stop: the CSS can still load images and fonts from other ho
 2. Remove the attribute when a user without `unfiltered_html` types it into the content:
 
 ```php
-add_filter( 'content_save_pre', function ( $content ) {
+// After WordPress's own filter (wp_filter_post_kses, priority 10), which can close or unwrap a broken tag.
+add_filter( 'content_save_pre', 'my_plugin_strip_advanced', 20 );
+add_filter( 'excerpt_save_pre', 'my_plugin_strip_advanced', 20 );
+
+function my_plugin_strip_advanced( $content ) {
 	if ( current_user_can( 'unfiltered_html' ) || false === stripos( $content, 'data-bblocks-advanced' ) ) {
 		return $content;
 	}
@@ -258,7 +265,7 @@ add_filter( 'content_save_pre', function ( $content ) {
 	}
 
 	return wp_slash( $tags->get_updated_html() );
-} );
+}
 ```
 
 This is for blocks that PHP renders. A block whose `save()` writes the attribute into the content needs a check when the page is shown instead, or it becomes invalid.
@@ -288,7 +295,7 @@ Browse [hooks/](./hooks/) and [utils/](./utils/) for the full surface — each f
 
 ## External Requests & Why They Are Made
 
-Transparency about network activity is important — both for plugin reviewers and for end users. `bpl-tools` makes no request when a dashboard page opens: the plugin bundles its plan data, and the "Our Plugins" list and icons are bundled in `Admin/OurPlugins`. A buy button opens the Freemius checkout only when it is clicked (1). Images the plugin passes in are loaded by the browser (2). Google Fonts (3) and the Template Library (4) are off until an administrator turns them on.
+Transparency about network activity is important — both for plugin reviewers and for end users. `bpl-tools` makes no request to another server when a dashboard page opens: the plugin bundles its plan data, and the "Our Plugins" list and icons are bundled in `Admin/OurPlugins`. To show which of them are installed, that page reads the site's own plugin list from WordPress (`GET /wp/v2/plugins`, read-only), unless the plugin passes `installedPlugins`. A buy button opens the Freemius checkout only when it is clicked (1). Images the plugin passes in are loaded by the browser (2). Google Fonts (3) and the Template Library (4) are off until an administrator turns them on.
 
 ### 1. Freemius hosted checkout — `https://checkout.freemius.com`
 
@@ -310,7 +317,7 @@ No library code builds an image URL of its own. A WordPress.org plugin passes it
 
 - **Used by:** [`utils/getCSS.js`](./utils/getCSS.js) (`getTypoCSS().googleFontLink`), printed by the consumer plugin's block styles for a font chosen in [`Components/Typography`](./Components/Typography/readme.md).
 - **When:** **Never by default.** `getTypoCSS()` builds the `@import` only after the consumer plugin calls `setGoogleFonts()` ([`utils/googleFonts.js`](./utils/googleFonts.js)), and only for a font other than Default. Plugins on WordPress.org call it with their "Load Google Fonts" setting, which an administrator has to turn on. While it is off, Typography shows a note instead of the "Load Google Font" toggle.
-- **What is sent:** The browser of whoever views the page requests the font file, so Google receives their IP address, browser details and the font name. Nothing from the site is sent.
+- **What is sent:** The browser of whoever views the page requests the font file, so Google receives their IP address, browser details and the font name. The browser also sends the site's address as the referrer (the domain only, not the page).
 - **Why this exists:** It lets the block use any of the fonts in the Typography list without the site hosting the font files.
 - **Removable:** Leave the setting off (or never call `setGoogleFonts()`). The chosen `font-family` still applies, using the font if the theme or the visitor's device has it.
 - **Setup for plugin developers:** [Google Fonts off until an administrator turns them on](./Components/Typography/readme.md#google-fonts-off-until-an-administrator-turns-them-on).
@@ -327,8 +334,8 @@ No library code builds an image URL of its own. A WordPress.org plugin passes it
 
 - It does **not** make any unsolicited tracking, telemetry, or analytics requests.
 - It does **not** phone home on plugin activation, deactivation, or page load on the public site.
-- It does **not** send the site URL (except as the referrer of the template images named in 4), admin email, posts, pages, comments, or any user content anywhere.
-- It does **not** insert HTML from these responses into the page. Text from them is rendered with [`SafeHTML`](./Components/SafeHTML/readme.md) as React elements (simple inline formatting only), and their URLs must be `http(s)`.
+- It does **not** send the site URL (except as the referrer of a Google Font (3) and of the template images named in 4), admin email, posts, pages, comments, or any user content anywhere.
+- It does **not** insert HTML from these responses into the page, apart from the Template Library's **Import**: text from them is rendered with [`SafeHTML`](./Components/SafeHTML/readme.md) as React elements (simple inline formatting only), and their URLs must be `http(s)`. Import inserts the chosen template's block markup into the editor as blocks, only after the markup check described in the [Template Library readme](./TemplateLibrary/README.md).
 - It does **not** fetch or execute remote JavaScript at runtime, and bundles no third-party checkout script: buy buttons are plain links to the Freemius hosted checkout.
 - None of the requests above run on the public-facing site. The checkout opens only from a buy button in the dashboard, and the Template Library runs only in the editor and dashboard after Connect. The exceptions are a Google Font, after an administrator turns Google Fonts on (3), and the images of an imported template that the plugin did not copy to the media library (4).
 
@@ -338,20 +345,34 @@ Any usage tracking that exists in a consumer plugin (e.g. the Freemius opt-in di
 
 ## Privacy
 
-`bpl-tools` itself stores nothing in the database and sets no cookies. The only data it touches is the props passed into its components by the consumer plugin (plugin name, version, etc.). When a control writes data it does so via the standard Gutenberg `setAttributes` API into the post the user is editing — exactly the same as any other Gutenberg block control.
+`bpl-tools` sets no cookies and has no PHP of its own. What its components save stays on the site, in its own database:
+
+| What | Saved by | Where |
+|---|---|---|
+| Block settings | The editor controls, through Gutenberg's `setAttributes` | In the post being edited |
+| The Global Colors palette | [`GlobalColors/store.js`](./GlobalColors/store.js), when an administrator clicks Save, through WordPress's own `/wp/v2/settings` | A site option: one of its own, or a key in the plugin's options |
+| "Delete plugin data on uninstall" | [`Admin/Settings`](./Admin/Settings/readme.md), posted to the plugin's own PHP | The plugin's option |
+| Setup wizard answers | [`Admin/Onboarding`](./Admin/Onboarding/readme.md), posted to the plugin's own PHP | Where the plugin's handler saves them, normally its options |
+| Which blocks are turned off | [`Admin/Blocks`](./Admin/Blocks/readme.md) hands the list to the plugin (`onChange`) | Where the plugin saves it, normally its options |
+| The Template Library connection (consent) | [`TemplateLibrary/`](./TemplateLibrary/README.md), posted to the plugin's own PHP | A flag in the plugin's options, for the whole site |
+| Favorite templates | [`TemplateLibrary/`](./TemplateLibrary/README.md), posted to the plugin's own PHP | The user's own user meta |
+
+None of this is sent to bPlugins or anyone else, with one exception: a favorited or imported template is reported to the template server if the site is connected and also allows usage tracking (see 4 above).
 
 ---
 
 ## Third-Party Libraries
 
-This project re-uses the following open-source packages (see [package.json](./package.json) for exact versions). All are MIT-licensed unless otherwise stated.
+This project re-uses the following open-source packages (see [package.json](./package.json) and [package-lock.json](./package-lock.json) for exact versions). All are MIT-licensed unless otherwise stated.
 
-- `@wordpress/components`, `@wordpress/scripts` — GPLv2+
-- `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/modifiers`, `@dnd-kit/utilities`
-- `react-ace`, with `ace-builds` (BSD-3-Clause), used by `Components/CustomCodeEditor`
+- `@wordpress/components`, `@wordpress/scripts` — GPLv2+. Plugin builds load `@wordpress/*` and React from WordPress instead of bundling them.
+- `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/modifiers`, `@dnd-kit/utilities`, used by the sortable lists (`Components/ItemsPanel`, `Components/SortableControl`). They also bundle `@dnd-kit/accessibility` (MIT). `tslib` (0BSD) is installed with them; their ES module build, which webpack uses, doesn't import it.
+- `react-ace`, with `ace-builds` (BSD-3-Clause), used by `Components/CustomCodeEditor`. It also bundles `diff-match-patch` 1.0.5 (**Apache-2.0**), `fast-equals` (MIT) and `prop-types` (MIT).
 - `immer`
 
-Each library's own license file is preserved inside `node_modules/` after `npm install`.
+A plugin that ships `CustomCodeEditor` (it imports it, or a control built on it such as the Advanced panel's custom CSS) credits these in its readme.txt, for example under "Credits": "react-ace (MIT), Ace (BSD-3-Clause), diff-match-patch (Apache-2.0), fast-equals (MIT), prop-types (MIT)".
+
+Each library's own license file is preserved inside `node_modules/` after `npm ci`.
 
 ### Icon sets
 
@@ -361,7 +382,33 @@ Each library's own license file is preserved inside `node_modules/` after `npm i
 - [Bootstrap Icons](https://github.com/twbs/icons/blob/main/LICENSE) (`bootstrap.json`) — MIT
 - [Lucide](https://lucide.dev/license) (`lucidicons.json`) — ISC
 
-A plugin that ships the icon library (it imports `Components/IconLibrary` or a control built on it) credits these sets in its readme.txt, for example under "Credits".
+Icons from these and four more sets are also written straight into the components, so a plugin can ship them without the icon library:
+
+| Set | License | Files with its icons |
+|---|---|---|
+| [Font Awesome Free](https://fontawesome.com/license/free) | CC BY 4.0 | `utils/icons.js`, `Admin/utils/icons.js`, `Components/HelpTooltip`, `Components/MediaControl`, `Components/SelectTokenField`, `Components/IconLibrary/utils/icons.js`, `TemplateLibrary/Components/Templates.js` |
+| [Feather](https://github.com/feathericons/feather/blob/main/LICENSE) | MIT | `Admin/utils/icons.js`, `Admin/OurPlugins`, `Components/Notice`, `TemplateLibrary/Components/Consent.js` |
+| [Material Icons](https://github.com/google/material-design-icons/blob/master/LICENSE) | Apache-2.0 | `Admin/utils/icons.js` (play, pause, volume, full screen), `Components/MediaControl` (upload) |
+| [Material Symbols](https://github.com/google/material-design-icons/blob/master/LICENSE) | Apache-2.0 | `utils/icons.js` (close, check), `Admin/utils/icons.js` (check) |
+| [Heroicons](https://github.com/tailwindlabs/heroicons/blob/master/LICENSE) | MIT | `Components/PanelSelectControl`, `Components/IconLibrary/utils/icons.js` (the cross) |
+| [Bootstrap Icons](https://github.com/twbs/icons/blob/main/LICENSE) | MIT | `Components/PanelSelectControl` (the plus) |
+| [Lucide](https://lucide.dev/license) | ISC | `TemplateLibrary/Components/Consent.js` (image) |
+
+The table lists the icons whose shapes match the set's own files. A few small icons (e.g. the device, scroll, gear and search icons in `utils/icons.js`) match none of the sets checked, so their source is not recorded.
+
+**Every plugin that bundles any of these files credits the sets in its readme.txt**, not only one that ships the icon library. CC BY 4.0 requires the credit for Font Awesome. Webpack leaves out the icons a plugin doesn't use, so search the plugin's `build/` when unsure. Ready to copy, under "Credits" (leave out a set the plugin doesn't ship):
+
+```
+= Icons =
+Some icons in the dashboard and the editor controls come from these sets, compiled into the JavaScript in `build/`. Some were recoloured or resized.
+
+* Font Awesome Free, by Fonticons, Inc. Icons: CC BY 4.0. https://fontawesome.com/license/free
+* Feather, by Cole Bemis. MIT. https://github.com/feathericons/feather
+* Material Icons and Material Symbols, by Google. Apache-2.0. https://github.com/google/material-design-icons
+* Heroicons, by Tailwind Labs. MIT. https://github.com/tailwindlabs/heroicons
+* Bootstrap Icons, by The Bootstrap Authors. MIT. https://github.com/twbs/icons
+* Lucide, by Lucide Icons and Contributors. ISC. https://lucide.dev/license
+```
 
 ---
 
@@ -369,19 +416,16 @@ A plugin that ships the icon library (it imports `Components/IconLibrary` or a c
 
 Changes are listed by version in [CHANGELOG.md](./CHANGELOG.md), from 1.1.0 on; earlier entries are listed by date. Each plugin's readme names the bpl-tools version its build uses, and if a component or prop is missing from your clone, look up the version that added it and check out that tag or newer. See [Versions and the exact source of a release](#versions-and-the-exact-source-of-a-release).
 
-Recent highlights:
+Recent highlights in this repository (the full history, including what moved to `bpl-tools-pro` in 3.2.0, is in [CHANGELOG.md](./CHANGELOG.md)):
 
 | Date | Change |
 |---|---|
 | 2026-12-06 | `GoogleFontsProvider`: Typography follows a plugin's "Load Google Fonts" setting |
-| 2026-12-05 | Setting cards in `Admin/Settings`; `openInNewTab` for `Admin/Demos` |
-| 2026-12-04 | Template Library Connect screen (consent); GlobalColors Pro extension |
+| 2026-12-05 | Setting cards in `Admin/Settings`; `Admin/Demos` opens each demo in a new tab |
+| 2026-12-04 | Template Library Connect screen (consent) |
 | 2026-07-29 | `defaultValue` prop on `BtnGroup` and `BButtonGroup` |
 | 2026-07-15 | Template Library (`TemplateLibrary/`) |
-| 2026-06-24 | Multi-plan pricing on the dashboard |
 | 2026-06-10 | Generated CSS is sanitised before injection |
-| 2026-05-22 | Rebuilt modern dashboard (`ModernAdmin/`) |
-| 2026-05-04 | `PremiumPanel` and `PremiumBadge` |
 | 2026-04-28 | `Notice` and `Badge` components |
 | 2026-02-24 | `HelpTooltip` component |
 | 2025-09-06 | Lucide icon library |

@@ -26,7 +26,7 @@ import { settingsInfo } from '../utils/data';
 |---|---|---|---|
 | `name` | string | yes | Plugin name — shown in danger zone description text |
 | `version` | string | — | Plugin version shown in the status strip |
-| `deleteDataOnUninstall` | boolean | yes | Current value — from PHP option, passed through `dashboardInfo` |
+| `deleteDataOnUninstall` | boolean | yes | The saved option from PHP, passed through `dashboardInfo`. It is only read when the page loads: left out, the page says "Your data is protected" after a reload even when deletion is on |
 | `uninstallNonce` | string | yes | WP nonce for the AJAX call — pass `uninstallNonce` from PHP |
 | `ajaxAction` | string | yes | WP Ajax action name (e.g. `'apbSaveUninstallOption'`) |
 | `cleanupItems` | string[] | — | Overrides the default list of items that will be deleted on uninstall |
@@ -90,11 +90,27 @@ export const settingsInfo = {
 
 ## PHP Requirements
 
-### 1. Pass the initial state from PHP
+### 1. Pass the saved option from PHP
+
+In the `data-info` array of the dashboard's root element:
 
 ```php
 'deleteDataOnUninstall' => (bool) get_option( 'my_plugin_delete_data_on_uninstall', false ),
 'uninstallNonce' => wp_create_nonce( 'myPluginSaveUninstallOption' ),	// one nonce for this action only
+```
+
+`dashboardInfo()` in `data.js` returns both, so `{...props}` on the route hands them to `<Settings>`:
+
+```js
+export const dashboardInfo = (info) => {
+	const { deleteDataOnUninstall = false, uninstallNonce } = info;
+
+	return {
+		// ... name, version, media and the rest
+		deleteDataOnUninstall,
+		uninstallNonce
+	};
+}
 ```
 
 ### 2. Register the AJAX handler
@@ -124,6 +140,36 @@ public function saveUninstallOption() {
 }
 ```
 
+### 3. Read the option on uninstall
+
+The cleanup reads the same option and does nothing while it is off. In a free plugin it is `uninstall.php`:
+
+```php
+<?php
+if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+	exit;
+}
+
+if ( ! get_option( 'my_plugin_delete_data_on_uninstall', false ) ) {
+	return;
+}
+
+$my_plugin_posts = get_posts( [
+	'post_type'			=> 'myplugin',
+	'post_status'		=> [ 'any', 'trash', 'auto-draft' ], // 'any' alone leaves out trashed posts
+	'posts_per_page'	=> -1,
+	'fields'			=> 'ids',
+] );
+foreach ( $my_plugin_posts as $my_plugin_post_id ) {
+	wp_delete_post( $my_plugin_post_id, true );
+}
+
+delete_option( 'my_plugin_options' );
+delete_option( 'my_plugin_delete_data_on_uninstall' );
+```
+
+A Pro plugin with the full Freemius SDK has no `uninstall.php`: WordPress would run that file instead of the SDK's own uninstall hook. Put the same code in a function and add it to the SDK's `after_uninstall` action.
+
 ## Default `cleanupItems`
 
 When `cleanupItems` is not provided:
@@ -132,4 +178,5 @@ When `cleanupItems` is not provided:
 - Plugin settings and options
 - Layout configuration and meta data
 - Taxonomy terms and associations
-- All tracking and analytics data
+
+Pass `cleanupItems` when the plugin's uninstall removes something else or less: the list should name only what it really deletes.

@@ -31,7 +31,8 @@ Add an attribute in `block.json` file.
 ### Settings.js
 
 ```jsx
-import { BDevice, Label } from '../../Components';
+import { Label } from '../../Components';
+import { BDevice } from '../../Components/Deprecated';
 
 const { columns } = attributes;
 
@@ -68,7 +69,7 @@ The current device of the state.
 
 ### onChange
 
-A function that receives the device value. The value will be an object.
+A function that receives the chosen device: `'desktop'`, `'tablet'` or `'mobile'`.
 
 - Type: `function`
 - Required: Yes

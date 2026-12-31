@@ -7,6 +7,7 @@
 	* @props planBadge (optional): the plan badge in the status row (Node)
 	* @props upgradeLink (optional): an upgrade link after the action buttons (Node)
 	* @props media (required): {thumbnail?, video?} (Object) - a local thumbnail; with video, it links to the video in a new tab
+	* @props videoCaption (optional): caption on the video thumbnail (String), default "Watch quick start · 2 min"; pass an empty string to hide it
 	* @props pages (required): {landing?} - enables "View Demos" button (Object)
 	* @props startButton (required): {label, url} - primary CTA button (Object)
 	* @props keywords (required): chip labels shown below the tagline (Array)
@@ -25,7 +26,7 @@ import { getVideoLink } from '../../utils/video';
 import './style.scss';
 
 const OverviewBase = (props) => {
-	const { name, version, description, planBadge, upgradeLink, media, pages, startButton, currentUser, keywords, keywordsLabel } = props;
+	const { name, version, description, planBadge, upgradeLink, media, pages, startButton, currentUser, keywords, keywordsLabel, videoCaption = __('Watch quick start · 2 min') } = props;
 	const { thumbnail, video } = media || {};
 
 	const videoLink = getVideoLink(video);
@@ -73,7 +74,7 @@ const OverviewBase = (props) => {
 
 			<span className='playBtn' aria-hidden='true'>{playIcon}</span>
 
-			<span className='bannerCaption' aria-hidden='true'>{__('Watch quick start · 2 min')}</span>
+			{videoCaption && <span className='bannerCaption' aria-hidden='true'>{videoCaption}</span>}
 		</a> : <div className='banner'>
 			<img src={thumbnail} alt={name} />
 		</div>)}

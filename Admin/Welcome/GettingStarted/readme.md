@@ -37,9 +37,7 @@ import GettingStarted from 'bpl-tools/Admin/Welcome/GettingStarted';
 | `key` | string | yes | Unique identifier (e.g. `'gutenberg'`) |
 | `label` | string | yes | Tab button label |
 | `icon` | JSX / string | — | Icon shown next to the label. Use `stroke='currentColor'` SVGs |
-| `video` | string | — | Walkthrough video URL for this tab. Adds the "Watch Video" button + modal |
-| `isYoutube` | boolean | — | Set when `video` is a YouTube URL — renders an embed iframe instead of a `<video>` |
-| `videoLabel` | string | — | Overrides the button label / modal title (default `Watch Video`) |
+| `video` | string | — | Walkthrough video URL for this tab. Adds the **Watch Tutorial** link, which opens the video in a new tab (any YouTube URL becomes its watch page). Nothing is embedded |
 | `steps` | Step[] | yes | Ordered list of steps |
 
 ### Step object
@@ -49,7 +47,7 @@ import GettingStarted from 'bpl-tools/Admin/Welcome/GettingStarted';
 | `num` | number | yes | Step number badge |
 | `title` | string | yes | Step heading |
 | `body` | string | yes | Step description. Rendered as HTML after `sanitizeHTML`: inline formatting such as `<strong>`, `<code>` and `<a>` is kept, anything else is removed |
-| `link` | object | — | `{url, label}` — optional action link below the body |
+| `link` | object | — | `{url, label}` — optional action link below the body. It opens in the same tab; a link to another site gets `rel="noopener noreferrer"`, so the admin URL is not sent as the referrer |
 
 ## Example
 
@@ -62,14 +60,12 @@ export const welcomeInfo = (adminUrl) => ({
 				label: 'Gutenberg',
 				icon: gutenbergTabIcon,
 				video: 'https://youtu.be/xxxxxxxxxxx',
-				isYoutube: true,
-				videoLabel: 'Watch Gutenberg Guide',
 				steps: [
 					{
 						num: 1,
 						title: 'Insert the Block',
 						body: 'Click the <strong>+</strong> icon and search for your block.',
-						link: { url: `${adminUrl}/post-new.php`, label: 'Open Editor' }
+						link: { url: `${adminUrl}post-new.php`, label: 'Open Editor' }
 					},
 					{
 						num: 2,

@@ -2,8 +2,10 @@ import { useState, useEffect, useRef } from 'react';
 import { __ } from '@wordpress/i18n';
 
 /**
- * Favorite template IDs, persisted in the `{prefix}FavoritesTemplates` option
- * via the `{prefix}_template_favorites` AJAX endpoint.
+ * Favorite template IDs, saved per user (user meta) through
+ * the `{prefix}_template_favorites` AJAX endpoint. The request carries `_wpnonce` and, to save,
+ * `favorites` (a JSON string). The prefix only names the action: it is not posted, so the PHP
+ * handler writes its own option or meta name out.
  *
  * Shape: { patterns: [...ids], pages: [...ids] }
  */
@@ -34,7 +36,7 @@ const useFavorites = (nonce, prefix, enabled) => {
 		setStatus('loading');
 
 		wp.ajax
-			.post(ajaxAction, { _wpnonce: nonce, prefix })
+			.post(ajaxAction, { _wpnonce: nonce })
 			.done((res) => {
 				if (cancelled) return;
 				const loaded = { patterns: res?.patterns || [], pages: res?.pages || [] };
@@ -65,7 +67,7 @@ const useFavorites = (nonce, prefix, enabled) => {
 
 		queue.current = queue.current.then(() => new Promise((resolve) => {
 			wp.ajax
-				.post(ajaxAction, { _wpnonce: nonce, prefix, favorites: JSON.stringify(latest.current) })
+				.post(ajaxAction, { _wpnonce: nonce, favorites: JSON.stringify(latest.current) })
 				// eslint-disable-next-line no-console
 				.fail((err) => console.error(err))
 				.always(resolve);

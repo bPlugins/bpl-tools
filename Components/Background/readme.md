@@ -42,7 +42,7 @@ More props in [Options](#options).
 
 ### Style.js
 ```jsx
-import { getBackgroundCSS } from '../../Components/utils/getCSS';
+import { getBackgroundCSS } from '../../utils/getCSS';
 
 const { background } = attributes;
 
@@ -81,7 +81,7 @@ public static function getBackgroundCSS( $bg, $isSolid = true, $isGradient = tru
 			. self::isValidCSS( 'background-color', $bg['overlayColor'] ?? '' )
 			. self::isValidCSS( 'background-position', $bg['position'] ?? 'center center' )
 			. self::isValidCSS( 'background-size', $bg['size'] ?? '' )
-			. self::isValidCSS( 'background-repeat', $bg['repeat'] ?? '' )
+			. self::isValidCSS( 'background-repeat', $bg['repeat'] ?? 'no-repeat' )
 			. self::isValidCSS( 'background-attachment', $bg['attachment'] ?? '' )
 			. 'background-blend-mode: overlay;';
 	} else {
@@ -95,6 +95,8 @@ public static function getBackgroundCSS( $bg, $isSolid = true, $isGradient = tru
 And use in a style tag in `php`.
 ```php
 <?php
+use MyPlugin\GetCSS; // the class from the Typography readme, in your plugin's namespace
+
 $background = $attributes['background'] ?? [];
 
 // '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().

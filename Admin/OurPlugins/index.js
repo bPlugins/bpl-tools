@@ -3,7 +3,12 @@
 	*
 	* @props slug (required): current plugin slug, excluded from the list (String)
 	* @props slugs (optional): only these slugs from the bundled list, see ./data.js (Array)
-	* @props installedPlugins (required): injected by withSelect; locally installed plugins (Array)
+	* @props adminUrl (optional): admin_url() from dashboardInfo; base of the WordPress screens the cards link to (String)
+	* @props installedPlugins (optional): which of the listed plugins are installed, if the plugin knows it (Object|Array)
+	*	{ 'pdf-poster': 'active', 'b-slider': 'inactive' } (slug → 'active' or 'network-active', anything else = installed),
+	*	or a list like [{ plugin: 'pdf-poster/pdf-poster.php', status: 'active' }]. Without it the list comes from
+	*	this site's own WordPress (the core store's getPlugins(), GET /wp/v2/plugins, read-only). When that can't
+	*	be read, every card says "View & Install".
 	*
 	* The list, its stats and icons are bundled (./data.js, ./icons), so the page requests nothing
 	* from WordPress.org or any other server.
@@ -42,13 +47,56 @@ const StarRow = ({ rating = 0 }) => {
 	</span>;
 };
 
+// Only an http(s) URL or a root-relative path ('/wp-admin/'), never javascript:, data:, '//host' or
+// '/\host' (the browser reads \ as /). No backslash at all: an address WordPress prints has none.
+const isSafeBase = (url) => 'string' === typeof url && /^(https?:\/\/[^\s\\]+|\/(?![/\\])[^\s\\]*)$/i.test(url.trim());
+
+/**
+ * The wp-admin URL, ending with '/': the adminUrl prop (admin_url()), else derived from window.ajaxurl,
+ * which WordPress prints on every admin screen. '' (links relative to the current screen) if neither is usable.
+ *
+ * @param {string} [adminUrl]
+ * @return {string}
+ */
+const getAdminBase = (adminUrl) => {
+	const ajaxUrl = 'undefined' !== typeof window && 'string' === typeof window.ajaxurl ? window.ajaxurl.replace(/admin-ajax\.php.*$/, '') : '';
+	const base = [adminUrl, ajaxUrl].find(isSafeBase);
+	if (!base) return '';
+	const trimmed = base.trim();
+	return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+};
+
 /**
  * WordPress's own screens for a plugin. The card only links to them: WordPress installs and activates
  * the plugin when the user asks it to there, so this component never installs or activates anything.
  */
-const getPluginLink = (slug, status) => 'installed' === status ?
-	'plugins.php?plugin_status=inactive' :
-	`plugin-install.php?tab=plugin-information&plugin=${encodeURIComponent(slug)}`;
+const getPluginLink = (slug, status, base = '') => 'installed' === status ?
+	`${base}plugins.php?plugin_status=inactive` :
+	`${base}plugin-install.php?tab=plugin-information&plugin=${encodeURIComponent(slug)}`;
+
+/**
+ * A plugin's status from installedPlugins: 'activated', 'installed' or 'notfound'.
+ * The folder name must match exactly: 'pdf-poster' must not match 'pdf-poster-pro/…'.
+ *
+ * @param {Object|Array} installedPlugins
+ * @param {string}       slug
+ * @return {string}
+ */
+const getStatus = (installedPlugins, slug) => {
+	let status;
+
+	if (Array.isArray(installedPlugins)) {
+		const installed = installedPlugins.find((i) => 'string' === typeof i?.plugin && i.plugin.split('/')[0] === slug);
+		status = installed ? (installed.status || 'inactive') : undefined;
+	} else if (installedPlugins && 'object' === typeof installedPlugins && Object.prototype.hasOwnProperty.call(installedPlugins, slug)) {
+		status = installedPlugins[slug];
+	}
+
+	if (!status) return 'notfound';
+
+	// 'network-active': active on every site of a multisite network
+	return ['active', 'network-active'].includes(status) ? 'activated' : 'installed';
+};
 
 /**
  * Single plugin card.
@@ -56,8 +104,9 @@ const getPluginLink = (slug, status) => 'installed' === status ?
  * @param {object} props
  * @param {object} props.plugin	- One entry of PLUGINS (./data.js)
  * @param {string} props.status	- 'notfound' | 'installed' | 'activated'
+ * @param {string} props.adminBase	- wp-admin URL ending with '/', see getAdminBase()
  */
-const PluginCard = ({ plugin, status }) => {
+const PluginCard = ({ plugin, status, adminBase }) => {
 	const { name, slug, icon, description } = plugin;
 
 	const label = (() => {
@@ -110,7 +159,7 @@ const PluginCard = ({ plugin, status }) => {
 
 		{isDone ?
 			<Button className={`ourPlugCta status-${status}`} disabled={true}>{label}</Button> :
-			<Button className={`ourPlugCta status-${status}`} href={getPluginLink(slug, status)}>{label}</Button>}
+			<Button className={`ourPlugCta status-${status}`} href={getPluginLink(slug, status, adminBase)}>{label}</Button>}
 	</article>;
 };
 
@@ -120,9 +169,11 @@ const PluginCard = ({ plugin, status }) => {
  *
  * @param {string}		props.slug				- Current plugin slug — excluded from the list
  * @param {string[]}	[props.slugs]			- Only these slugs from the bundled list
- * @param {Array}		props.installedPlugins	- Injected by withSelect; locally installed plugins
+ * @param {string}		[props.adminUrl]		- admin_url(); defaults to the wp-admin URL in window.ajaxurl
+ * @param {Object|Array}	[props.installedPlugins]	- Which plugins are installed; read from the core store when not passed, see the top of this file
  */
-const OurPlugins = ({ slug, slugs, installedPlugins }) => {
+const OurPlugins = ({ slug, slugs, adminUrl, installedPlugins }) => {
+	const adminBase = useMemo(() => getAdminBase(adminUrl), [adminUrl]);
 	const [search, setSearch] = useState('');
 	const [sort, setSort] = useState('popular');
 
@@ -208,20 +259,19 @@ const OurPlugins = ({ slug, slugs, installedPlugins }) => {
 				<p>{__('Try a different keyword.')}</p>
 			</div>
 			: <div className='ourPlugGrid'>
-				{filteredSorted.map((plugin) => {
-					// The folder name must match exactly: 'pdf-poster' must not match 'pdf-poster-pro/…'
-					const installed = (Array.isArray(installedPlugins) ? installedPlugins : []).find((i) => 'string' === typeof i?.plugin && i.plugin.split('/')[0] === plugin.slug) ?? null;
-					const activated = installed ? installed.status === 'active' : false;
-					const status = activated ? 'activated' : (installed ? 'installed' : 'notfound');
-					return <PluginCard key={plugin.slug} plugin={plugin} status={status} />;
-				})}
+				{filteredSorted.map((plugin) => <PluginCard key={plugin.slug} plugin={plugin} status={getStatus(installedPlugins, plugin.slug)} adminBase={adminBase} />)}
 			</div>
 		}
 	</div>;
 };
 
-export default withSelect((select) => {
-	// The core store may not be registered on this screen
+export default withSelect((select, { installedPlugins }) => {
+	// The plugin passed the list: nothing is requested, and no key is returned that would replace the prop
+	if (undefined !== installedPlugins && null !== installedPlugins) return {};
+
+	// Read only. The core store may not be registered on this screen, and a user without the
+	// activate_plugins capability gets an error from WordPress: then no plugin counts as installed.
+	// core-data creates getPlugins when it runs, so a search of its source doesn't find it.
 	const { getPlugins } = select('core') || {};
 	return {
 		installedPlugins: getPlugins?.({ per_page: -1 })

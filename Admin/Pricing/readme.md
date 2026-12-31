@@ -2,7 +2,7 @@
 
 Freemius-powered pricing page for plan data the plugin bundles (`product`). It renders plan cards with a billing-cycle switcher, a feature list, trust badges, and an FAQ accordion. Each plan's button opens the Freemius hosted checkout in a new tab. The page makes no request of its own.
 
-Supports both **single plan** and **multiple plans** display modes.
+It shows one plan (`planId`) with a card per licence count.
 
 ## Import
 
@@ -36,30 +36,20 @@ WordPress.org reviewers treat a request to `api.bplugins.com` on page load as ph
 ## `pricingInfo` shape
 
 ```js
-// Single plan mode
 export const pricingInfo = {
 	pluginId: 14262,
-	planId: '23856', // string = single plan
+	planId: '23856', // the plan to sell (one id: an array is not supported)
 	licenses: [1, 3, null], // site counts; null = Unlimited Sites
 	button: { label: 'Buy Now ➜' },
 	featured: { selected: 3 } // license count to highlight as "Most Popular"
-}
-
-// Multi-plan mode
-export const pricingInfo = {
-	pluginId: 14262,
-	planId: ['23856', '23857', '23858'], // array = multiple plans
-	licenses: [1, 3, null],
-	button: { label: 'Buy Now ➜' },
-	featured: { selected: 3 }
 }
 ```
 
 There is no `logo`: the hosted checkout shows the product's own icon, and a logo URL would make the browser contact another server (a WordPress.org plugin must not load remote images).
 
-### `planId` modes
+### Layout
 
-**Single plan mode** (string): Displays pricing tiers for a single plan
+One card per licence count of the plan named by `planId`:
 ```
 ┌─────────────┬──────────────┬────────────────┐
 │ Single Site │   3 Sites    │ Unlimited Sites│
@@ -69,23 +59,6 @@ There is no `logo`: the hosted checkout shows the product's own icon, and a logo
 └─────────────┴──────────────┴────────────────┘
 + Shared features section below
 + FAQs and trust badges
-```
-
-**Multi-plan mode** (array): Displays multiple plans side-by-side with dynamic license switcher
-```
-┌──────────────────┬──────────────────┐
-│      Pro         │       Max        │
-├──────────────────┼──────────────────┤
-│ [○ Single Site]  │ [○ Single Site]  │
-│ [○ 3 Sites]      │ [○ 3 Sites]      │
-│ [○ Unlimited]    │ [○ Unlimited]    │
-├──────────────────┼──────────────────┤
-│    Price         │    Price         │
-│  (updates on     │  (updates on     │
-│   selection)     │   selection)     │
-└──────────────────┴──────────────────┘
-- All plans share the same license selection
-- Hides shared features, FAQs, and trust badges
 ```
 
 ### `licenses` values
@@ -113,27 +86,9 @@ export const pricingInfo = {
 <Pricing pricingInfo={pricingInfo} options={{}} product={productInfo} />
 ```
 
-### Multiple Plans (Pro, Max)
-```js
-export const pricingInfo = {
-	pluginId: '8795',
-	planId: ['14970', '52950'], // [Pro, Max]
-	licenses: [1, 3, null],
-	button: { label: 'Buy Now ➜' },
-	featured: { 
-		planId: '14970', // Which plan to feature (Pro). Omit to default to 'pro'
-		text: 'Most Popular' 
-	}
-}
-
-<Pricing pricingInfo={pricingInfo} options={{}} product={productInfo} />
-```
-
-**Note:** In multi-plan mode, `featured.planId` specifies which plan gets the "Most Popular" badge. If omitted, the plan named 'pro' is automatically featured.
-
 ## Customisation
 
-Override the hero, features header, trust badges, or FAQs via `pricingInfo` optional fields (single plan mode only):
+Override the hero, features header, trust badges, or FAQs via `pricingInfo` optional fields:
 
 ```js
 export const pricingInfo = {

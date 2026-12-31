@@ -327,21 +327,3 @@
 		}
 	}
 }
-
-@media (max-width: 768px) {
-	.bPlDashboardDemosGallery {
-		.toolbar {
-			.search {
-				flex: 1 1 100%;
-			}
-
-			.actions {
-				margin-left: 0;
-			}
-		}
-
-		.grid {
-			grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-		}
-	}
-}

@@ -28,11 +28,11 @@ import { demoInfo } from '../utils/data';
 
 ```js
 export const demoInfo = {
-	allInOneLabel: 'See All Demos', // optional: button label in the header
-	allInOneLink: 'https://...', // optional: link for the "all in one" button
 	demos: [/* Demo items */]
 }
 ```
+
+`demos` is the only key the component reads. Older configs may still carry `allInOneLabel` / `allInOneLink`: they are ignored, and no header button is rendered.
 
 ### Flat demo item (single card)
 
@@ -40,8 +40,7 @@ export const demoInfo = {
 {
 	icon: <svg>...</svg>, // JSX element or raw SVG string
 	title: 'Default Player',
-	url: 'https://my-plugin.com/demo/default/', // opens in a new tab
-	category: 'Player' // optional filter label (auto-generated from title if absent)
+	url: 'https://my-plugin.com/demo/default/' // opens in a new tab
 }
 ```
 
@@ -60,7 +59,7 @@ export const demoInfo = {
 
 ## Features
 
-- **Category filter chips** — auto-derived from `demo.title` of top-level items
+- **Category filter chips** — derived from `demo.title` of the top-level items: a flat item is its own category, and a grouped item's children share their parent's title. A `category` key on an item is ignored
 - **Search** — filters by card title and parent category
 - **New tab** — every card is a link that opens its `url` in a new tab (`target="_blank" rel="noopener noreferrer"`). A `type` on an item is ignored.
 - **Accent colors** — each category gets a distinct accent color from a built-in palette

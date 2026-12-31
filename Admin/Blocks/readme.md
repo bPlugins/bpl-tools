@@ -21,7 +21,7 @@ public function saveDisabledBlocks() {
 	}
 
 	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON; every name is checked below
-	$data = json_decode( wp_unslash( $_POST['data'] ), true );
+	$data = is_string( $_POST['data'] ) ? json_decode( wp_unslash( $_POST['data'] ), true ) : null;
 
 	if ( ! is_array( $data ) ) {
 		wp_send_json_error( __( 'Invalid block list.', 'my-plugin' ), 400 );

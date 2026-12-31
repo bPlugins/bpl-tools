@@ -17,10 +17,8 @@ Add an attribute in `block.json` file.
 
 ```json
 "option": {
-	"type": "object",
-	"default": {
-		"color": "default"
-	}
+	"type": "string",
+	"default": "default"
 }
 ```
 
@@ -32,7 +30,7 @@ Add an attribute in `block.json` file.
 import { BtnGroup } from '../../Components';
 
 const options = [
-	{ label: __('Default', 'text-domain'), value: 'default' }
+	{ label: __('Default', 'text-domain'), value: 'default' },
 	{ label: __('Option 1', 'text-domain'), value: 'option1' }
 ];
 

@@ -1,5 +1,8 @@
 import generateCSS from './generateCSS';
 
+// Counts the elements this file has processed, for the marker each one gets
+let count = 0;
+
 document.addEventListener('DOMContentLoaded', () => {
 	const advancedEls = document.querySelectorAll('[data-bblocks-advanced]');
 
@@ -20,8 +23,13 @@ document.addEventListener('DOMContentLoaded', () => {
 					}, 0);
 				}
 
+				// The id can be anyone's (a hand-typed id="page" is the theme's wrapper), so the CSS and the
+				// animation match only this element: by its id and a marker set here, which no content knows.
+				const scope = `bPlAdv${++count}${Math.random().toString(36).slice(2, 8)}`;
+				element.setAttribute('data-bpl-adv-scope', scope);
+
 				// One <style> per block: CSS the browser can't read in one block can't reach the next
-				const css = generateCSS(element.id, advanced);
+				const css = generateCSS(element.id, advanced, false, true, scope);
 				if (css.trim()) {
 					const style = document.createElement('style');
 					style.textContent = css;

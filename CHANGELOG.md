@@ -39,6 +39,9 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - `sanitizeSVG` limits an icon's `<style>` to that icon: every rule matches only the icon (`:where(.bPlSvg-<hash>)`, no added weight), `@keyframes` get a name per icon, `@media` / `@supports` stay and other @-rules go. **Behaviour change:** an icon can no longer style the page. Gradient names with accents (`url(#Dégradé_sans_nom)`) and a gradient's `href="#id"` to another gradient of the icon now work.
 - **Behaviour change:** Advanced custom CSS is limited to its own block (`Advanced/scopeCSS.js`): rules for `body`, the theme or other blocks no longer apply, `@font-face`, `@layer` and other page-wide rules are dropped, `@keyframes` get a name per block. Each block gets its own `<style>`, so an unclosed `{` or quote can't remove the next block's CSS. The readme says how plugins must still strip `data-bblocks-advanced` for users without `unfiltered_html`.
 - The Template Library refuses template markup with a script, an `on…` attribute or a `javascript:` address, in the preview and on import. Thumbnails set `referrerPolicy` before `src`, so a reopened library no longer sends the site address.
+- `Advanced/style.js` marks each element it styles with a random `data-bpl-adv-scope`, and the panel CSS, custom CSS, keyframes and animation match `#id` plus that marker: a typed `id="page"` can no longer style the theme's element. `generateCSS(id, …)` called without a scope prints the same CSS as before.
+- On an admin screen the editor CSS from `generateCSS` matches only inside the editor canvas (`:where(.editor-styles-wrapper)`, no added weight), and its output never contains `</`, so CSS text can't close a `<style>`.
+- The Template Library refuses a script address (`javascript:`, `vbscript:`, `data:text/html`) in any attribute that is not text, entity and whitespace tricks included. It also refuses a tag that is never closed (`<img src=x onerror=…`) in a block attribute, which the block's own markup could close, and an iframe whose `srcdoc` or an element whose `on…` attribute is set with `data-wp-bind--`.
 
 ### WordPress.org
 
@@ -47,6 +50,12 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - The Onboarding wizard no longer hides admin notices (`.notice`, `.update-nag`, `.fs-notice`).
 - **Behaviour change:** the Template Library counts a missing `consent` prop as "not connected" (Connect screen, no request). Only `consent={false}` loads without asking. Every current plugin already passes `consent`.
 - Readmes: dashboard images are the plugin's own bundled files (no `ps.w.org` / `bplugins.com` URLs, no Pricing `logo`); the PHP samples check a nonce made for each action and clean posted data; the library list drops unused packages, adds `ace-builds` and credits the icon sets (Font Awesome Free CC BY 4.0, Bootstrap Icons MIT, Lucide ISC), which plugins shipping the icon library credit in readme.txt.
+- `OurPlugins` builds its links to the Plugins and install screens from the new `adminUrl` prop (or `ajaxurl`), so they work on sites in a sub-folder; only `http(s)` or root-relative values are used.
+- The Global Colors upgrade note names only what free lacks: "Extra named colors, ready-made palettes and saved palettes are part of the Pro plugin."
+- The `Settings` default cleanup list no longer mentions tracking and analytics data.
+- `.github/workflows/lint.yml` runs `npm ci --legacy-peer-deps` and `npm run lint` on each push to `main` and on pull requests.
+- Feature Compare no longer offers "future updates" as a Pro benefit: free plugins get them from WordPress.org.
+- The readme's library list names the packages that come with others (`diff-match-patch` Apache-2.0, `fast-equals`, `prop-types`, `@dnd-kit/accessibility`).
 
 ### Fixes
 
@@ -80,6 +89,14 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - The Template Library shows an error instead of crashing without `wp-util`; its close button reacts to Enter and Space, and Preview / Favourite show with the keyboard and on touch screens.
 - `/*#__PURE__*/` on the shared `svgSanitizer`, so a build that doesn't use it drops the SVG cleaner (and its `fetch`).
 - `normalize-js-pot.js` keeps strings from any library folder next to the plugin (`../bpl-tools-pro/` too), not from `node_modules`. `release.sh` / `source-ref.sh` say why when the tags can't be fetched, and tag notes keep their `###` headings.
+- Favourites requests no longer post `prefix`.
+- Feature Compare ticks a free feature in the paid columns too.
+- `OurPlugins` takes an optional `installedPlugins` (map or array) and then makes no request. Without it, it still reads the site's own plugin list from WordPress (`GET /wp/v2/plugins`, read-only) to show "Active" or "Activate in Plugins". A plugin active on the whole network now shows "Active".
+- The Template Library's Connect button shows an error and stays usable without `wp-util`.
+- The Advanced animation preview only looks for the block inside the editor canvas on admin screens, so a block id like `wpwrap` no longer animates a wp-admin element.
+- Feature Compare counts and tags as Pro only what the Pro plan has and the free one doesn't, also with more than one paid plan; then each paid column shows its plan's name. An empty price gets no tab.
+- Getting Started links to another site get `rel="noopener noreferrer"`. The Welcome video caption is the `videoCaption` prop.
+- Unused Pricing, Feature Compare, Demos and dashboard CSS classes removed.
 
 ### Translations
 
@@ -101,6 +118,9 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - PHP samples: `GetCSS::cssValue()` mirrors `sanitizeCSSValue()`, with no `extract()`; `wp_safe_remote_get`; `edit_pages` / `manage_options` checks answer 403; `is_scalar` checks; translatable messages.
 - Requirements: Node 22.19 for the library's own `npm ci`; `@wordpress/scripts` 27.9 in the plugin. Folder tree and rebuild steps updated.
 - Onboarding readme: the nonce matches the handler, the sample reads back the saved options, `trendIcon` replaces the padlock, and the redirect runs once and not during AJAX. Template Library readme: `prefix` in the Quick Start, `wp_kses_post()` for template content, imported images and the referrer. The main readme's control sample builds. "Never shared" is now "Not shared while you browse".
+- Readme PHP samples pass `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT` to `wp_json_encode`; `${adminUrl}post-new.php` without a double slash; the start button sample encodes `title` and `content`; Template Library docs describe favourites per user (user meta); `OurPlugins` `adminUrl` documented.
+- Onboarding: the AJAX dispatcher looks `model` and `method` up in a fixed list. Install steps use `npm ci` in each folder. Samples use a namespace, real props and valid ids; links to private repositories are gone.
+- Readmes: the dashboard sample passes the saved `deleteDataOnUninstall` option, so Settings shows the real state after a reload, and an uninstall sample reads the same option. The icon credits name every set found, with a readme.txt block to copy. The Privacy section lists what is saved and where. Fixed the i18n, `SolidBackground`, `BtnGroup`, `Background`, `ColorsControl`, `BDevice` and `BorderControl` samples. The sample filter that removes `data-bblocks-advanced` runs after WordPress's own filter, which could rebuild a broken tag. The Google Fonts section says that the site's address is sent as the referrer. The PHP samples keep font names like `L'Oswald`, don't repeat background images by default and refuse a block list that is not text.
 
 ### Corrections to the 3.2.0 notes
 

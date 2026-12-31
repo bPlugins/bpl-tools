@@ -25,6 +25,8 @@ public static function getIconCSS( $icon, $isSize = true, $isColor = true ) {
 And use in a style tag in `php`.
 ```php
 <?php
+use MyPlugin\GetCSS; // the class from the Typography readme, in your plugin's namespace
+
 $icon = $attributes['icon'] ?? [];
 
 // '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().

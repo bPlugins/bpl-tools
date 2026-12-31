@@ -43,7 +43,7 @@ More props in [Options](#options).
 
 ### Style.js
 ```jsx
-import { getColorsCSS } from '../../Components/utils/getCSS';
+import { getColorsCSS } from '../../utils/getCSS';
 
 const { colors } = attributes;
 
@@ -77,6 +77,8 @@ public static function getColorsCSS( $colors ) {
 And use in a style tag in `php`.
 ```php
 <?php
+use MyPlugin\GetCSS; // the class from the Typography readme, in your plugin's namespace
+
 $colors = $attributes['colors'] ?? [];
 
 // '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().

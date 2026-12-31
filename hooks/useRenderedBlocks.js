@@ -3,6 +3,7 @@
  *
  * Renders block markup server-side through a plugin REST route (POST { content } → { html, css }), so the editor canvas shows what the frontend shows: dynamic blocks, the layout classes core adds while rendering and the layout CSS it generates for them.
  * Requests are debounced, cached by markup string and never throw; an item stays undefined until it loads (or on error) so the caller can fall back to the raw markup.
+ * The route renders whatever markup it is sent, so the plugin must protect it: register it with 'permission_callback' => fn() => current_user_can( 'edit_posts' ), and refuse a `content` larger than a fixed size (for example 512 KB) before rendering.
  *
  * @param path (required): REST route, e.g. '/bicb/v1/render' (String)
  * @param contents (required): Block markup strings, one per item (Array)

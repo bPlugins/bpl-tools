@@ -19,8 +19,9 @@ import bBlocksIcon from './icons/b-blocks.svg';
  * of each plugin's directory icon.
  *
  * Each card links to WordPress's install screen for its slug. b-slider, advanced-post-block,
- * html5-audio-player and b-blocks were closed on WordPress.org for review on 10 Dec 2026, which then
- * had no stats for them, so `rating` and `activeInstalls` are optional and a card hides what is missing.
+ * html5-audio-player and b-blocks were closed on WordPress.org for review on 10 Dec 2026; their
+ * stats here are the last ones the directory showed before that. `rating` and `activeInstalls` are
+ * optional all the same: a card hides what is missing.
  */
 export const PLUGINS = [
 	{

@@ -55,7 +55,7 @@ can edit posts can use it.
    and the editor data (`window.xyzGlobalColors`). Load it:
 
    ```php
-   require_once PLUGIN_DIR_PATH . 'includes/GlobalColors.php';
+   require_once XYZ_DIR_PATH . 'includes/GlobalColors.php'; // your plugin's folder-path constant
    \XYZ\GlobalColors::init();
    ```
 
@@ -72,8 +72,8 @@ can edit posts can use it.
    `title` names the sidebar and the swatch group in every colour picker; `icon` is the plugin's SVG
    icon (sized to 24px) or a dashicon name.
 
-   With `upgradeUrl`, the panel shows one line saying ready-made palettes, saved palettes and custom
-   colours are part of the Pro plugin, with a link.
+   With `upgradeUrl`, the panel shows one line saying extra named colours, ready-made palettes and
+   saved palettes are part of the Pro plugin, with a link.
 
 3. **Audit colours that reach a script.** A chart, canvas, QR code or animation library cannot read
    `var(...)`. For each such option either keep the classic picker:
@@ -170,10 +170,11 @@ colour on the page that is not a palette colour.
 
 ## Free and Pro
 
-This copy of bpl-tools holds the free palette only: the eight roles, the Palette tab and the theme
-swatches that stay linked. Ready-made palettes, saved palettes and custom colours are Pro features;
-they live in `bpl-tools-pro` (`GlobalColors/Pro`), not here. WordPress.org does not allow a feature
-that ships in the free plugin and waits for a licence (Plugin Directory guideline 5).
+This copy of bpl-tools holds the free palette only: the eight roles, each with its own colour picker,
+the Palette tab and the theme swatches that stay linked. Extra named colours, ready-made palettes and
+saved palettes are Pro features; they live in `bpl-tools-pro` (`GlobalColors/Pro`), not here.
+WordPress.org does not allow a feature that ships in the free plugin and waits for a licence (Plugin
+Directory guideline 5).
 
 The free plugin leaves whatever the Pro plugin stored under the palette untouched, so switching to the
 free plugin and back loses nothing; it just does not read it.

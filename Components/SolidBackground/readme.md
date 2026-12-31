@@ -1,27 +1,53 @@
-# PanelCustomColorControl Component
+# SolidBackground
 
-The `PanelCustomColorControl` component is a WP Gutenberg component that provides a customizable color control with options for selecting solid colors or gradients. It allows users to interactively choose a color or gradient and provides a dropdown interface for customization.
-
-## Props
-
-- `value`: The current selected color or gradient value.
-- `onChange`: A function to handle the change event when a color or gradient is selected.
-- `label`: The label for the color control.
+SolidBackground is a label with a colour dot and an edit button. The button opens a popover with two types: **Solid** (`ColorControl`) and **Gradient** (WordPress's `GradientPicker`). Both save one CSS value as text, so an attribute that uses it can hold a colour or a gradient. `AdvBackground` uses it for its Color tab.
 
 ## Usage
 
-```jsx
-import { PanelCustomColorControl } from 'bpl-gutenberg-panel';
+### block.json
 
-<PanelCustomColorControl
-	label='Select Color'
-	value='#ff0000'
-	onChange={(newValue) => console.log(newValue)}
-/>
+```json
+"background": {
+	"type": "string",
+	"default": "#ff0000"
+}
 ```
 
-## Functionality
+### Settings.js
 
-The `PanelCustomColorControl` component renders a color control with options for selecting either a solid color or a gradient. Users can switch between the two options and interactively choose a color or gradient. The `onChange` function is called with the selected color or gradient value.
+```jsx
+import { SolidBackground } from '../../Components';
 
-I hope this README provides a clear understanding of the `PanelCustomColorControl` component!
+const { background } = attributes;
+
+return <SolidBackground label={__('Background', 'text-domain')} value={background} onChange={val => setAttributes({ background: val })} />
+```
+
+### Style.js
+
+The value may be a gradient, so print it as `background`, not `background-color`:
+
+```jsx
+import { isValidCSS } from '../../utils/getCSS';
+
+const { background } = attributes;
+
+<style dangerouslySetInnerHTML={{
+__html: `
+	selector{
+		${isValidCSS('background', background)}
+	}
+`
+}}/>
+```
+
+## Props
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `value` | String | Yes | The current colour or gradient, e.g. `#ff0000` or `linear-gradient(135deg, #4527a4 0%, #8344c5 100%)`. Without one the dot shows a checkerboard |
+| `onChange` | Function | Yes | Receives the new colour or gradient as text |
+| `label` | String | No | Default: `Color` |
+| `className` | String | No | Class of the wrapper |
+
+The gradient presets are the theme's own, read from the editor settings (at most 12). They are not a prop you can set.

@@ -66,11 +66,13 @@ __html: `
 <br />
 
 ### style.php
-To use the typography object in PHP, add a class like `GetCSS` with a `getTypoCSS()` method. The other controls' readmes ([Background](../Background/readme.md#stylephp), [ColorsControl](../ColorsControl/readme.md#stylephp), [IconControl](../IconControl/readme.md), [BorderControl](../Deprecated/BorderControl/readme.md#stylephp)) add their methods to this class.
+To use the typography object in PHP, add a class like `GetCSS` with a `getTypoCSS()` method, in your plugin's own namespace (`MyPlugin` in these samples; use your plugin's), so the class name can't clash with another plugin's. The other controls' readmes ([Background](../Background/readme.md#stylephp), [ColorsControl](../ColorsControl/readme.md#stylephp), [IconControl](../IconControl/readme.md), [BorderControl](../Deprecated/BorderControl/readme.md#stylephp)) add their methods to this class.
 
 Every value comes from saved block attributes, which anyone who can edit the post can set to anything. `cssValue()` makes sure a value can't add a rule, end the `<style>`, or load or run anything. A value with an unclosed quote, bracket or parenthesis is dropped, because it would run on into the CSS printed after it. It mirrors `sanitizeCSSValue()` in `utils/common.js`. Don't use `esc_html()` here: it turns quotes into entities, which breaks CSS, and doesn't stop CSS injection.
 
 ```php
+namespace MyPlugin;
+
 class GetCSS {
 	// A saved value as a safe CSS value, or '' (mirrors sanitizeCSSValue() in bpl-tools utils/common.js).
 	public static function cssValue( $value ) {
@@ -131,8 +133,10 @@ class GetCSS {
 	public static function getTypoCSS( $selector, $typo, $isFamily = true ) {
 		$typo = is_array( $typo ) ? $typo : [];
 
-		// The family goes inside quotes and into the Google Fonts URL: letters, digits, spaces, _ and - only.
-		$fontFamily = is_string( $typo['fontFamily'] ?? null ) ? trim( preg_replace( '/[^A-Za-z0-9 _-]/', '', $typo['fontFamily'] ) ) : '';
+		// The family goes inside quotes: what could end the string, the rule or the <style> element is removed.
+		// L'Oswald and Avenir Image (Pro) keep their name; one with an apostrophe goes in double quotes.
+		$fontFamily = is_string( $typo['fontFamily'] ?? null ) ? trim( preg_replace( [ '/[\x00-\x1F\x7F]+/', '/["\\\\{}<>;]/' ], [ ' ', '' ], $typo['fontFamily'] ) ) : '';
+		$quote = false === strpos( $fontFamily, "'" ) ? "'" : '"';
 		$fontCategory = is_string( $typo['fontCategory'] ?? null ) ? preg_replace( '/[^a-z-]/', '', strtolower( $typo['fontCategory'] ) ) : '';
 		$fontCategory = $fontCategory ? $fontCategory : 'sans-serif';
 		// Only a real variant (100–900, i for italic) goes into the link.
@@ -150,7 +154,7 @@ class GetCSS {
 		$mobileBreakpoint = '@media only screen and (max-width: 640px)';
 
 		$styles =
-			( $isEmptyFamily ? '' : "font-family: '$fontFamily', $fontCategory;" ) .
+			( $isEmptyFamily ? '' : "font-family: {$quote}{$fontFamily}{$quote}, $fontCategory;" ) .
 			self::isValidCSS( 'font-weight', $typo['fontWeight'] ?? '' ) .
 			self::isValidCSS( 'font-size', self::checkUnit( $desktopFontSize ) ) .
 			self::isValidCSS( 'font-style', $typo['fontStyle'] ?? '' ) .
@@ -191,6 +195,9 @@ class GetCSS {
 And use in a style tag in `php`.
 ```php
 <?php
+use MyPlugin\GetCSS;
+use MyPlugin\Options; // your options class, with googleFonts() from step 1 of "Google Fonts" below
+
 $typography = $attributes['typography'] ?? [];
 
 // '.selector' is your own fixed selector. Never build it from a saved value without sanitize_html_class().
@@ -319,8 +326,8 @@ add_action( 'enqueue_block_editor_assets', function () {
 		'prefix-editor-script',
 		sprintf(
 			'const prefixgooglefonts = %s; const prefixgooglefontsurl = %s;',
-			wp_json_encode( $google_fonts ),
-			wp_json_encode( ! $google_fonts && current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=prefix#/settings' ) : '' )
+			wp_json_encode( $google_fonts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ),
+			wp_json_encode( ! $google_fonts && current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=prefix#/settings' ) : '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT )
 		),
 		'before'
 	);
@@ -330,7 +337,7 @@ add_action( 'enqueue_block_editor_assets', function () {
 add_action( 'init', function () {
 	register_block_type( __DIR__ . '/build' );
 
-	wp_add_inline_script( 'prefix-view-script', sprintf( 'const prefixgooglefonts = %s;', wp_json_encode( Options::googleFonts() ) ), 'before' );
+	wp_add_inline_script( 'prefix-view-script', sprintf( 'const prefixgooglefonts = %s;', wp_json_encode( Options::googleFonts(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ), 'before' );
 } );
 ```
 
@@ -380,7 +387,7 @@ The switch covers JS only. If PHP prints `googleFontLink` (as in [style.php](#st
 
 ### 6. Say it in readme.txt
 
-List Google Fonts under `== External services ==`: what is sent (the visitor's IP address and the font requested), when (only after an administrator turns on the setting) and links to Google's terms and privacy policy.
+List Google Fonts under `== External services ==`: what is sent (the visitor's IP address, the font requested and, as the referrer, the site's address), when (only after an administrator turns on the setting) and links to Google's terms and privacy policy.
 
 ### Check it works
 

@@ -8,22 +8,6 @@
 	flex-direction: column;
 	gap: 32px;
 
-	&.bPlDashboardFeatureCompareLoading {
-		min-height: 320px;
-		align-items: center;
-		justify-content: center;
-		color: var(--bpl-dashboard-content-color, $contentColor);
-	}
-
-	.fcSpinner {
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		border: 3px solid rgba(var(--bpl-dashboard-primary-color-rgb, 97, 85, 245), 0.18);
-		border-top-color: var(--bpl-dashboard-primary-color, $primaryColor);
-		animation: bplFeatureCompareSpin 0.9s linear infinite;
-	}
-
 	.fcHero {
 		text-align: center;
 		max-width: 720px;
@@ -525,11 +509,5 @@
 			flex-shrink: 0;
 			padding: 12px 26px !important;
 		}
-	}
-}
-
-@keyframes bplFeatureCompareSpin {
-	to {
-		transform: rotate(360deg);
 	}
 }

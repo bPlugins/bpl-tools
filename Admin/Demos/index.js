@@ -2,7 +2,7 @@
 	* Demos Component
 	*
 	* @props name (required): plugin name shown in the page heading (String)
-	* @props demoInfo (required): {demos, allInOneLabel?, allInOneLink?} demo data (Object)
+	* @props demoInfo (required): {demos} demo data (Object)
 	*
 	* Each card opens its demo on the demo site in a new tab. The dashboard never loads the demo site
 	* itself (no preview frame), so opening this page sends nothing to another server.

@@ -8,22 +8,6 @@
 	flex-direction: column;
 	gap: 40px;
 
-	&.bPlDashboardPricingLoading {
-		min-height: 320px;
-		align-items: center;
-		justify-content: center;
-		color: var(--bpl-dashboard-content-color, $contentColor);
-	}
-
-	.pricingLoadingSpinner {
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		border: 3px solid rgba(var(--bpl-dashboard-primary-color-rgb, 97, 85, 245), 0.18);
-		border-top-color: var(--bpl-dashboard-primary-color, $primaryColor);
-		animation: bplPricingSpin 0.9s linear infinite;
-	}
-
 	.pricingHero {
 		text-align: center;
 		max-width: 720px;
@@ -169,45 +153,6 @@
 				}
 			}
 
-			.pricingLicenseSwitcher {
-				background: rgba($whiteColor, 0.12);
-				border-color: rgba($whiteColor, 0.2);
-			}
-
-			.pricingLicenseBtn {
-				color: rgba($whiteColor, 0.85);
-
-				&:hover {
-					background: rgba($whiteColor, 0.15);
-					color: $whiteColor;
-				}
-
-				&.isActive {
-					background: $whiteColor;
-					color: var(--bpl-dashboard-primary-color, $primaryColor);
-					font-weight: 600;
-					box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-				}
-			}
-
-			.pricingMultiPlanFeatures {
-				border-top-color: rgba($whiteColor, 0.2);
-
-				li {
-					color: $whiteColor;
-					border-bottom-color: rgba($whiteColor, 0.2);
-
-					&:last-child {
-						border-bottom: none;
-					}
-				}
-			}
-
-			.pricingFeatureCheck {
-				background: rgba($whiteColor, 0.2);
-				color: $whiteColor;
-			}
-
 			.pricingCta {
 				background: $whiteColor !important;
 				color: var(--bpl-dashboard-primary-color, $primaryColor) !important;
@@ -253,28 +198,6 @@
 			color: var(--bpl-dashboard-content-color, $contentColor);
 			margin: 0;
 			opacity: 0.78;
-		}
-	}
-
-	.pricingFeatureCheck {
-		flex-shrink: 0;
-		width: 22px;
-		height: 22px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		background: rgba(var(--bpl-dashboard-primary-color-rgb, 97, 85, 245), 0.12);
-		color: var(--bpl-dashboard-primary-color, $primaryColor);
-		margin-top: 1px;
-
-		.isFeatured & {
-			background: rgba($whiteColor, 0.2);
-			color: $whiteColor;
-		}
-
-		svg {
-			width: 14px;
-			height: 14px;
 		}
 	}
 
@@ -560,11 +483,5 @@
 		font-size: 14px;
 		line-height: 1.6;
 		color: var(--bpl-dashboard-content-color, $contentColor);
-	}
-}
-
-@keyframes bplPricingSpin {
-	to {
-		transform: rotate(360deg);
 	}
 }

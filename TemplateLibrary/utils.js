@@ -32,7 +32,8 @@ const isScriptElement = (element) => matches.call(element, refused) ||
 	getAttributeNames.call(element).some((name) => {
 		const value = getAttribute.call(element, name);
 
-		return /^on/i.test(name) || (!isTextAttribute(name) && isScriptURL(value)) ||
+		// data-wp-bind--srcdoc / --on…: the Interactivity API sets the attribute named after the --
+		return /^(?:on|data-wp-bind--(?:on|srcdoc))/i.test(name) || (!isTextAttribute(name) && isScriptURL(value)) ||
 			// <animate attributeName='href' values='0;javascript:…'> sets a link, whatever is in values
 			('attributename' === name.toLowerCase() && /href/i.test(value));
 	});
@@ -78,21 +79,55 @@ const hasScript = (html) => {
 // A block attribute with an address in it (url, mediaUrl, link: { href })
 const isURLKey = (key) => /url|href|link|src|action|uri/i.test(key);
 
-// isURL: the value is used as an address. Other text may start with "JavaScript:", but holds no markup.
-const isSafeValue = (value, isURL = false, depth = 0) => {
+// A block attribute with text for people in it, where "JavaScript: the basics" is only words
+const isTextKey = (key) => /^name$|quote|tagline|title|label|text|content|alt|desc|caption|heading|placeholder|excerpt|question|answer|message|tooltip/i.test(key);
+
+// A block may print a value in an attribute that decodes entities (javascript&colon;), so they are
+// decoded first: by a <textarea> of a document that runs and loads nothing.
+let decoder;
+const decodeEntities = (value) => {
+	if (!value.includes('&')) {
+		return value;
+	}
+	decoder = decoder || document.implementation.createHTMLDocument('').createElement('textarea');
+	decoder.innerHTML = value;
+
+	return decoder.value;
+};
+
+// What a value is read as: 'url' an address, 'text' words for people, 'any' anything else. Any value but
+// text is refused when it is a script address ({ "btn": "javascript:…" } could be printed as a link);
+// in an address that holds also under a text key (link: { title }). A list's items keep the list's kind.
+const kindOf = (key, kind) => {
+	if (/^\d+$/.test(key)) {
+		return kind;
+	}
+	if ('url' === kind || isURLKey(key)) {
+		return 'url';
+	}
+
+	return isTextKey(key) ? 'text' : 'any';
+};
+
+// A tag that is never closed (<img src=x onerror=pwn() ) is dropped when the value is read alone, but the
+// block's own markup after the value would close it. So the value is also read with each possible end.
+const tagEnds = ['', '>', '">', "'>"];
+
+const isSafeValue = (value, kind = 'any', depth = 0) => {
 	if ('string' === typeof value) {
-		return !(isURL && isScriptURL(value)) && (!value.includes('<') || !hasScript(value));
+		return !('text' !== kind && isScriptURL(decodeEntities(value))) && (!value.includes('<') || !tagEnds.some((end) => hasScript(value + end)));
 	}
 	if (!value || 'object' !== typeof value) {
 		return true;
 	}
 
-	return depth < 50 && Object.entries(value).every(([key, item]) => isSafeValue(item, isURL || isURLKey(key), depth + 1));
+	return depth < 50 && Object.entries(value).every(([key, item]) => isSafeValue(item, kindOf(key, kind), depth + 1));
 };
 
 // A block as the block parser reads it: its attributes from the block comment (also those of a block
-// that is not registered here) and its own HTML. The HTML between blocks is a block without a name.
-const isSafeBlock = ({ attrs, innerHTML, innerBlocks }) => isSafeValue(attrs) && isSafeValue(innerHTML) &&
+// that is not registered here) and its own HTML. The HTML between blocks is a block without a name; it
+// is markup, checked for scripts as HTML (its text may start with "JavaScript:").
+const isSafeBlock = ({ attrs, innerHTML, innerBlocks }) => isSafeValue(attrs) && isSafeValue(innerHTML, 'text') &&
 	(innerBlocks || []).every(isSafeBlock);
 
 /**

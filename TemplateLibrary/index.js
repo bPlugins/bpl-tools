@@ -17,7 +17,7 @@ import useFavoriteTemplates from './hooks/useFavoriteTemplates';
  *	<TemplateLibrary {...buttonConfig} {...ajaxConfig} />
  *
  * @param {object}		props
- * @param {string}		props.prefix				- Plugin prefix — drives the favorites option name ({prefix}FavoritesTemplates) and AJAX action ({prefix}_template_favorites)
+ * @param {string}		props.prefix				- Plugin prefix — names the favorites AJAX action ({prefix}_template_favorites)
  * @param {ReactNode}	props.logo					- Logo to display in sevaral areas
  * @param {string}		props.buttonLabel			- Button text label
  * @param {string}		props.modalTitle			- Modal header title (e.g. "Templates Library")
@@ -85,6 +85,12 @@ const TemplateLibrary = ({
 	// Connects or disconnects the library. The plugin's PHP stores the choice and answers { granted }.
 	const onConsent = (allow) => {
 		if (!consentSettings?.ajaxAction || consentBusy) return;
+
+		// Without the wp-util script there is no wp.ajax: say so, and leave the button usable
+		if (!window.wp?.ajax) {
+			setConsentError(__('Could not save your choice. Please try again.'));
+			return;
+		}
 
 		setConsentBusy(true);
 		setConsentError('');

@@ -61,7 +61,6 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 		__('Plugin settings and options'),
 		__('Layout configuration and meta data'),
 		__('Taxonomy terms and associations'),
-		__('All tracking and analytics data'),
 	];
 
 	const items = cleanupItems || defaultCleanupItems;

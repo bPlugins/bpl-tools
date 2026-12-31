@@ -27,20 +27,23 @@ A dashboard is composed of:
 In your plugin's main PHP file, output the root `<div>` and enqueue scripts only on the relevant admin page.
 
 ```php
-static function renderDashboard() { ?>
+public static function renderDashboard() { ?>
 	<div
 		id='myPluginDashboard'
 		data-info='<?php echo esc_attr( wp_json_encode( [
-			'version'			=> MY_PLUGIN_VERSION,
-			'adminUrl'			=> admin_url(),
-			'nonce'				=> wp_create_nonce( 'myPluginCreatePage' ),
-			'uninstallNonce'	=> wp_create_nonce( 'myPluginSaveUninstallOption' ),
-		] ) ); ?>'
+			'version'				=> MY_PLUGIN_VERSION,
+			'adminUrl'				=> admin_url(),
+			'nonce'					=> wp_create_nonce( 'myPluginCreatePage' ),
+			'deleteDataOnUninstall'	=> (bool) get_option( 'my_plugin_delete_data_on_uninstall', false ),
+			'uninstallNonce'		=> wp_create_nonce( 'myPluginSaveUninstallOption' ),
+		], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?>'
 	></div>
 <?php }
 
 public function adminEnqueueScripts( $hook ) {
-	if ( strpos( $hook, 'my-plugin-page' ) ) {
+	// $this->dashboardHook: the value add_menu_page() / add_submenu_page() returned for the dashboard page.
+	// Compare the whole hook name: strpos() on a slug also matches other plugins' pages.
+	if ( $hook === $this->dashboardHook ) {
 		wp_enqueue_style( 'my-plugin-dashboard', MY_PLUGIN_DIR_URL . 'build/admin/dashboard.css', [], MY_PLUGIN_VERSION );
 
 		$asset_file = include MY_PLUGIN_DIR_PATH . 'build/admin/dashboard.asset.php';
@@ -51,8 +54,9 @@ public function adminEnqueueScripts( $hook ) {
 ```
 
 **Fields:**
-- `adminUrl` — `admin_url()` — used for internal links inside the dashboard
+- `adminUrl` — `admin_url()`, ends with `/` — used for internal links inside the dashboard (`${adminUrl}post-new.php`) and by `OurPlugins` for its links to WordPress's install and Plugins screens
 - `nonce` — checked by the Start Button filters (step 8)
+- `deleteDataOnUninstall` — the saved value of the Settings page's uninstall switch. `<Settings>` reads it only when the page loads, so without it the page says "Your data is protected" after a reload even when deletion is on. It is the option the handler in step 9 saves and the plugin's uninstall reads
 - `uninstallNonce` — checked by the Settings AJAX handler (step 9). Each AJAX action has its own nonce, named after the action: never reuse one nonce (such as the licence nonce) for another action
 
 ---
@@ -97,7 +101,7 @@ const slug = 'my-plugin';
 
 // ─── Identity & shared props ──────────────────────────────────────────────────
 export const dashboardInfo = (info) => {
-	const { version, adminUrl = '', nonce, uninstallNonce } = info;
+	const { version, adminUrl = '', nonce, deleteDataOnUninstall = false, uninstallNonce } = info;
 
 	return {
 		name: 'My Plugin',
@@ -120,13 +124,14 @@ export const dashboardInfo = (info) => {
 			pricing: `https://bplugins.com/products/${slug}/pricing/`,
 		},
 		freemius: {
-			product_id: 00000,
-			plan_id: 00000
+			product_id: 12345, // your Freemius plugin id
+			plan_id: 23456 // your Freemius Pro plan id
 		},
+		deleteDataOnUninstall,
 		uninstallNonce,
 		startButton: {
 			label: 'Start Now',
-			url: `${adminUrl}/post-new.php?post_type=page&title=My Plugin&content=<!-- wp:my-plugin/block /-->&nonce=${nonce}`
+			url: `${adminUrl}post-new.php?post_type=page&title=${encodeURIComponent('My Plugin')}&content=${encodeURIComponent('<!-- wp:my-plugin/block /-->')}&nonce=${nonce}`
 		}
 	}
 }
@@ -142,7 +147,7 @@ export const welcomeInfo = (adminUrl) => ({
 				label: 'Gutenberg',
 				icon: gutenbergTabIcon,
 				steps: [
-					{ num: 1, title: 'Insert the Block', body: 'Click <strong>+</strong> in the editor and search for your block name.', link: { url: `${adminUrl}/post-new.php`, label: 'Open Editor' } },
+					{ num: 1, title: 'Insert the Block', body: 'Click <strong>+</strong> in the editor and search for your block name.', link: { url: `${adminUrl}post-new.php`, label: 'Open Editor' } },
 					{ num: 2, title: 'Configure', body: 'Use the sidebar panel to set options.' },
 					{ num: 3, title: 'Publish', body: 'Hit Publish when ready.' }
 				]
@@ -152,7 +157,7 @@ export const welcomeInfo = (adminUrl) => ({
 				label: 'ShortCode',
 				icon: shortcodeTabIcon,
 				steps: [
-					{ num: 1, title: 'Create via CPT', body: 'Go to <strong>My Plugin › Add New</strong>.', link: { url: `${adminUrl}/post-new.php?post_type=myplugin`, label: 'Add New' } },
+					{ num: 1, title: 'Create via CPT', body: 'Go to <strong>My Plugin › Add New</strong>.', link: { url: `${adminUrl}post-new.php?post_type=myplugin`, label: 'Add New' } },
 					{ num: 2, title: 'Configure', body: 'Set options in the block editor sidebar.' },
 					{ num: 3, title: 'Copy Shortcode', body: 'Publish and copy <code>[myplugin id=POST_ID]</code> from the list table.' },
 					{ num: 4, title: 'Paste Anywhere', body: 'Paste into any post, page, or widget using the Shortcode block.' }
@@ -173,24 +178,20 @@ export const welcomeInfo = (adminUrl) => ({
 
 // ─── Demos page ───────────────────────────────────────────────────────────────
 export const demoInfo = {
-	allInOneLabel: 'See All Demos',
-	allInOneLink: 'https://my-plugin.com/all-demos/',
 	demos: [
-		// Flat card (single iframe)
+		// Flat card: one demo, its title is also its filter chip. Every card opens its url in a new tab.
 		{
 			icon: <svg>...</svg>, // JSX or string (raw SVG markup)
 			title: 'Default',
-			type: 'iframe',
-			url: 'https://my-plugin.com/demo/default/',
-			category: 'Player' // optional filter label
+			url: 'https://my-plugin.com/demo/default/'
 		},
 		// Grouped card (children expand into multiple cards)
 		{
 			icon: <svg>...</svg>,
 			title: 'Layout Group',
 			children: [
-				{ title: 'Variant A', type: 'iframe', url: 'https://my-plugin.com/demo/a/' },
-				{ title: 'Variant B', type: 'iframe', url: 'https://my-plugin.com/demo/b/' },
+				{ title: 'Variant A', url: 'https://my-plugin.com/demo/a/' },
+				{ title: 'Variant B', url: 'https://my-plugin.com/demo/b/' },
 			]
 		}
 	]
@@ -198,20 +199,20 @@ export const demoInfo = {
 
 // ─── Pricing page ─────────────────────────────────────────────────────────────
 export const pricingInfo = {
-	pluginId: 00000,
-	planId: 00000,
+	pluginId: 12345, // your Freemius plugin id (the same as freemius.product_id)
+	planId: 23456, // the Freemius id of the plan to sell
 	licenses: [1, 3, null], // null = Unlimited Sites
 	button: { label: 'Buy Now ➜' },
 	featured: { selected: 3 } // license count from `licenses` array
 }
 
-// ─── Plan data for Pricing and FeatureCompare (bundled: the dashboard makes no request) ───
+// ─── Plan data for Pricing and FeatureCompare (bundled: the dashboard asks no other server for it) ───
 // A copy of https://api.bplugins.com/wp-json/bpl/v1/products/{id}, with only what the pages read.
 export const productInfo = {
-	id: 00000,
+	id: 12345, // your Freemius plugin id
 	plans: [
-		{ id: 00000, name: 'free', title: 'Free', description: '', pricing: [], features: [{ title: 'Feature A' }] },
-		{ id: 00000, name: 'pro', title: 'Pro', description: '', pricing: [ /* from the API response */ ], features: [{ title: 'Feature A' }, { title: 'Pro feature' }] }
+		{ id: 23455, name: 'free', title: 'Free', description: '', pricing: [], features: [{ title: 'Feature A' }] },
+		{ id: 23456, name: 'pro', title: 'Pro', description: '', pricing: [ /* from the API response */ ], features: [{ title: 'Feature A' }, { title: 'Pro feature' }] }
 	]
 }
 
@@ -419,6 +420,8 @@ public function saveUninstallOption() {
 }
 ```
 
+The same option, `my_plugin_delete_data_on_uninstall`, is used in all three places: this handler saves it, step 1 passes it back to the page as `deleteDataOnUninstall`, and the plugin's `uninstall.php` deletes data only when it is on. The cleanup code is in [Settings/readme.md](Settings/readme.md#3-read-the-option-on-uninstall).
+
 ---
 
 ## Component Reference
@@ -448,6 +451,6 @@ public function saveUninstallOption() {
 ## Best Practices
 
 - **Split config from identity**: `dashboardInfo` = plugin identity props (name, media, pages, freemius). `welcomeInfo` = welcome-page-only content (changelogs, gettingStarted). Never mix them.
-- **Always pass `adminUrl`**: Store `adminUrl` in `dashboardInfo` and spread it to all routes so internal links work correctly.
+- **Always pass `adminUrl`**: Store `adminUrl` in `dashboardInfo` and spread it to all routes so internal links work correctly (including `OurPlugins`).
 - **Gate routes, not just nav links**: If a route should be hidden, render it conditionally in `App.js` *and* filter it from `Layout.js` navigation.
 - **SVG icons**: Use `stroke='currentColor'` / `fill='none'` — color comes from CSS `color:` not hardcoded fill values.

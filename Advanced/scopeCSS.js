@@ -9,7 +9,20 @@
  * act on the whole page (@font-face, @import, @layer, @property, @page, @scope…) are dropped.
  *
  * Without a DOM (a build or a server) nothing can be checked, so nothing is printed.
+ *
+ * On the page Advanced/style.js passes a scope too, a marker it set on the element: `#id` alone would also
+ * match an element of the theme with the same id (id="page"), `#id:where([data-bpl-adv-scope="…"])` does not.
+ * In the editor (inEditor) the selectors also need the block to be in the editor canvas,
+ * `:where(.editor-styles-wrapper #id)`, so an id like wpwrap can't restyle the wp-admin screen around it.
+ *
+ * The browser prints a CSS escape in a string as the character (content:"\3c/style\3e" comes back as
+ * "</style>"), so every </ in the result is written as the escape \3c / again: the text can then be put in
+ * a <style> element in any way, and it shows the same.
  */
+
+// The marker that limits a selector to one element, for a scope made of letters, digits, _ and -
+// only (anything else is no scope); :where() adds no weight
+export const scopeMarker = scope => ('string' === typeof scope && /^[\w-]+$/.test(scope)) ? `:where([data-bpl-adv-scope="${scope}"])` : '';
 
 const isRule = (rule, type) => 'function' === typeof window[type] && rule instanceof window[type];
 
@@ -197,7 +210,7 @@ const readSheet = (doc, css) => {
 // The editor prints the CSS again on every change of any setting, so the last results are kept
 const cache = new Map();
 
-export const scopeCSS = (css, id) => {
+export const scopeCSS = (css, id, scope = '', inEditor = false) => {
 	if ('string' !== typeof css || !css.trim() || 'string' !== typeof id || !/^[a-z][\w-]*$/i.test(id)) {
 		return '';
 	}
@@ -205,7 +218,9 @@ export const scopeCSS = (css, id) => {
 		return '';
 	}
 
-	const key = `${id}\n${css}`;
+	const own = scopeMarker(scope);
+	const canvas = inEditor ? '.editor-styles-wrapper ' : '';
+	const key = `${id}\n${own}\n${canvas}\n${css}`;
 	if (cache.has(key)) {
 		return cache.get(key);
 	}
@@ -219,10 +234,12 @@ export const scopeCSS = (css, id) => {
 		const inert = document.implementation.createHTMLDocument('');
 		const sheet = readSheet(inert, css);
 		const rules = sheet?.cssRules;
-		const scoped = scopeRules(rules, `:where(#${id})`, keyframesNames(rules, id));
+		const scoped = scopeRules(rules, `:where(${canvas}#${id}${own})`, keyframesNames(rules, own ? `${id}-${scope}` : id));
 
 		// Read once more and printed by the browser: a rule the browser does not accept goes alone
-		result = Array.from(readSheet(inert, scoped)?.cssRules || []).map(rule => rule.cssText).join('\n');
+		result = Array.from(readSheet(inert, scoped)?.cssRules || []).map(rule => rule.cssText).join('\n')
+			// </ appears only in strings (content, attribute values) and as \3c / it reads the same there
+			.replace(/<\//g, '\\3c /');
 	} catch {
 		result = '';
 	}
