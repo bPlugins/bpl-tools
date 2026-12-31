@@ -277,6 +277,11 @@ $proColor: #2563eb;
 			line-height: 1.5;
 			color: $mutedColor;
 
+			.sidebarServiceError {
+				margin: 6px 0 0;
+				color: #cc1818;
+			}
+
 			button {
 				margin-left: 6px;
 				padding: 0;

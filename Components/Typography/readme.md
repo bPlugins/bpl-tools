@@ -141,7 +141,7 @@ class GetCSS {
 		$fontCategory = $fontCategory ? $fontCategory : 'sans-serif';
 		// Only a real variant (100–900, i for italic) goes into the link.
 		$fontVariant = is_scalar( $typo['fontVariant'] ?? null ) ? (string) $typo['fontVariant'] : '400';
-		$fontVariant = preg_match( '/^[1-9]00i?$/', $fontVariant ) ? $fontVariant : '400';
+		$fontVariant = preg_match( '/^[1-9]00i?$/D', $fontVariant ) ? $fontVariant : '400';
 		$isUploadFont = $typo['isUploadFont'] ?? true;
 		$fontSize = $typo['fontSize'] ?? null;
 

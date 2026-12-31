@@ -16,6 +16,7 @@
 	* @props setSearch (required): Search query setter (Function)
 	* @props consent (optional): Consent settings; adds the service line and Disconnect (Object)
 	* @props onConsent (optional): Connects (true) or disconnects (false) (Function)
+	* @props consentError (optional): Message when saving failed (String)
 	*/
 
 import { useMemo, useEffect, useRef } from 'react';
@@ -43,7 +44,8 @@ const Sidebar = ({
 	sidebarOpen,
 	consent,
 	onConsent,
-	consentBusy
+	consentBusy,
+	consentError
 }) => {
 	// The last search word sent to the list: typing that ends on the same word (a space added and
 	// removed) keeps the list and its loaded pages.
@@ -177,7 +179,9 @@ const Sidebar = ({
 				consent.host || 'templates.bplugins.com'
 			)}
 
-			{consent.canGrant && <button disabled={consentBusy} onClick={() => onConsent(false)}>{__('Disconnect')}</button>}
+			{consent.canGrant && consent.ajaxAction && <button disabled={consentBusy} onClick={() => onConsent(false)}>{__('Disconnect')}</button>}
+
+			{consentError && <p className='sidebarServiceError' role='alert'>{consentError}</p>}
 		</div>}
 	</aside>
 };

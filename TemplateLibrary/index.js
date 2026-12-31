@@ -178,6 +178,7 @@ const TemplateLibrary = ({
 			setCategory('all');
 			setAccess('all');
 			setSearch('');
+			setConsentError('');
 		}
 	}, [show]);
 

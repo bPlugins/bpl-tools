@@ -33,7 +33,7 @@ import { welcomeInfo } from '../utils/data';
 | `version` | string | yes | Plugin version |
 | `description` | string | yes | Tagline shown in the hero card |
 | `slug` | string | yes | WordPress.org slug — used for review link and changelog "read more" |
-| `media` | object | yes | `{logo, banner, thumbnail, video?, isYoutube?}` |
+| `media` | object | yes | `{logo, banner, thumbnail, video?}` |
 | `pages` | object | yes | `{org?, docs?, pricing?, landing?, featureRequest?}` |
 | `startButton` | object | — | `{label, url}` — primary CTA in the hero card |
 | `videoCaption` | string | — | Caption on the video thumbnail. Default "Watch quick start · 2 min"; pass `''` to hide it |

@@ -238,41 +238,35 @@ Each control is a thin wrapper around `@wordpress/components` that adds responsi
 
 ### Custom CSS: Only for Trusted Users
 
-The Advanced panel's custom CSS is cleaned (no `@import`, no script) and limited to its own block: `Advanced/generateCSS.js` has the browser read it and prints every rule again so that it matches only the element that carried the settings and what is inside it. `.title { color: red }` becomes `:where(#id) :is(.title), :where(#id):is(.title)`, so the selector keeps its own weight and `#id .title` or `#id:hover` still work. `@media`, `@supports` and `@container` stay, and `@keyframes` get a name for the block alone (on the page `spin` becomes `spin-<id>-<scope>`, with the runtime marker described below, and in the editor `spin-<id>`; the block's `animation` follows). Rules that act on the whole page are dropped: `@font-face`, `@import`, `@layer`, `@property`, `@page`, `@scope`, `@starting-style`, `@counter-style`, `@namespace`. Very deeply nested CSS (more than 10 levels of rules, or more than 64 levels of brackets) is dropped completely. Without a DOM (a server or a build step) the custom part is left out. The output never contains `</`: it is written as the CSS escape `\3c /`, which displays the same, so no text in it can close a `<style>` element, even if a plugin prints it into HTML.
+The Advanced panel's custom CSS is cleaned (no `@import`, no script) and limited to its own block: `Advanced/generateCSS.js` has the browser read it and prints every rule again so that it matches only the element that carried the settings and what is inside it. `.title { color: red }` becomes `:where(#id) :is(.title), :where(#id):is(.title)`, so the selector keeps its own weight and `#id .title` or `#id:hover` still work. `@media`, `@supports` and `@container` stay, and `@keyframes` get a name for the block alone (on the page `spin` becomes `spin-<id>-<scope>`, with the runtime marker described below, and in the editor `spin-<id>`; the block's `animation` follows). Rules that act on the whole page are dropped: `@font-face`, `@import`, `@layer`, `@property`, `@page`, `@scope`, `@starting-style`, `@counter-style`, `@namespace`. Rules nested more than 10 levels deep are dropped, and CSS with more than 20 levels of `{` or 64 levels of brackets is dropped completely. Without a DOM (a server or a build step) the custom part is left out. The output never contains `</`: it is written as the CSS escape `\3c /`, which displays the same, so no text in it can close a `<style>` element, even if a plugin prints it into HTML.
 
 On the page the id alone is not trusted: a hand-typed `id="page"` would otherwise match the theme's `#page`. `Advanced/style.js` sets a runtime marker on each element it reads (`data-bpl-adv-scope`, random per page view) and passes it as the fifth parameter, `scope`, of `generateCSS(id, advanced, isBackend, isFirstChild, scope)` (here `generateCSS(id, advanced, false, true, scope)`), so the panel CSS (`#id:where([data-bpl-adv-scope="…"])>div`), the custom CSS and the animation match only that element. `:where()` adds no weight. A plugin that calls `generateCSS(id, …)` itself, without a scope, gets `#id` as before and should pass an id of its own (`wp_unique_id()`).
 
 In the editor (`isBackend` true, on an admin screen) there is no marker: the CSS is limited to the editor canvas instead (`.editor-styles-wrapper`, the editor iframe's body or the canvas element), so a block's id such as `wpwrap` can't style the wp-admin screen around the editor. The panel CSS becomes `:where(.editor-styles-wrapper) #id>div>div…` and the custom CSS `:where(.editor-styles-wrapper #id) …`; `:where()` adds no weight. A block that passes `isBackend` on the page keeps its plain `#id` CSS there.
 
-What the limit can't stop: the CSS can still load images and fonts from other hosts with `url()` (`background: url(https://…)`), and a block can still cover the page with `position: fixed`. So the custom CSS is still for trusted users only. `Advanced/style.js` reads the settings from the `data-bblocks-advanced` attribute of **any** element, and WordPress lets a Contributor type `data-*` attributes. A plugin that loads `Advanced/style.js` must do both of these in PHP:
+What the limit can't stop: the CSS can still load images from other hosts with `url()` (`background: url(https://…)`), and a block can still cover the page with `position: fixed`. So custom CSS is for trusted users only, and `Advanced/style.js` never takes it from `data-bblocks-advanced`: WordPress lets a Contributor type `data-*` attributes on any element. The other settings are still read from that attribute, and their values are checked.
 
-1. When it prints a block, leave `advanced.css` out unless a user with `unfiltered_html` saved it.
-2. Remove the attribute when a user without `unfiltered_html` types it into the content:
+Custom CSS comes from a `<script type="application/json" data-bblocks-css>` tag that is a **direct child** of the element with the attribute. The tag holds the CSS as a JSON string:
 
-```php
-// After WordPress's own filter (wp_filter_post_kses, priority 10), which can close or unwrap a broken tag.
-add_filter( 'content_save_pre', 'my_plugin_strip_advanced', 20 );
-add_filter( 'excerpt_save_pre', 'my_plugin_strip_advanced', 20 );
-
-function my_plugin_strip_advanced( $content ) {
-	if ( current_user_can( 'unfiltered_html' ) || false === stripos( $content, 'data-bblocks-advanced' ) ) {
-		return $content;
-	}
-
-	$tags = new WP_HTML_Tag_Processor( wp_unslash( $content ) );
-	while ( $tags->next_tag() ) {
-		$tags->remove_attribute( 'data-bblocks-advanced' );
-	}
-
-	return wp_slash( $tags->get_updated_html() );
-}
+```html
+<script type="application/json" data-bblocks-css>".title{color:red}"</script>
 ```
 
-This is for blocks that PHP renders. A block whose `save()` writes the attribute into the content needs a check when the page is shown instead, or it becomes invalid.
+If the block's view script fills this element (React's `createRoot( element )`, `innerHTML`), do that on `DOMContentLoaded` or later, or in a child element. Otherwise the tag can be gone before `Advanced/style.js` reads it.
+
+WordPress removes `<script>` from what a user without `unfiltered_html` saves, so they can't write the tag themselves. The library does not decide whose CSS is trusted: the plugin's PHP does, and it is checked with that plugin. It must follow these rules:
+
+- Print the tag only for CSS your plugin knows a trusted user (one with `unfiltered_html`) wrote. The post's author is not enough to know that: a block can be shown inside another user's content (synced patterns, Query Loop, templates, widgets), and on multisite a user without `unfiltered_html` can edit other people's posts.
+- Encode the CSS with `wp_json_encode( $css, JSON_HEX_TAG | JSON_HEX_AMP )`, so it can't close the tag.
+- Leave `css` out of `data-bblocks-advanced` and every other data attribute.
+- A block whose markup comes from `save()` can't decide this when it is saved: add the tag with a `render_block` filter. Changing what `save()` prints needs a `deprecated` entry, or saved blocks become invalid. A `css` already saved in the attribute is ignored.
+- Never pass `css` from a data attribute to `generateCSS()` on the page yourself: that trusts whoever typed the attribute.
 
 `Advanced/style.js` prints one `<style>` per block, so CSS that the browser can't read in one block (an unclosed `{` or quote) can't affect the next block.
 
-**Upgrade note:** custom CSS that styled something outside its block on purpose no longer does. Examples: `body { … }`, `.site-header { … }`, another block's `#id`, `#id + .next`, `.wp-block-group:has(#id)`, a `@font-face` for a custom font. Move such CSS to the theme (Appearance › Customize › Additional CSS), or into the block it styles.
+**Upgrade note:** `Advanced/style.js` no longer reads `css` from `data-bblocks-advanced`, so a plugin that loads it must print the tag described above, or its blocks lose their custom CSS on the page. A plugin that added a filter to remove the attribute can delete that filter.
+
+Also, custom CSS that styled something outside its block on purpose no longer does. Examples: `body { … }`, `.site-header { … }`, another block's `#id`, `#id + .next`, `.wp-block-group:has(#id)`, a `@font-face` for a custom font. Move such CSS to the theme (Appearance › Customize › Additional CSS), or into the block it styles.
 
 ### Hooks and Utilities
 

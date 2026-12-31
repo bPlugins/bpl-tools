@@ -243,7 +243,7 @@ canImport={(item) => isPremium || !item.category?.includes('pro')}
   The modal shows a "Connect" screen and **no request is made** until the site is connected:
   every hook waits for it. `ajaxAction` receives `{ _wpnonce, allow: '1' | '0' }` and must answer
   `{ granted }`; the sidebar gets a "Disconnect" link for users with `canGrant`. Without
-  `ajaxAction` the Connect button is not offered.
+  `ajaxAction` neither button is offered.
   - **Missing prop** (since 3.2.1): "not connected". The Connect screen shows and nothing is
     requested. (Before 3.2.1 a missing prop loaded the library without asking.)
   - **`consent={false}`**: loads as soon as the library opens, without asking. Only for a plugin

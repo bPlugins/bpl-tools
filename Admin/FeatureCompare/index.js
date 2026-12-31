@@ -164,7 +164,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 		<div className='fcPlans'>
 			{visiblePlans.map(plan => {
 				const isFree = plan.name === 'free';
-				const price = Array.isArray(plan.pricing) ? plan.pricing.find(p => parseInt(p.licenses) === 1)?.[cycle] : '0';
+				const price = Array.isArray(plan.pricing) ? plan.pricing.find(p => parseInt(p.licenses) === 1)?.[cycle] : undefined;
 				const cycleText = currentCycle?.short || '';
 				const freeDesc = planDescriptions?.free ?? __('Free forever — all the essentials to get started.');
 				const proDesc = planDescriptions?.pro ?? __('Everything in Free, plus advanced features and priority support.');
@@ -182,7 +182,7 @@ const FeatureCompare = ({ plans: planNames = ['free', 'pro'], freemius, hero: he
 						<span className='fcCyc'>
 							{isFree
 								? __('forever')
-								: cycleText
+								: price ? cycleText : ''
 							}
 						</span>
 					</div>
