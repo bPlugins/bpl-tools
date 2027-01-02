@@ -86,7 +86,7 @@ export const getBorderCSS = (border) => {
 
 	const styles = `
 		${!borderWidth || parseFloat(borderWidth) === 0 ? '' : ['top', 'right', 'bottom', 'left'].map(side => borderSideCheck(side) ? `border-${side}: ${borderCSS};` : '').join('')}
-		${isValidCSS('border-radius', radius)}
+		${isValidCSS('border-radius', radius || '')}
 	`;
 
 	return styles;
@@ -159,12 +159,14 @@ const oneOf = (value, allowed, fallback = '') => allowed.includes(value) ? value
 const shadowValue = (shadow, type, defColor) => {
 	const { hOffset = '0px', vOffset = '0px', blur = '0px', spreed = '0px', color = defColor, isInset = false } = shadow || {};
 
-	// A bad part is 0 (cssPart), so the next part can't take its place (blur read as an offset)
-	const offsetBlur = `${cssPart(hOffset)} ${cssPart(vOffset)} ${cssPart(blur)}`;
+	// A bad or emptied part is 0, so the next part can't take its place (spread read as the blur)
+	const part = val => cssPart(val) || '0';
+	// A negative blur is 0: the browser drops the whole declaration, every shadow in it, for one
+	const offsetBlur = `${part(hOffset)} ${part(vOffset)} ${part(blur).replace(/^-[\d.].*$/, '0')}`;
 
 	return 'text' === type ?
 		`${offsetBlur} ${sanitizeCSSValue(color)}` :
-		`${offsetBlur} ${cssPart(spreed)} ${sanitizeCSSValue(color)} ${isInset ? 'inset' : ''}`;
+		`${offsetBlur} ${part(spreed)} ${sanitizeCSSValue(color)} ${isInset ? 'inset' : ''}`;
 }
 
 export const getMultiShadowCSS = (value, type = 'box') => {
@@ -243,8 +245,8 @@ export const getTypoCSS = (selector, typo, isFamily = true) => {
 		${isValidCSS('font-style', fontStyle)}
 		${isValidCSS('text-transform', textTransform)}
 		${isValidCSS('text-decoration', textDecoration)}
-		${isValidCSS('line-height', lineHeight)}
-		${isValidCSS('letter-spacing', letterSpace)}
+		${isValidCSS('line-height', lineHeight || '')}
+		${isValidCSS('letter-spacing', letterSpace || '')}
 	`;
 
 	// Google font link

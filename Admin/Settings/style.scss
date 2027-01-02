@@ -293,7 +293,12 @@
 				}
 			}
 
-			&:disabled+.toggleSlider {
+			&:focus-visible+.toggleSlider {
+				outline: 2px solid currentColor;
+				outline-offset: 2px;
+			}
+
+			&[aria-disabled='true']+.toggleSlider {
 				opacity: .6;
 				cursor: not-allowed;
 			}

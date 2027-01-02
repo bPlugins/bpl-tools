@@ -48,6 +48,13 @@ const ShadowControl = props => {
 		setActiveIndex(activeIndex + 1);
 	}
 
+	const addShadow = () => {
+		onChange([...shadow, defaultVal[0]]);
+
+		// The new one is the one to edit, not the shadow that was open before
+		setActiveIndex(shadow.length);
+	}
+
 	const removeShadow = e => {
 		e.preventDefault();
 
@@ -81,7 +88,7 @@ const ShadowControl = props => {
 					</PanelRow>
 
 					<PanelRow>
-						<UnitControl label={__('Blur:')} labelPosition='left' value={blur} onChange={val => updateShadow('blur', val)} units={[pxUnit(), emUnit(), remUnit()]} />
+						<UnitControl label={__('Blur:')} labelPosition='left' value={blur} onChange={val => updateShadow('blur', 0 > parseFloat(val) ? '0px' : val)} min={0} units={[pxUnit(), emUnit(), remUnit()]} />
 						{blur && blur !== getDefault('blur') && resetValue('blur')}
 					</PanelRow>
 					<small>{__('Blur cannot be negative value!')}</small>
@@ -104,7 +111,7 @@ const ShadowControl = props => {
 
 				<br />
 				<div className='addItem'>
-					<Button label={__('Add New Shadow')} onClick={() => onChange([...shadow, defaultVal[0]])}><Dashicon icon='plus' />{__('Add New Shadow')}</Button>
+					<Button label={__('Add New Shadow')} onClick={addShadow}><Dashicon icon='plus' />{__('Add New Shadow')}</Button>
 				</div>
 			</>}
 		/>

@@ -35,6 +35,20 @@ const ThemeColors = withSelect((select) => {
 
 const EMPTY = [];
 
+// The picker opens above its button, or below it when only that fits. On a screen too short for both it opens
+// beside the button and moves to stay on screen: above, its top was cut off.
+const PICKER_HEIGHT = 530; // with room for the admin bar
+const usePickerPlacement = () => {
+	const [isBeside, setIsBeside] = useState(false);
+
+	const place = button => {
+		const { top, bottom } = button.getBoundingClientRect();
+		setIsBeside(window.innerWidth >= 782 && top < PICKER_HEIGHT && window.innerHeight - bottom < PICKER_HEIGHT);
+	};
+
+	return [isBeside ? { placement: 'left', shift: true } : { placement: 'top-end' }, place];
+};
+
 const Swatches = ({ label, action, colors, onPick }) => colors.length ? <div className='bPlColorGroup'>
 	<div className='bPlColorGroupHead'>
 		<span>{label}</span>
@@ -79,25 +93,29 @@ const PaletteContent = ({ value, resolved, palette, themeColors, onChange, onClo
 };
 
 // With a fallback, an empty value is the default: Reset empties it. Otherwise Reset sets defaultColor.
-const ColorControlLayout = forwardRef(({ className, label, value, display, onChange, defaultColor, fallback, renderContent }, ref) => <PanelRow ref={ref} className={className}>
-	<Label className=''>{label}</Label>
+const ColorControlLayout = forwardRef(({ className, label, value, display, onChange, defaultColor, fallback, renderContent }, ref) => {
+	const [popoverProps, place] = usePickerPlacement();
 
-	<Dropdown className='bPlDropdownContainer bPlColor' contentClassName='bPlDropdownPopover' popoverProps={{ placement: 'top-end' }}
-		renderToggle={({ isOpen, onToggle }) => {
-			return <>
-				<div className='bPlColorButtonContainer'>
-					<button type='button' className='bPlColorButton' onClick={onToggle} aria-expanded={isOpen} style={{ backgroundColor: display || 'transparent' }} />
-				</div>
+	return <PanelRow ref={ref} className={className}>
+		<Label className=''>{label}</Label>
 
-				{fallback ?
-					(value && <Button className='bPlResetVal' icon='image-rotate' label={__('Reset')} onClick={() => onChange('')} />) :
-					(defaultColor && defaultColor != value && <Button className='bPlResetVal' icon='image-rotate' label={__('Reset')} onClick={() => onChange(defaultColor)} />)}
-			</>;
-		}}
+		<Dropdown className='bPlDropdownContainer bPlColor' contentClassName='bPlDropdownPopover' popoverProps={popoverProps}
+			renderToggle={({ isOpen, onToggle }) => {
+				return <>
+					<div className='bPlColorButtonContainer'>
+						<button type='button' className='bPlColorButton' onClick={e => { place(e.currentTarget); onToggle(); }} aria-expanded={isOpen} style={{ backgroundColor: display || 'transparent' }} />
+					</div>
 
-		renderContent={renderContent}
-	/>
-</PanelRow>);
+					{fallback ?
+						(value && <Button className='bPlResetVal' icon='image-rotate' label={__('Reset')} onClick={() => onChange('')} />) :
+						(defaultColor && defaultColor != value && <Button className='bPlResetVal' icon='image-rotate' label={__('Reset')} onClick={() => onChange(defaultColor)} />)}
+				</>;
+			}}
+
+			renderContent={renderContent}
+		/>
+	</PanelRow>;
+});
 
 // The swatch can show a fallback reference as it is: the browser resolves the variable like the block does.
 const ClassicColorControl = forwardRef(({ value, onChange, disableAlpha, ...rest }, ref) => <ColorControlLayout ref={ref} {...rest} value={value} display={value || rest.fallback} onChange={onChange}
@@ -150,14 +168,15 @@ export const ColorControl = forwardRef((props, ref) => {
 
 export const HexColorControl = props => {
 	const { className = '', label = __('Color:'), value, onChange, defaultColor, disableAlpha } = props;
+	const [popoverProps, place] = usePickerPlacement();
 
 	return <PanelRow className={className}>
 		<Label className=''>{label}</Label>
 
-		<Dropdown className='bPlDropdownContainer bPlColor' contentClassName='bPlDropdownPopover' popoverProps={{ placement: 'top-end' }}
+		<Dropdown className='bPlDropdownContainer bPlColor' contentClassName='bPlDropdownPopover' popoverProps={popoverProps}
 			renderToggle={({ isOpen, onToggle }) => <>
 				<div className='bPlColorButtonContainer'>
-					<button type='button' className='bPlColorButton' onClick={onToggle} aria-expanded={isOpen} style={{ backgroundColor: value || 'transparent' }} />
+					<button type='button' className='bPlColorButton' onClick={e => { place(e.currentTarget); onToggle(); }} aria-expanded={isOpen} style={{ backgroundColor: value || 'transparent' }} />
 				</div>
 
 				{defaultColor && defaultColor != value && <Button className='bPlResetVal' icon='image-rotate' label={__('Reset')} onClick={() => onChange(defaultColor)} />}

@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 
 import useWPAjax from '../../hooks/useWPAjax';
+import useDialogKeyboard from '../../hooks/useDialogKeyboard';
 
 import './style.scss';
 
@@ -30,6 +31,10 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 	const [notice, setNotice] = useState(null);
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [confirmInput, setConfirmInput] = useState('');
+	const dialogRef = useRef(null);
+	const confirmInputRef = useRef(null);
+
+	useDialogKeyboard(showConfirm, () => setShowConfirm(false), dialogRef, confirmInputRef);
 
 	// Without wp-util, saveData returns nothing and isError is set (see useWPAjax)
 	const { data, saveData, isLoading, isError, error } = useWPAjax(ajaxAction, { nonce: uninstallNonce }, false) || {};
@@ -153,7 +158,8 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 							type='checkbox'
 							checked={!!enabled}
 							onChange={requestToggle}
-							disabled={isLoading}
+							// Not `disabled`: that would drop the focus the dialog gives back. requestToggle does nothing while saving
+							aria-disabled={!!isLoading}
 							aria-label={__('Toggle data deletion on uninstall')}
 						/>
 						<span className='toggleSlider' />
@@ -180,7 +186,7 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 			</button>
 		</div>}
 
-		{showConfirm && <div className='settingsConfirmModal' role='dialog' aria-modal='true'>
+		{showConfirm && <div ref={dialogRef} className='settingsConfirmModal' role='dialog' aria-modal='true' aria-label={__('Enable data deletion on uninstall?')}>
 			<div className='confirmBackdrop' onClick={() => setShowConfirm(false)} />
 
 			<div className='confirmContent'>
@@ -207,11 +213,11 @@ const Settings = ({ name, deleteDataOnUninstall, uninstallNonce, version, ajaxAc
 							{ code: <code /> }
 						)}</span>
 						<input
+							ref={confirmInputRef}
 							type='text'
 							value={confirmInput}
 							onChange={(e) => setConfirmInput(e.target.value)}
 							placeholder='DELETE'
-							autoFocus
 						/>
 					</label>
 				</div>

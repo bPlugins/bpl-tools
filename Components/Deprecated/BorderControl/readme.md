@@ -58,7 +58,7 @@ __html: `
 <br />
 
 ### style.php
-To use the border object in PHP, add a `getBorderCSS()` method. Put it in the class that has `cssValue()` and `isValidCSS()`, see [Typography](../../Typography/readme.md#stylephp).
+To use the border object in PHP, add a `getBorderCSS()` method. Put it in the class that has `cssValue()`, `isValidCSS()` and `notZero()`, see [Typography](../../Typography/readme.md#stylephp).
 
 ```php
 public static function getBorderCSS( $border ) {
@@ -83,7 +83,7 @@ public static function getBorderCSS( $border ) {
 			$styles .= self::isValidCSS( "border-$s", $borderCSS );
 		}
 	}
-	$styles .= self::isValidCSS( 'border-radius', $border['radius'] ?? '' );
+	$styles .= self::isValidCSS( 'border-radius', self::notZero( $border['radius'] ?? '' ) );
 
 	return $styles;
 }

@@ -21,6 +21,7 @@ import BtnGroup from '../BtnGroup/BtnGroup';
 import BDevice from '../Deprecated/BDevice/BDevice';
 import { pxUnit, perUnit, emUnit, remUnit, vwUnit } from '../../utils/options';
 import fontLists from './fontLists';
+import FontSelect from './FontSelect';
 import { fontStyles, textTransforms, textDecorations } from './options';
 import { useGoogleFonts, GoogleFontsNote } from './GoogleFonts';
 
@@ -43,18 +44,37 @@ const Typography = props => {
 	const fontNote = googleFontsNote || (googleFonts && !googleFonts.enabled ? <GoogleFontsNote settingsUrl={googleFonts.settingsUrl} /> : '');
 	const resetValue = property => value?.[property] && value?.[property] !== getDefault(property) && <Button icon='image-rotate' className='bPlResetVal' onClick={() => setDefault(property)} />
 
-	// Font family searching
 	const [device, setDevice] = useState('desktop');
-	const [query, setQuery] = useState('');
-	const [isSearching, setIsSearching] = useState(false);
-	const searchFonts = fontLists.filter(({ family }) => family.toLowerCase().includes(query.toLowerCase()));
+
+	// The weight the text has, as an option value. fontWeight is what the CSS prints; fontVariant says
+	// the same with italic (700i), so it is shown only while both agree, or when it is the only one.
+	const shownWeight = () => {
+		const names = { normal: '400', bold: '700' };
+		const saved = String(getValue('fontWeight') || '');
+		const weight = names[saved] || saved;
+		const variant = isFamily ? String(getValue('fontVariant') || '') : '';
+
+		return variant && (!weight || parseInt(variant) === parseInt(weight)) ? variant : weight;
+	}
+
+	// A newly chosen font keeps the weight the text has. A font without that weight gets its closest one.
+	const chooseFont = font => {
+		const variants = (font?.variants || [400]).map(String);
+		const shown = shownWeight() || '400';
+		const distance = variant => Math.abs(parseInt(variant) - (parseInt(shown) || 400)) + (variant.endsWith('i') === shown.endsWith('i') ? 0 : 0.5);
+		const variant = variants.reduce((best, item) => (distance(item) < distance(best) ? item : best));
+
+		onChange({ ...value, ['fontFamily']: font?.family, ['fontCategory']: font?.category || 'sans-serif', ['fontWeight']: parseInt(variant), ['fontVariant']: '400' === variant ? 400 : variant });
+	};
 
 	// Get Font weights
 	const fontWeights = () => {
-		const currentFontWeights = fontLists.find(font => font.family === getValue('fontFamily'))?.variants;
-		let weights = []
-		currentFontWeights?.map(weight => weights?.push({ label: weight, value: weight }));
-		return 0 === weights.length ? [400] : weights;
+		const variants = fontLists.find(font => font.family === getValue('fontFamily'))?.variants || [400];
+		const shown = shownWeight();
+		// A saved weight the font doesn't list is still shown: without its option the browser shows the first one
+		const weights = !shown || variants.some(weight => String(weight) === shown) ? variants : [...variants, shown];
+
+		return [{ label: __('Default'), value: '' }, ...weights.map(weight => ({ label: String(weight), value: String(weight) }))];
 	}
 
 	// The size shown for a device: its own, else the one it inherits (tablet from desktop, mobile from
@@ -101,21 +121,9 @@ const Typography = props => {
 						<Label className=''>{__('Weight:')}</Label>
 					</PanelRow>
 					<PanelRow className='bPlTypoFont'>
-						<div className='bPlTypoFontSelect'>
-							<input type='search' value={query} onClick={() => setIsSearching(!isSearching)} placeholder={getValue('fontFamily') || __('Search Font')} onChange={e => setQuery(e.target.value)} />
+						<FontSelect value={getValue('fontFamily')} onChange={chooseFont} />
 
-							<span className={`dashicon dashicons dashicons-${isSearching ? 'arrow-up' : 'arrow-down'} `} onClick={() => setIsSearching(!isSearching)}></span>
-
-							{isSearching && <ul className='bPlTypoFontLists'>
-								{searchFonts?.map(font => <li key={font?.family} onClick={() => {
-									onChange({ ...value, ['fontFamily']: font?.family, ['fontCategory']: font?.category || 'sans-serif', ['fontWeight']: 400, ['fontVariant']: 400 });
-									setQuery('');
-									setIsSearching(false);
-								}}>{font?.family}</li>)}
-							</ul>}
-						</div>
-
-						<SelectControl value={getValue('fontVariant') || ''} onChange={val => { onChange({ ...value, ['fontWeight']: parseInt(val?.replace('00i', '00')), ['fontVariant']: val }) }} options={fontWeights()} />
+						<SelectControl aria-label={__('Weight:')} value={shownWeight()} onChange={val => onChange({ ...value, ['fontWeight']: val ? parseInt(val) : null, ['fontVariant']: val || null })} options={fontWeights()} />
 					</PanelRow>
 
 					{fontNote
@@ -123,7 +131,7 @@ const Typography = props => {
 						: <ToggleControl className='bPlMT10' label={__('Load Google Font')} checked={getValue('isUploadFont')} onChange={val => setValue('isUploadFont', val)} __nextHasNoMarginBottom />}
 				</> : <PanelRow>
 					<Label className=''>{__('Weight:')}</Label>
-					<SelectControl value={getValue('fontWeight') || ''} onChange={val => setValue('fontWeight', val)} options={fontWeights()} />
+					<SelectControl aria-label={__('Weight:')} value={shownWeight()} onChange={val => setValue('fontWeight', val || null)} options={fontWeights()} />
 				</PanelRow>}
 
 

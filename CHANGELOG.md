@@ -99,6 +99,15 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 - Template Library: a failed Disconnect now shows its error under the button, until the library is closed. Without `consent.ajaxAction` there is no Disconnect button, as it could do nothing.
 - Getting Started links to another site get `rel="noopener noreferrer"`. The Welcome video caption is the `videoCaption` prop.
 - Unused Pricing, Feature Compare, Demos and dashboard CSS classes removed.
+- Shadow: the Blur field stops at 0, and a saved negative blur is used as 0. The browser dropped every shadow of the block for one negative blur. An emptied field is 0 too: the next value took its place, which could also drop the shadow.
+- Shadow: "Add New Shadow" opens the new shadow for editing; the one open before stayed selected.
+- Typography: fonts can be chosen with the keyboard (type or use the arrow keys, Enter chooses, Escape closes the list).
+- Typography: choosing a font keeps the weight (or takes the font's closest one) instead of going back to 400. A text with no saved weight still gets 400.
+- Colour picker: on a short screen it opens beside its button, so its top is no longer cut off.
+- `BBlocksAds` links to bblockswp.com: WordPress.org closed the plugin's page.
+- Typography: the Weight box has a "Default" option and shows the weight the text has. With no weight saved it showed 100, and 100 couldn't be chosen.
+- The data deletion dialog in Settings closes with Escape, keeps the focus inside and gives it back afterwards (`useDialogKeyboard` in `hooks`).
+- A saved number 0 for Line Height, Letter Spacing or a border radius is left out again, as before 3.2.0: blocks saved it to mean "not set", and `line-height: 0` drew the lines of a text on top of each other. A 0 chosen in the control is saved as text (`0px`) and still printed. The PHP samples in the Typography and BorderControl readmes do the same (`notZero()`): a plugin that copied them needs this change too.
 
 ### Translations
 
@@ -127,6 +136,8 @@ Entries before 1.1.0 are listed by the date the change was committed, because bp
 ### Corrections to the 3.2.0 notes
 
 - `escapeHTML` in 3.2.0 damaged links with `&section`, `&copy` etc. (fixed above). There is no `bPlGap30` class. Clicking the selected `BButtonGroup` option clears it only when the control gets a `defaultValue`.
+- `sanitizeHTML` also keeps a space at the start of a text (2.3.1 removed it), so a unit such as `" kg"` now shows with its space.
+- `isValidCSS` prints a numeric 0, but not for Line Height, Letter Spacing or a border radius (see Fixes).
 
 ## 3.2.0 — 2026-12-24
 

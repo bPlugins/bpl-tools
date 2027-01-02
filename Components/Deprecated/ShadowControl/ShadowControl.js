@@ -43,7 +43,7 @@ const ShadowControl = props => {
 				</PanelRow>
 
 				<PanelRow>
-					<UnitControl label={__('Blur:')} labelPosition='left' value={getValue('blur')} onChange={val => setValue('blur', val)} units={[pxUnit(), emUnit(), remUnit()]} />
+					<UnitControl label={__('Blur:')} labelPosition='left' value={getValue('blur')} onChange={val => setValue('blur', 0 > parseFloat(val) ? '0px' : val)} min={0} units={[pxUnit(), emUnit(), remUnit()]} />
 					{value?.blur && value?.blur !== getDefault('blur') && resetValue('blur')}
 				</PanelRow>
 				<small>{__('Blur cannot be negative value!')}</small>

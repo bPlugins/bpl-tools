@@ -122,6 +122,11 @@ class GetCSS {
 		return '' === $value ? '' : "$property: $value;";
 	}
 
+	// A saved number 0 means "not set", as in the JS. A 0 chosen in the control is text ('0px') and stays.
+	public static function notZero( $value ) {
+		return 0 === $value || 0.0 === $value ? '' : $value;
+	}
+
 	// A bare number is in px; anything else ('1.5em', '50%') is kept as it is.
 	public static function checkUnit( $size ) {
 		if ( is_string( $size ) ) {
@@ -160,8 +165,8 @@ class GetCSS {
 			self::isValidCSS( 'font-style', $typo['fontStyle'] ?? '' ) .
 			self::isValidCSS( 'text-transform', $typo['textTransform'] ?? '' ) .
 			self::isValidCSS( 'text-decoration', $typo['textDecoration'] ?? '' ) .
-			self::isValidCSS( 'line-height', $typo['lineHeight'] ?? '' ) .
-			self::isValidCSS( 'letter-spacing', $typo['letterSpace'] ?? '' );
+			self::isValidCSS( 'line-height', self::notZero( $typo['lineHeight'] ?? '' ) ) .
+			self::isValidCSS( 'letter-spacing', self::notZero( $typo['letterSpace'] ?? '' ) );
 
 		// Google font link
 		if ( '400' === $fontVariant ) {
